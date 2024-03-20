@@ -5,20 +5,26 @@ export default function ComparisonChart({ height, color = [] }) {
   const theme = useTheme();
 
   const option = {
-    grid: { top: "10%", bottom: "10%", right: "5%" },
+    grid: { top: "20%", bottom: "10%", right: "5%" },
     legend: { show: false },
     color: ["#223388", "rgba(34, 51, 136, 0.8)"],
     barGap: 0,
     barMaxWidth: "64px",
     dataset: {
       source: [
-        ["Month", "Website", "App"],
+        ["Month", "Approved", "Failed"],
         ["Jan", 2200, 1200],
         ["Feb", 800, 500],
         ["Mar", 700, 1350],
         ["Apr", 1500, 1250],
         ["May", 2450, 450],
-        ["June", 1700, 1250]
+        ["June", 1700, 1250],
+        ["Jul", 2200, 1200],
+        ["Aug", 800, 500],
+        ["Sept", 700, 1350],
+        ["Oct", 1500, 1250],
+        ["Nov", 2450, 450],
+        ["Dev", 1700, 1250]
       ]
     },
     xAxis: {

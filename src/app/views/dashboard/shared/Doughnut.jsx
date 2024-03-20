@@ -18,7 +18,7 @@ export default function DoughnutChart({ height, color = [] }) {
 
     series: [
       {
-        name: "Traffic Rate",
+        name: "Acquire Performance",
         type: "pie",
         radius: ["45%", "72.55%"],
         center: ["50%", "50%"],
@@ -40,9 +40,9 @@ export default function DoughnutChart({ height, color = [] }) {
         },
         labelLine: { normal: { show: false } },
         data: [
-          { value: 65, name: "Google" },
-          { value: 20, name: "Facebook" },
-          { value: 15, name: "Others" }
+          { value: 65, name: "Mastercard" },
+          { value: 20, name: "Visa" },
+          { value: 15, name: "Verve" }
         ],
         itemStyle: {
           emphasis: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: "rgba(0, 0, 0, 0.5)" }
