@@ -71,14 +71,12 @@ export default function Analytics() {
                 ]}
               />
 
-<Campaigns />
+              <Campaigns />
             </Card>
 
             {/* <UpgradeCard /> */}
 
             <TopSellingTable />
-
-            
           </Grid>
         </Grid>
         {/* <Grid container spacing={3}>
