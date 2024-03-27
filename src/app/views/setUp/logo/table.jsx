@@ -155,6 +155,11 @@ export default function UpgradeTable() {
                     </IconButton> */}
                     <IconButton>
                       <Icon color="red" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
+                    <IconButton>
+                      <Icon color="red" fontSize="medium">
                         {"delete"}
                       </Icon>
                     </IconButton>

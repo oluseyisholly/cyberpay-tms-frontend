@@ -44,39 +44,34 @@ import { StyledTable } from "app/views/styles";
 
 const bank = [
   {
-    id: "FCMB",
-    name: "YES",
-    code: "1.0.1",
+    id: "2",
+    name: "GTB",
+    code: "058",
   },
   {
-    id: "FCMB",
-    name: "YES",
-    code: "1.0.1",
+    id: "2",
+    name: "GTB",
+    code: "058",
   },
   {
-    id: "FCMB",
-    name: "YES",
-    code: "1.0.1",
+    id: "2",
+    name: "GTB",
+    code: "058",
   },
   {
-    id: "FCMB",
-    name: "YES",
-    code: "1.0.1",
+    id: "2",
+    name: "GTB",
+    code: "058",
   },
   {
-    id: "FCMB",
-    name: "YES",
-    code: "1.0.1",
+    id: "2",
+    name: "GTB",
+    code: "058",
   },
   {
-    id: "FCMB",
-    name: "YES",
-    code: "1.0.1",
-  },
-  {
-    id: "FCMB",
-    name: "YES",
-    code: "1.0.1",
+    id: "2",
+    name: "GTB",
+    code: "058",
   },
 ];
 
@@ -144,6 +139,11 @@ export default function BankTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
+                    <IconButton>
+                      <Icon color="red" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
                     <IconButton>
                       <Icon color="red" fontSize="medium">
                         {"delete"}

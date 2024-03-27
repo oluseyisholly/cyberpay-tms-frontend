@@ -25,6 +25,12 @@ const Bank = Loadable(
 const Logo = Loadable(
   lazy(() => import("app/views/setUp/logo"))
 );
+const Broadcast = Loadable(
+  lazy(() => import("app/views/setUp/broadcast"))
+);
+const CallHomeSetup = Loadable(
+  lazy(() => import("app/views/setUp/callHome"))
+);
 const routes = [
   {
     element: (
@@ -42,12 +48,10 @@ const routes = [
         element: <AppEchart />,
         auth: authRoles.editor,
       },
-      { path: "/processing/transactions", element: <Transaction /> },
-      { path: "/processing/callhome" , element: <CallHome /> },
-      { path: "/management/users/all" , element: <AllUsers /> },
-      { path: "/setUp/upgrade" , element: <Upgrade /> },
       { path: "/setUp/bank" , element: <Bank /> },
       { path: "/setUp/logo" , element: <Logo /> },
+      { path: "/setUp/broadcast" , element: <Broadcast /> },
+      { path: "/setUp/call-home" , element: <CallHomeSetup /> },
     ],
   },
 
