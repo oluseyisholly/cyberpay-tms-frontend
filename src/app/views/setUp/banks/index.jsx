@@ -3,7 +3,7 @@ import React from "react";
 // import { Stack } from "@mui/material";
 import { Box, styled } from "@mui/material";
 import { Breadcrumb } from "app/components";
-import UpgradeTable from "./table";
+import BankTable from "./table";
 import { Container } from "app/views/styles";
 
 // const Container = styled("div")(({ theme }) => ({
@@ -24,7 +24,7 @@ const Bank = () => {
         />
       </Box>
 
-      <UpgradeTable />
+      <BankTable />
 
       {/* <Stack spacing={3}>
       <SimpleCard title="Simple Form">
