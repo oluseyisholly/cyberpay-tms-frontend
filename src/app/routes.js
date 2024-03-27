@@ -19,6 +19,12 @@ const AppEchart = Loadable(lazy(() => import("app/views/charts/echarts/AppEchart
 // DASHBOARD PAGE
 const Analytics = Loadable(lazy(() => import("app/views/dashboard/Analytics")));
 
+const Bank = Loadable(
+  lazy(() => import("app/views/setUp/banks"))
+);
+const Logo = Loadable(
+  lazy(() => import("app/views/setUp/logo"))
+);
 const routes = [
   {
     element: (
@@ -31,8 +37,18 @@ const routes = [
       // dashboard route
       { path: "/dashboard/default", element: <Analytics />, auth: authRoles.admin },
       // e-chart route
-      { path: "/charts/echarts", element: <AppEchart />, auth: authRoles.editor }
-    ]
+      {
+        path: "/charts/echarts",
+        element: <AppEchart />,
+        auth: authRoles.editor,
+      },
+      { path: "/processing/transactions", element: <Transaction /> },
+      { path: "/processing/callhome" , element: <CallHome /> },
+      { path: "/management/users/all" , element: <AllUsers /> },
+      { path: "/setUp/upgrade" , element: <Upgrade /> },
+      { path: "/setUp/bank" , element: <Bank /> },
+      { path: "/setUp/logo" , element: <Logo /> },
+    ],
   },
 
   // session pages route

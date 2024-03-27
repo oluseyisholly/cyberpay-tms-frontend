@@ -1,5 +1,14 @@
 export const navigations = [
   { name: "Dashboard", path: "/dashboard/default", icon: "dashboard" },
+  {
+    name: "SetUp",
+    icon: "security",
+    children: [
+      { name: "Logo", iconText: "SI", path: "/setUp/logo " },
+      { name: "Bank", iconText: "SI", path: "/setUp/bank " },
+
+    ]
+  },
   { label: "PAGES", type: "label" },
   {
     name: "Session/Auth",
