@@ -4,9 +4,11 @@ export const navigations = [
     name: "SetUp",
     icon: "security",
     children: [
-   
-      { name: "Terminals", iconText: "SI", path: "/setUp/terminals" },
-      { name: "Stock", iconText: "SI", path: "/setUp/stock" },
+
+      { name: "Profile", iconText: "SI", path: "/setUp/profile"},
+      { name: "Reciept", iconText: "SI", path: "/setUp/reciept"},
+      { name: "Audit Trails", iconText: "SI", path: "/setUp/audit-trials"},
+      { name: "Merchants", iconText: "SI", path: "/setUp/merchants"},
     ]
   },
   { label: "PAGES", type: "label" },

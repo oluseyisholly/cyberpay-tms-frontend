@@ -15,84 +15,40 @@ import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 
 
-
-const terminal = [
+const merchant = [
   {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
+    id: "1",
+    fullname: "TMS Merchant",
+    email: "tmsmerchant@gmail.com",
+    businessName: "TMS Merchant",
+    nin: "",
+    bvn: "123",
+    merchantId: "0000",
+    status: "approved",
   },
   {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
+    id: "1",
+    fullname: "TMS Merchant",
+    email: "tmsmerchant@gmail.com",
+    businessName: "TMS Merchant",
+    nin: "",
+    bvn: "123",
+    merchantId: "0000",
+    status: "approved",
   },
   {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
+    id: "1",
+    fullname: "TMS Merchant",
+    email: "tmsmerchant@gmail.com",
+    businessName: "TMS Merchant",
+    nin: "",
+    bvn: "123",
+    merchantId: "0000",
+    status: "approved",
   },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  
 ];
 
-export default function TerminalTable() {
+export default function MerchantTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
@@ -131,28 +87,30 @@ export default function TerminalTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">Id</TableCell>
-              <TableCell align="left">Tid</TableCell>
-              <TableCell align="left">sn</TableCell>
-              <TableCell align="left">profile</TableCell>
-              <TableCell align="left">phone</TableCell>
-              <TableCell align="left">Sim Serial</TableCell>
-              <TableCell align="left">Blocked</TableCell>
+            <TableCell align="left">Id</TableCell>
+              <TableCell align="left">Full Name</TableCell>
+              <TableCell align="left">Email</TableCell>
+              <TableCell align="left">Business Name</TableCell>
+              <TableCell align="left">NIN</TableCell>
+              <TableCell align="left">BVN</TableCell>
+              <TableCell align="left">Merchant Id</TableCell>
+              <TableCell align="left">Status</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {terminal
+            {merchant
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((terminal, index) => (
+              .map((merchant, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{terminal.id}</TableCell>
-                  <TableCell align="left">{terminal.Tid}</TableCell>
-                  <TableCell align="left">{terminal.sn}</TableCell>
-                  <TableCell align="left">{terminal.profile}</TableCell>
-                  <TableCell align="left">{terminal.phone}</TableCell>
-                  <TableCell align="left">{terminal.simSerial}</TableCell>
-                  <TableCell align="left">{terminal.blocked}</TableCell>
+                  <TableCell align="left">{merchant.id}</TableCell>
+                  <TableCell align="left">{merchant.fullname}</TableCell>
+                  <TableCell align="left">{merchant.email}</TableCell>
+                  <TableCell align="left">{merchant.businessName}</TableCell>
+                  <TableCell align="left">{merchant.nin}</TableCell>
+                  <TableCell align="left">{merchant.bvn}</TableCell>
+                  <TableCell align="left">{merchant.merchantId}</TableCell>
+                  <TableCell align="left">{merchant.status}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -185,7 +143,7 @@ export default function TerminalTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={terminal.length}
+          count={merchant.length}
           onPageChange={handleChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={handleChangeRowsPerPage}

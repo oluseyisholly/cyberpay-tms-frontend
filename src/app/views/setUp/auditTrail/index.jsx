@@ -1,10 +1,9 @@
-
 import React from "react";
 // import { Stack } from "@mui/material";
 import { Box, styled } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import { Container } from "app/views/styles";
-import TerminalTable from "./table";
+import AuditTrailsTable from "./table";
 
 // const Container = styled("div")(({ theme }) => ({
 //   margin: "30px",
@@ -15,28 +14,27 @@ import TerminalTable from "./table";
 //   },
 // }));
 
-const Terminal = () => {
+const AuditTrails = () => {
   return (
     <Container>
       <Box className="breadcrumb">
-        <Breadcrumb
-          routeSegments={[{ name: "SetUp" }, { name: "Terminal" }]}
-        />
+        <Breadcrumb routeSegments={[{ name: "SetUp" }, { name: "Stock" }]} />
       </Box>
 
-      <TerminalTable />
+      <AuditTrailsTable/>
+
 
       {/* <Stack spacing={3}>
-      <SimpleCard title="Simple Form">
+    <SimpleCard title="Simple Form">
         <SimpleForm />
-      </SimpleCard>
+    </SimpleCard>
 
-      <SimpleCard title="stepper form">
+    <SimpleCard title="stepper form">
         <StepperForm />
-      </SimpleCard>
+    </SimpleCard>
     </Stack> */}
     </Container>
   );
 };
 
-export default Terminal;
+export default AuditTrails;

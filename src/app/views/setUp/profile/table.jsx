@@ -42,40 +42,30 @@ import { StyledTable } from "app/views/styles";
 //   },
 // }));
 
-const stock = [
+const profile = [
   {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
+    id: "1",
+    name: "FCMB",
   },
   {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
+    id: "1",
+    name: "FCMB",
   },
   {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
+    id: "1",
+    name: "FCMB",
   },
   {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
+    id: "1",
+    name: "FCMB",
   },
-  
-  
+  {
+    id: "1",
+    name: "FCMB",
+  },
 ];
 
-export default function StockTable() {
+export default function ProfileTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
@@ -115,23 +105,17 @@ export default function StockTable() {
           <TableHead>
             <TableRow>
               <TableCell align="left">Id</TableCell>
-              <TableCell align="left">Serial</TableCell>
-              <TableCell align="left">Model</TableCell>
-              <TableCell align="left">Tid</TableCell>
-              <TableCell align="left">Version</TableCell>
+              <TableCell align="left">Name</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {stock
+            {profile
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((stock, index) => (
+              .map((profile, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{stock.id}</TableCell>
-                  <TableCell align="left">{stock.serial}</TableCell>
-                  <TableCell align="left">{stock.model}</TableCell>
-                  <TableCell align="left">{stock.tid}</TableCell>
-                  <TableCell align="left">{stock.version}</TableCell>
+                  <TableCell align="left">{profile.id}</TableCell>
+                  <TableCell align="left">{profile.name}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -164,7 +148,7 @@ export default function StockTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={stock.length}
+          count={profile.length}
           onPageChange={handleChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={handleChangeRowsPerPage}
