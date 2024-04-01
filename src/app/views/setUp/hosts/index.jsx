@@ -4,7 +4,7 @@ import React from "react";
 import { Box, styled } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import { Container } from "app/views/styles";
-import StockTable from "./table";
+import HostKeysTable from "./table";
 
 // const Container = styled("div")(({ theme }) => ({
 //   margin: "30px",
@@ -15,16 +15,16 @@ import StockTable from "./table";
 //   },
 // }));
 
-const Stock = () => {
+const HostKey = () => {
   return (
     <Container>
       <Box className="breadcrumb">
         <Breadcrumb
-          routeSegments={[{ name: "SetUp" }, { name: "Stock" }]}
+          routeSegments={[{ name: "SetUp" }, { name: "Hosts" }]}
         />
       </Box>
 
-      <StockTable />
+      <HostKeysTable />
 
       {/* <Stack spacing={3}>
       <SimpleCard title="Simple Form">
@@ -39,4 +39,4 @@ const Stock = () => {
   );
 };
 
-export default Stock;
+export default HostKey;

@@ -20,12 +20,22 @@ const AppEchart = Loadable(lazy(() => import("app/views/charts/echarts/AppEchart
 const Analytics = Loadable(lazy(() => import("app/views/dashboard/Analytics")));
 
 
-const Terminal = Loadable(
-  lazy(() => import("app/views/setUp/terminals"))
+
+const BankUsers = Loadable(
+  lazy(() => import("app/views/setUp/bankUsers"))
 );
-const Stock = Loadable(
-  lazy(() => import("app/views/setUp/stock"))
+
+const HostKeys = Loadable(
+  lazy(() => import("app/views/setUp/hostKeys"))
 );
+
+const Hosts = Loadable(
+  lazy(() => import("app/views/setUp/hosts"))
+);
+const Communications = Loadable(
+  lazy(() => import("app/views/setUp/communications"))
+);
+
 const routes = [
   {
     element: (
@@ -44,8 +54,11 @@ const routes = [
         auth: authRoles.editor,
       },
 
-      { path: "/setUp/terminals" , element: <Terminal /> },
-      { path: "/setUp/stock" , element: <Stock /> },
+      { path: "/setUp/bank-users" , element: <BankUsers /> },
+      { path: "/setUp/host-keys" , element: <HostKeys /> },
+
+      { path: "/setUp/hosts" , element: <Hosts /> },
+      { path: "/setUp/communications" , element: <Communications /> },
     ],
   },
 

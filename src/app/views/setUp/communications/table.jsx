@@ -14,85 +14,60 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 
+// STYLED COMPONENT
+// const StyledTable = styled(Table)(() => ({
+//   whiteSpace: "pre",
+//   minWidth: "",
+//   tableLayout: 'auto',
+//   "& thead": {
+//     "& tr": {
+//       "& th": {
+//         paddingLeft: 0,
+//         paddingRight: 0,
+//         fontSize: "14px",
+//         wordBreak: "normal",
+//       },
+//     },
+//   },
+//   "& tbody": {
+//     "& tr": {
+//       "& td": {
+//         paddingLeft: 0,
+//         textTransform: "capitalize",
+//         // whiteSpace: "nowrap",
+//         // overflow: "hidden",
+//         // textOverflow: "ellipsis",
+//       },
+//     },
+//   },
+// }));
 
-
-const terminal = [
+const communications = [
   {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
+    id: "1",
+    name: "MTN",
+    type: "GPRS",
+    apn: 'web.gprs.mtnnigeria.net',
+    port: '5043'
   },
   {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
+    id: "1",
+    name: "MTN",
+    type: "GPRS",
+    apn: 'web.gprs.mtnnigeria.net',
+    port: '5043'
   },
   {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
-  },
-  {
-    id: "2",
-    Tid: "32143",
-    sn: "324934",
-    profile: "058",
-    phone: "0814655-397",
-    simSerial: '77009-23723-90',
-    blocked: 'false'
+    id: "1",
+    name: "MTN",
+    type: "GPRS",
+    apn: 'web.gprs.mtnnigeria.net',
+    port: '5043'
   },
   
 ];
 
-export default function TerminalTable() {
+export default function CommunicationsTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
@@ -132,27 +107,23 @@ export default function TerminalTable() {
           <TableHead>
             <TableRow>
               <TableCell align="left">Id</TableCell>
-              <TableCell align="left">Tid</TableCell>
-              <TableCell align="left">sn</TableCell>
-              <TableCell align="left">profile</TableCell>
-              <TableCell align="left">phone</TableCell>
-              <TableCell align="left">Sim Serial</TableCell>
-              <TableCell align="left">Blocked</TableCell>
+              <TableCell align="left">Name</TableCell>
+              <TableCell align="left">Type</TableCell>
+              <TableCell align="left">Apn</TableCell>
+              <TableCell align="left">Port</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {terminal
+            {communications
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((terminal, index) => (
+              .map((communications, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{terminal.id}</TableCell>
-                  <TableCell align="left">{terminal.Tid}</TableCell>
-                  <TableCell align="left">{terminal.sn}</TableCell>
-                  <TableCell align="left">{terminal.profile}</TableCell>
-                  <TableCell align="left">{terminal.phone}</TableCell>
-                  <TableCell align="left">{terminal.simSerial}</TableCell>
-                  <TableCell align="left">{terminal.blocked}</TableCell>
+                  <TableCell align="left">{communications.id}</TableCell>
+                  <TableCell align="left">{communications.name}</TableCell>
+                  <TableCell align="left">{communications.type}</TableCell>
+                  <TableCell align="left">{communications.apn}</TableCell>
+                  <TableCell align="left">{communications.port}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -185,7 +156,7 @@ export default function TerminalTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={terminal.length}
+          count={communications.length}
           onPageChange={handleChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={handleChangeRowsPerPage}

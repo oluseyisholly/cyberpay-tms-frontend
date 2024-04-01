@@ -5,8 +5,12 @@ export const navigations = [
     icon: "security",
     children: [
    
-      { name: "Terminals", iconText: "SI", path: "/setUp/terminals" },
-      { name: "Stock", iconText: "SI", path: "/setUp/stock" },
+
+      { name: "Bank Users", iconText: "SI", path: "/setUp/bank-users" },
+      { name: "Host Keys", iconText: "SI", path: "/setUp/host-keys" },
+
+      { name: "Hosts", iconText: "SI", path: "/setUp/hosts" },
+      { name: "Communications", iconText: "SI", path: "/setUp/communications" },
     ]
   },
   { label: "PAGES", type: "label" },
