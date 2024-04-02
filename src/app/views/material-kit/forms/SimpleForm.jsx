@@ -1,42 +1,38 @@
-
-
 import CustomFormInput from "app/components/CustomInput";
-import { useFormik,  Field, FormikProvider } from "formik";
+import { useFormik, Field, FormikProvider } from "formik";
 import * as Yup from "yup";
 import { useEffect, useState } from "react";
 import CustomButton from "app/components/Button";
 import { useSnackbar } from "notistack";
 import { anchorOrigin } from "app/utils/utils";
-
-
-
+import CustomModal from "app/components/CustomModal";
 
 const SimpleForm = () => {
-
-  const {enqueueSnackbar} = useSnackbar()
+  const { enqueueSnackbar } = useSnackbar();
 
   const validationSchema = Yup.object().shape({
     name: Yup.string().required("Institution name is required"),
   });
 
-
-  
   const formik = useFormik({
     initialValues: {
-      name: "",  
+      name: "",
     },
-    onSubmit: (values) => {
-     
-    },
+    onSubmit: (values) => {},
     validationSchema,
   });
-  
-  
- 
 
   return (
     <div>
-      <CustomButton text={'there '} onClick={() =>enqueueSnackbar('COme here shfsaf sfhsf   fhjshfj fhjshf hsjhf hs hfjhs hhhhfh hhhh hhhhh hhhhh hhhhhhh  hhhhh hhhhhh' ,{variant: 'success', anchorOrigin: anchorOrigin}) }/>
+      <CustomButton
+        text={"there "}
+        onClick={() =>
+          enqueueSnackbar(
+            "COme here shfsaf sfhsf   fhjshfj fhjshf hsjhf hs hfjhs hhhhfh hhhh hhhhh hhhhh hhhhhhh  hhhhh hhhhhh",
+            { variant: "success", anchorOrigin: anchorOrigin }
+          )
+        }
+      />
       {/* <ValidatorForm onSubmit={handleSubmit} onError={() => null}>
         <Grid container spacing={6}>
           <Grid item lg={6} md={6} sm={12} xs={12} sx={{ mt: 2 }}>
@@ -167,9 +163,6 @@ const SimpleForm = () => {
         </Button>
       </ValidatorForm> */}
 
-      
-
-
       <FormikProvider value={formik}>
         <form onSubmit={formik.handleSubmit}>
           <Field
@@ -180,6 +173,15 @@ const SimpleForm = () => {
           />
         </form>
       </FormikProvider>
+
+      <CustomModal 
+        isModalOpen= {true}
+        children={
+          <div>
+            jsdjsgfjsgf
+          </div>
+        }
+      />
     </div>
   );
 };
