@@ -175,7 +175,7 @@ const SimpleForm = () => {
       </FormikProvider>
 
       <CustomModal 
-        isModalOpen= {true}
+        isModalOpen= {false}
         children={
           <div>
             jsdjsgfjsgf
