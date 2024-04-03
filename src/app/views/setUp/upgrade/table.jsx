@@ -12,7 +12,7 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import StyledTable from "app/views/styles";
+import {StyledTable} from "app/views/styles";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({

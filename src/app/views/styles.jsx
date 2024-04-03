@@ -28,4 +28,13 @@ const StyledTable = styled(Table)(() => ({
     },
   }))
 
-  export default StyledTable
+  const Container = styled("div")(({ theme }) => ({
+    margin: "30px",
+    [theme.breakpoints.down("sm")]: { margin: "16px" },
+    "& .breadcrumb": {
+      marginBottom: "30px",
+      [theme.breakpoints.down("sm")]: { marginBottom: "16px" },
+    },
+  }));
+
+  export  {StyledTable, Container}

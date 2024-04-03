@@ -1,7 +1,6 @@
 import { DatePicker } from "antd";
 import React from "react";
 import { styled } from "@mui/material";
-import { maxWidth } from "@mui/system";
 const { RangePicker } = DatePicker;
 
 const StyledRangePicker = styled(RangePicker)(() => ({

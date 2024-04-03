@@ -2,48 +2,19 @@ import { useState } from "react";
 import {
   Box,
   //   Icon,
-  Table,
-  styled,
   TableRow,
   TableBody,
   TableCell,
   TableHead,
   IconButton,
   TablePagination,
-  TextField,
-  InputAdornment,
 } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import DateRangeFilter from "app/components/DateRangeFilter";
-import { MatxSearchBox } from "app/components";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
+import { StyledTable } from "app/views/styles";
 
-// STYLED COMPONENT
-const StyledTable = styled(Table)(() => ({
-  whiteSpace: "pre",
-  minWidth: "1500px",
-  "& thead": {
-    "& tr": {
-      "& th": {
-        paddingInline: '20px',
-        fontSize: "14px",
-        wordBreak: "normal",
-      },
-    },
-  },
-  "& tbody": {
-    "& tr": {
-      "& td": {
-        paddingInline: '20px',
-        textTransform: "capitalize",
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-      },
-    },
-  },
-}));
 
 const callHomedata = [
   {

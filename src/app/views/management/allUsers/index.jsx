@@ -3,7 +3,6 @@ import React from "react";
 // import { Stack } from "@mui/material";
 import { Box, styled } from "@mui/material";
 import { Breadcrumb } from "app/components";
-import TransactionTable from "./table";
 import AllUsersTable from "./table";
 
 const Container = styled("div")(({ theme }) => ({
