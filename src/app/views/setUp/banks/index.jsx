@@ -1,7 +1,7 @@
 
 import React from "react";
 // import { Stack } from "@mui/material";
-import { Box, styled } from "@mui/material";
+import { Box } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import BankTable from "./table";
 import { Container } from "app/views/styles";
@@ -20,7 +20,7 @@ const Bank = () => {
     <Container>
       <Box className="breadcrumb">
         <Breadcrumb
-          routeSegments={[{ name: "SetUp" }, { name: "Upgrade" }]}
+          routeSegments={[{ name: "SetUp" }, { name: "Bank" }]}
         />
       </Box>
 
