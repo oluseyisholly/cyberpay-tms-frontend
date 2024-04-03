@@ -9,18 +9,21 @@ import SettingsProvider from "./contexts/SettingsContext";
 import routes from "./routes";
 // FAKE SERVER
 import "../fake-db";
+import { SnackbarProvider } from "notistack";
 
 export default function App() {
   const content = useRoutes(routes);
 
   return (
-    <SettingsProvider>
-      <AuthProvider>
-        <MatxTheme>
-          <CssBaseline />
-          {content}
-        </MatxTheme>
-      </AuthProvider>
-    </SettingsProvider>
+    <SnackbarProvider maxSnack={3}>
+      <SettingsProvider>
+        <AuthProvider>
+          <MatxTheme>
+            <CssBaseline />
+            {content}
+          </MatxTheme>
+        </AuthProvider>
+      </SettingsProvider>
+    </SnackbarProvider>
   );
 }
