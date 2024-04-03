@@ -1,6 +1,8 @@
 const { styled, Button } = require("@mui/material");
 
 const StyledButton = styled(Button)(({ theme }) => ({
+  // paddingInline: '40px'
+  minWidth: 'unset'
 }));
 
 export default function CustomButton({text, color, textColor, height, minWidth, onClick}) {

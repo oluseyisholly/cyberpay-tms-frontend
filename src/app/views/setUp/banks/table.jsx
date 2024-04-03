@@ -8,39 +8,14 @@ import {
   IconButton,
   TablePagination,
   Icon,
+  styled,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
-
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
+import CustomModal from "app/components/CustomModal";
+import AddBank from "./addBank";
 
 const bank = [
   {
@@ -78,6 +53,9 @@ const bank = [
 export default function BankTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openAddBank, setOpenAddBank] = useState(false);
+  const [openEditBank, setOpenEditBank] = useState(false);
+
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -88,28 +66,40 @@ export default function BankTable() {
     setPage(0);
   };
 
+  const StyledTableSection1 = styled("section")(({ theme }) => ({
+    paddingBlock: "30px",
+    display: "flex",
+    gap: "20px",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    width: "100%",
+    "& > div": {
+      display: "flex",
+      gap: "12px",
+    },
+  }));
+
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+          <DateRangeFilter maxWidth={"250px"} />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              console.log(e.target.value);
+            }}
+          />
+          <CustomButton color={"primary"} text={"downoad csv"} />
+        </div>
+
+        <CustomButton
+          color={"primary"}
+          text={"ADD BANK"}
+          onClick={() => setOpenAddBank(true)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
@@ -139,7 +129,7 @@ export default function BankTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton>
+                    <IconButton onClick={() => setOpenEditBank(true)}>
                       <Icon color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
@@ -168,6 +158,26 @@ export default function BankTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+      <CustomModal
+        isModalOpen={openAddBank}
+        onCancel={() => setOpenAddBank(false)}
+        children={
+          <>
+            <AddBank />
+          </>
+        }
+      />
+
+      <CustomModal
+        isModalOpen={openEditBank}
+        onCancel={() => setOpenEditBank(false)}
+        
+        children={
+          <>
+            <AddBank editable={true} />
+          </>
+        }
+      />
     </>
   );
 }
