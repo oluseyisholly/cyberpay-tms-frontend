@@ -21,23 +21,30 @@ const StyledModalHeader = styled("div")(() => ({
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
-  gap: '10px',
-  marginBlock: '30px'
+  gap: "10px",
+  marginBlock: "30px",
 }));
 
 const StyledButtonWrapper = styled("div")(() => ({
-    display: "flex",
-    justifyContent: 'end',
-    marginBlock: '30px'
-  }));
+  display: "flex",
+  justifyContent: "end",
+  marginBlock: "30px",
+}));
 
 const validationSchema = Yup.object().shape({
   name: Yup.string().required(" required"),
-  code: Yup.string().required("required"),
+  code: Yup.number('').typeError('must be a number')
+    .required()
+    .integer()
+    .min(100, "Number must be three digits")
+    .max(999, "Number must be three digits")
+    .test("is-three-digits", "Number must be three digits", (value) => {
+      return value.toString().length === 3;
+    }),
   remarks: Yup.string().required("required"),
 });
 
-const AddBank = ({editable = false}) => {
+const AddBank = ({ editable = false }) => {
   const formik = useFormik({
     initialValues: {
       name: "",
@@ -52,7 +59,7 @@ const AddBank = ({editable = false}) => {
     <>
       <StyledModalHeader>
         <AccountBalanceIcon />
-        <h3>{editable ? 'Edit Bank' : 'Add Bank' }</h3>
+        <h3>{editable ? "Edit Bank" : "Add Bank"}</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>
@@ -63,13 +70,8 @@ const AddBank = ({editable = false}) => {
             as={CustomFormInput}
             label="Bank Name"
           />
-           <Field
-            name="code"
-            type="text"
-            as={CustomFormInput}
-            label="Code"
-          />
-           <Field
+          <Field name="code" type="text" as={CustomFormInput} label="Code" />
+          <Field
             name="remarks"
             type="text"
             as={CustomFormInput}
@@ -77,10 +79,9 @@ const AddBank = ({editable = false}) => {
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-            <CustomButton color={"primary"} text={"Submit"} />
+          <CustomButton color={"primary"} text={"Submit"} />
         </StyledButtonWrapper>
       </FormikProvider>
-
     </>
   );
 };
