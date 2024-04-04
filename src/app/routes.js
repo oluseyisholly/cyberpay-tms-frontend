@@ -32,14 +32,14 @@ const Upgrade = Loadable(
   lazy(() => import("app/views/setUp/upgrade"))
 );
 
-<<<<<<< HEAD
 
 const Terminal = Loadable(
   lazy(() => import("app/views/setUp/terminals"))
 );
 const Stock = Loadable(
   lazy(() => import("app/views/setUp/stock"))
-=======
+  );
+
 const Bank = Loadable(
   lazy(() => import("app/views/setUp/banks"))
 );
@@ -51,7 +51,6 @@ const Broadcast = Loadable(
 );
 const CallHomeSetup = Loadable(
   lazy(() => import("app/views/setUp/callHome"))
->>>>>>> 2f06eef95597e4dd295bb5fe99de1f98ff8347c1
 );
 const routes = [
   {
