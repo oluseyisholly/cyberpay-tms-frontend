@@ -6,7 +6,7 @@ const StyledMenu = styled("menu")(() => ({
   paddingInlineStart: "0px",
   color: "red",
   marginBlock: "1px",
-  fontSize: '13px'
+  fontSize: "13px",
 }));
 
 const InputWrapper = styled("div")(() => ({
@@ -16,13 +16,13 @@ const InputWrapper = styled("div")(() => ({
   "& .MuiInputLabel-root.Mui-disabled": {},
 
   "& label": {
-    fontSize: '14px',
-    marginBlock: '4px'
+    fontSize: "14px",
+    marginBlock: "4px",
   },
 
   "& .MuiInputBase-input": {
-    height: '10px'
-  }
+    height: "10px",
+  },
 }));
 
 const CustomFormInput = (props) => {
@@ -81,4 +81,3 @@ const CustomFormInput = (props) => {
 };
 
 export default CustomFormInput;
-
