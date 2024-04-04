@@ -32,7 +32,6 @@ const Upgrade = Loadable(
   lazy(() => import("app/views/setUp/upgrade"))
 );
 
-
 const Terminal = Loadable(
   lazy(() => import("app/views/setUp/terminals"))
 );

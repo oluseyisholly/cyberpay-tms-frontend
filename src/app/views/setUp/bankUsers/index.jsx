@@ -4,7 +4,7 @@ import React from "react";
 import { Box, styled } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import { Container } from "app/views/styles";
-import TerminalTable from "./table";
+import BankUsersTable from "./table";
 
 // const Container = styled("div")(({ theme }) => ({
 //   margin: "30px",
@@ -15,16 +15,16 @@ import TerminalTable from "./table";
 //   },
 // }));
 
-const Terminal = () => {
+const BankUser = () => {
   return (
     <Container>
       <Box className="breadcrumb">
         <Breadcrumb
-          routeSegments={[{ name: "SetUp" }, { name: "Terminal" }]}
+          routeSegments={[{ name: "SetUp" }, { name: "Bank Users" }]}
         />
       </Box>
 
-      <TerminalTable />
+      <BankUsersTable />
 
       {/* <Stack spacing={3}>
       <SimpleCard title="Simple Form">
@@ -39,4 +39,4 @@ const Terminal = () => {
   );
 };
 
-export default Terminal;
+export default BankUser;
