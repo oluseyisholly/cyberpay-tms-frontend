@@ -4,10 +4,13 @@ export const navigations = [
     name: "Processing",
     icon: "security",
     children: [
-      { name: "Transactions", iconText: "SI", path: "/processing/transactions" },
+      {
+        name: "Transactions",
+        iconText: "SI",
+        path: "/processing/transactions",
+      },
       { name: "Call Home", iconText: "SI", path: "/processing/callhome" },
-
-    ]
+    ],
   },
   {
     name: "SetUp",
@@ -19,19 +22,25 @@ export const navigations = [
       { name: "BroadCast", iconText: "SI", path: "/setUp/broadcast" },
       { name: "Upgrade", iconText: "SI", path: "/setUp/upgrade " },
       { name: "Bank Users", iconText: "SI", path: "/setUp/bank-users" },
+      { name: "Communications", iconText: "SI", path: "/setUp/communications" },
+    ],
+  },
+
+  {
+    name: "Host Management",
+    icon: "security",
+    children: [
       { name: "Host Keys", iconText: "SI", path: "/setUp/host-keys" },
       { name: "Hosts", iconText: "SI", path: "/setUp/hosts" },
-      { name: "Communications", iconText: "SI", path: "/setUp/communications" },
-    ]
+    ],
   },
-  
+
   {
     name: "Management",
     icon: "security",
     children: [
       { name: "allUsers", iconText: "SI", path: "/management/users/all " },
-
-    ]
+    ],
   },
   { label: "PAGES", type: "label" },
   {
@@ -40,9 +49,13 @@ export const navigations = [
     children: [
       { name: "Sign in", iconText: "SI", path: "/session/signin" },
       { name: "Sign up", iconText: "SU", path: "/session/signup" },
-      { name: "Forgot Password", iconText: "FP", path: "/session/forgot-password" },
-      { name: "Error", iconText: "404", path: "/session/404" }
-    ]
+      {
+        name: "Forgot Password",
+        iconText: "FP",
+        path: "/session/forgot-password",
+      },
+      { name: "Error", iconText: "404", path: "/session/404" },
+    ],
   },
   { label: "Components", type: "label" },
   {
@@ -54,7 +67,11 @@ export const navigations = [
       { name: "Buttons", path: "/material/buttons", iconText: "B" },
       { name: "Checkbox", path: "/material/checkbox", iconText: "C" },
       { name: "Dialog", path: "/material/dialog", iconText: "D" },
-      { name: "Expansion Panel", path: "/material/expansion-panel", iconText: "E" },
+      {
+        name: "Expansion Panel",
+        path: "/material/expansion-panel",
+        iconText: "E",
+      },
       { name: "Form", path: "/material/form", iconText: "F" },
       { name: "Icons", path: "/material/icons", iconText: "I" },
       { name: "Menu", path: "/material/menu", iconText: "M" },
@@ -63,18 +80,18 @@ export const navigations = [
       { name: "Switch", path: "/material/switch", iconText: "S" },
       { name: "Slider", path: "/material/slider", iconText: "S" },
       { name: "Snackbar", path: "/material/snackbar", iconText: "S" },
-      { name: "Table", path: "/material/table", iconText: "T" }
-    ]
+      { name: "Table", path: "/material/table", iconText: "T" },
+    ],
   },
   {
     name: "Charts",
     icon: "trending_up",
-    children: [{ name: "Echarts", path: "/charts/echarts", iconText: "E" }]
+    children: [{ name: "Echarts", path: "/charts/echarts", iconText: "E" }],
   },
   {
     name: "Documentation",
     icon: "launch",
     type: "extLink",
-    path: "http://demos.ui-lib.com/matx-react-doc/"
-  }
+    path: "http://demos.ui-lib.com/matx-react-doc/",
+  },
 ];
