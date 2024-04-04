@@ -1,64 +1,39 @@
-import { DatePicker } from "@mui/lab";
-import AdapterDateFns from "@mui/lab/AdapterDateFns";
-import LocalizationProvider from "@mui/lab/LocalizationProvider";
-import {
-  Button,
-  Checkbox,
-  FormControlLabel,
-  Grid,
-  Icon,
-  Radio,
-  RadioGroup,
-  styled
-} from "@mui/material";
-import { Span } from "app/components/Typography";
+import CustomFormInput from "app/components/CustomInput";
+import { useFormik, Field, FormikProvider } from "formik";
+import * as Yup from "yup";
 import { useEffect, useState } from "react";
-import { TextValidator, ValidatorForm } from "react-material-ui-form-validator";
-
-const TextField = styled(TextValidator)(() => ({
-  width: "100%",
-  marginBottom: "16px"
-}));
+import CustomButton from "app/components/Button";
+import { useSnackbar } from "notistack";
+import { anchorOrigin } from "app/utils/utils";
+import CustomModal from "app/components/CustomModal";
 
 const SimpleForm = () => {
-  const [state, setState] = useState({ date: new Date() });
+  const { enqueueSnackbar } = useSnackbar();
 
-  useEffect(() => {
-    ValidatorForm.addValidationRule("isPasswordMatch", (value) => {
-      if (value !== state.password) return false;
+  const validationSchema = Yup.object().shape({
+    name: Yup.string().required("Institution name is required"),
+  });
 
-      return true;
-    });
-    return () => ValidatorForm.removeValidationRule("isPasswordMatch");
-  }, [state.password]);
-
-  const handleSubmit = (event) => {
-    // console.log("submitted");
-    // console.log(event);
-  };
-
-  const handleChange = (event) => {
-    event.persist();
-    setState({ ...state, [event.target.name]: event.target.value });
-  };
-
-  const handleDateChange = (date) => setState({ ...state, date });
-
-  const {
-    username,
-    firstName,
-    creditCard,
-    mobile,
-    password,
-    confirmPassword,
-    gender,
-    date,
-    email
-  } = state;
+  const formik = useFormik({
+    initialValues: {
+      name: "",
+    },
+    onSubmit: (values) => {},
+    validationSchema,
+  });
 
   return (
     <div>
-      <ValidatorForm onSubmit={handleSubmit} onError={() => null}>
+      <CustomButton
+        text={"there "}
+        onClick={() =>
+          enqueueSnackbar(
+            "COme here shfsaf sfhsf   fhjshfj fhjshf hsjhf hs hfjhs hhhhfh hhhh hhhhh hhhhh hhhhhhh  hhhhh hhhhhh",
+            { variant: "success", anchorOrigin: anchorOrigin }
+          )
+        }
+      />
+      {/* <ValidatorForm onSubmit={handleSubmit} onError={() => null}>
         <Grid container spacing={6}>
           <Grid item lg={6} md={6} sm={12} xs={12} sx={{ mt: 2 }}>
             <TextField
@@ -186,7 +161,27 @@ const SimpleForm = () => {
           <Icon>send</Icon>
           <Span sx={{ pl: 1, textTransform: "capitalize" }}>Submit</Span>
         </Button>
-      </ValidatorForm>
+      </ValidatorForm> */}
+
+      <FormikProvider value={formik}>
+        <form onSubmit={formik.handleSubmit}>
+          <Field
+            name="name"
+            type="text"
+            as={CustomFormInput}
+            label="Name of Institution"
+          />
+        </form>
+      </FormikProvider>
+
+      <CustomModal 
+        isModalOpen= {false}
+        children={
+          <div>
+            jsdjsgfjsgf
+          </div>
+        }
+      />
     </div>
   );
 };
