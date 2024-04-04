@@ -31,7 +31,7 @@ export default function AppButton() {
           Default
         </StyledButton>
 
-        <StyledButton variant="contained" color="primary">
+        <StyledButton variant="contained" color="warning">
           Primary
         </StyledButton>
 
