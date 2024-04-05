@@ -37,4 +37,33 @@ const StyledTable = styled(Table)(() => ({
     },
   }));
 
-  export  {StyledTable, Container}
+
+  const StyledModalHeader = styled("div")(() => ({
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    "& h3": {
+      fontSize: "25px",
+      fontWeight: "700",
+    },
+    "& svg": {
+      fontSize: "37px",
+    },
+  }));
+
+
+  const StyledTableSection1 = styled("section")(({ theme }) => ({
+    paddingBlock: "30px",
+    display: "flex",
+    gap: "20px",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    width: "100%",
+    "& > div": {
+      display: "flex",
+      gap: "12px",
+    },
+  }));
+
+  export  {StyledTable, Container, StyledModalHeader, StyledTableSection1}

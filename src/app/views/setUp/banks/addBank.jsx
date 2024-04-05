@@ -5,19 +5,9 @@ import React from "react";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
+import { StyledModalHeader } from "app/views/styles";
 
-const StyledModalHeader = styled("div")(() => ({
-  display: "flex",
-  alignItems: "center",
-  gap: "10px",
-  "& h3": {
-    fontSize: "25px",
-    fontWeight: "700",
-  },
-  "& svg": {
-    fontSize: "37px",
-  },
-}));
+
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",

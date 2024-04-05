@@ -12,7 +12,9 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import AddBankUser from "./addBankUsers";
+import CustomModal from "app/components/CustomModal";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -67,12 +69,13 @@ const bankUser = [
     bank: "FCMB",
     code: "214",
   },
-  
 ];
 
 export default function BankUsersTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openAddBankUser, setOpenAddBankUser] = useState(false);
+  const [openEditBankUser, setOpenEditBankUser] = useState(false);
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -85,26 +88,23 @@ export default function BankUsersTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+          <DateRangeFilter maxWidth={"250px"} />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              console.log(e.target.value);
+            }}
+          />
+          <CustomButton color={"primary"} text={"download csv"} />
+        </div>
+        <CustomButton
+          color={"primary"}
+          text={"ADD BANK USER"}
+          onClick={() => setOpenAddBankUser(true)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
@@ -136,7 +136,7 @@ export default function BankUsersTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton>
+                    <IconButton onClick={() => setOpenEditBankUser(true)}>
                       <Icon color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
@@ -165,6 +165,25 @@ export default function BankUsersTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+      <CustomModal
+        isModalOpen={openAddBankUser}
+        onCancel={() => setOpenAddBankUser(false)}
+        children={
+          <>
+            <AddBankUser />
+          </>
+        }
+      />
+
+       <CustomModal
+        isModalOpen={openEditBankUser}
+        onCancel={() => setOpenEditBankUser(false)}
+        children={
+          <>
+            <AddBankUser editable={true} />
+          </>
+        }
+      />
     </>
   );
 }

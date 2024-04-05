@@ -10,8 +10,8 @@ const StyledMenu = styled("menu")(() => ({
 }));
 
 const InputWrapper = styled("div")(() => ({
-  display: 'flex',
-  flexDirection: 'column',
+  display: "flex",
+  flexDirection: "column",
   "& .MuiFormControl-root": {
     width: "100%",
   },
@@ -23,7 +23,8 @@ const InputWrapper = styled("div")(() => ({
   },
 
   "& .MuiInputBase-input": {
-    height: "10px",
+    height: "5px",
+    padding: "11.44px 14px",
   },
 }));
 

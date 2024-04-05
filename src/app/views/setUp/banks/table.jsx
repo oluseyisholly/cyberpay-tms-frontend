@@ -13,7 +13,7 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddBank from "./addBank";
 
@@ -66,19 +66,7 @@ export default function BankTable() {
     setPage(0);
   };
 
-  const StyledTableSection1 = styled("section")(({ theme }) => ({
-    paddingBlock: "30px",
-    display: "flex",
-    gap: "20px",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    width: "100%",
-    "& > div": {
-      display: "flex",
-      gap: "12px",
-    },
-  }));
+ 
 
   return (
     <>
