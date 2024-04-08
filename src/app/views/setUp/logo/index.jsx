@@ -18,16 +18,6 @@ const Logo = () => {
       </Box>
 
       <LogoTable />
-
-      {/* <Stack spacing={3}>
-      <SimpleCard title="Simple Form">
-        <SimpleForm />
-      </SimpleCard>
-
-      <SimpleCard title="stepper form">
-        <StepperForm />
-      </SimpleCard>
-    </Stack> */}
     </Container>
   );
 };
