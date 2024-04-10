@@ -32,22 +32,12 @@ const Upgrade = Loadable(
   lazy(() => import("app/views/setUp/upgrade"))
 );
 
-
-
-const BankUsers = Loadable(
-  lazy(() => import("app/views/setUp/bankUsers"))
+const Terminal = Loadable(
+  lazy(() => import("app/views/setUp/terminals"))
 );
-
-const HostKeys = Loadable(
-  lazy(() => import("app/views/setUp/hostKeys"))
-);
-
-const Hosts = Loadable(
-  lazy(() => import("app/views/setUp/hosts"))
-);
-const Communications = Loadable(
-  lazy(() => import("app/views/setUp/communications"))
-);
+const Stock = Loadable(
+  lazy(() => import("app/views/setUp/stock"))
+  );
 
 const Bank = Loadable(
   lazy(() => import("app/views/setUp/banks"))
@@ -60,6 +50,19 @@ const Broadcast = Loadable(
 );
 const CallHomeSetup = Loadable(
   lazy(() => import("app/views/setUp/callHome"))
+);
+
+const HostKeys = Loadable(
+  lazy(() => import("app/views/setUp/hostKeys"))
+);
+const Host = Loadable(
+  lazy(() => import("app/views/setUp/hosts"))
+);
+const BankUsers = Loadable(
+  lazy(() => import("app/views/setUp/bankUsers"))
+);
+const Communications = Loadable(
+  lazy(() => import("app/views/setUp/communications"))
 );
 const routes = [
   {
@@ -79,10 +82,8 @@ const routes = [
         auth: authRoles.editor,
       },
 
-      { path: "/setUp/bank-users" , element: <BankUsers /> },
-      { path: "/setUp/host-keys" , element: <HostKeys /> },
-      { path: "/setUp/hosts" , element: <Hosts /> },
-      { path: "/setUp/communications" , element: <Communications /> },
+      { path: "/setUp/terminals" , element: <Terminal /> },
+      { path: "/setUp/stock" , element: <Stock /> },
       { path: "/setUp/bank" , element: <Bank /> },
       { path: "/setUp/logo" , element: <Logo /> },
       { path: "/setUp/broadcast" , element: <Broadcast /> },
@@ -91,6 +92,11 @@ const routes = [
       { path: "/processing/callhome" , element: <CallHome /> },
       { path: "/management/users/all" , element: <AllUsers /> },
       { path: "/setUp/upgrade" , element: <Upgrade /> },
+      { path: "/setUp/host-keys" , element: <HostKeys /> },
+      { path: "/setUp/hosts" , element: <Host /> },
+      { path: "/setUp/bank-users" , element: <BankUsers /> },
+      { path: "/setUp/communications" , element: <Communications /> },
+
     ],
   },
 
