@@ -14,33 +14,7 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
+
 
 const profile = [
   {

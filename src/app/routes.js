@@ -9,6 +9,7 @@ import MatxLayout from "./components/MatxLayout/MatxLayout";
 
 import materialRoutes from "app/views/material-kit/MaterialRoutes";
 
+
 // SESSION PAGES
 const NotFound = Loadable(lazy(() => import("app/views/sessions/NotFound")));
 const JwtLogin = Loadable(lazy(() => import("app/views/sessions/JwtLogin")));
@@ -24,7 +25,18 @@ const AppEchart = Loadable(
 );
 // DASHBOARD PAGE
 const Analytics = Loadable(lazy(() => import("app/views/dashboard/Analytics")));
-
+const Transaction = Loadable(
+  lazy(() => import("app/views/processing/transactions"))
+);
+const CallHome = Loadable(
+  lazy(() => import("app/views/processing/callhome"))
+);
+const AllUsers = Loadable(
+  lazy(() => import("app/views/management/allUsers"))
+);
+const Upgrade = Loadable(
+  lazy(() => import("app/views/setUp/upgrade"))
+);
 
 const Profile = Loadable(lazy(() => import("app/views/setUp/profile")));
 
@@ -36,6 +48,38 @@ const Merchant = Loadable(lazy(() => import("app/views/setUp/merchant")));
 
 
 
+const Terminal = Loadable(
+  lazy(() => import("app/views/setUp/terminals"))
+);
+const Stock = Loadable(
+  lazy(() => import("app/views/setUp/stock"))
+  );
+
+const Bank = Loadable(
+  lazy(() => import("app/views/setUp/banks"))
+);
+const Logo = Loadable(
+  lazy(() => import("app/views/setUp/logo"))
+);
+const Broadcast = Loadable(
+  lazy(() => import("app/views/setUp/broadcast"))
+);
+const CallHomeSetup = Loadable(
+  lazy(() => import("app/views/setUp/callHome"))
+);
+
+const HostKeys = Loadable(
+  lazy(() => import("app/views/setUp/hostKeys"))
+);
+const Host = Loadable(
+  lazy(() => import("app/views/setUp/hosts"))
+);
+const BankUsers = Loadable(
+  lazy(() => import("app/views/setUp/bankUsers"))
+);
+const Communications = Loadable(
+  lazy(() => import("app/views/setUp/communications"))
+);
 const routes = [
   {
     element: (
@@ -63,6 +107,21 @@ const routes = [
       { path: "/setUp/reciept", element: <Reciept /> },
       { path: "/setUp/audit-trials", element: <AuditTrail/> },
       { path: "/setUp/merchants", element: <Merchant /> },
+      { path: "/setUp/terminals" , element: <Terminal /> },
+      { path: "/setUp/stock" , element: <Stock /> },
+      { path: "/setUp/bank" , element: <Bank /> },
+      { path: "/setUp/logo" , element: <Logo /> },
+      { path: "/setUp/broadcast" , element: <Broadcast /> },
+      { path: "/setUp/call-home" , element: <CallHomeSetup /> },
+      { path: "/processing/transactions", element: <Transaction /> },
+      { path: "/processing/callhome" , element: <CallHome /> },
+      { path: "/management/users/all" , element: <AllUsers /> },
+      { path: "/setUp/upgrade" , element: <Upgrade /> },
+      { path: "/setUp/host-keys" , element: <HostKeys /> },
+      { path: "/setUp/hosts" , element: <Host /> },
+      { path: "/setUp/bank-users" , element: <BankUsers /> },
+      { path: "/setUp/communications" , element: <Communications /> },
+
     ],
   },
 
