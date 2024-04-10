@@ -12,7 +12,9 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import AddCallHome from "./addCallHome";
+import CustomModal from "app/components/CustomModal";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -41,9 +43,6 @@ import { StyledTable } from "app/views/styles";
 //     },
 //   },
 // }));
-
-
-
 
 const callHomeSetup = [
   {
@@ -80,12 +79,6 @@ const callHomeSetup = [
     ip: "196.6.103.18",
     port: "5030",
     interval: "5",
-  }, {
-    id: "2",
-    name: "Test",
-    ip: "196.6.103.18",
-    port: "5030",
-    interval: "5",
   },
   {
     id: "2",
@@ -101,12 +94,20 @@ const callHomeSetup = [
     port: "5030",
     interval: "5",
   },
- 
+  {
+    id: "2",
+    name: "Test",
+    ip: "196.6.103.18",
+    port: "5030",
+    interval: "5",
+  },
 ];
 
 export default function CallHomeSetupTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openAddCallHome, setOpenAddCallHome] = useState(false);
+  const [openEditCallHome, setOpenEditCallHome] = useState(false);
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -119,26 +120,23 @@ export default function CallHomeSetupTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+          <DateRangeFilter maxWidth={"250px"} />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              console.log(e.target.value);
+            }}
+          />
+          <CustomButton color={"primary"} text={"download csv"} />
+        </div>
+        <CustomButton
+          color={"primary"}
+          text={"ADD CALL HOME"}
+          onClick={() => setOpenAddCallHome(true)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
@@ -156,12 +154,8 @@ export default function CallHomeSetupTable() {
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((callHomeSetup, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">
-                    {callHomeSetup.id}
-                  </TableCell>
-                  <TableCell align="left">
-                    {callHomeSetup.name}
-                  </TableCell>
+                  <TableCell align="left">{callHomeSetup.id}</TableCell>
+                  <TableCell align="left">{callHomeSetup.name}</TableCell>
                   <TableCell align="left">{callHomeSetup.ip}</TableCell>
                   <TableCell align="left">{callHomeSetup.port}</TableCell>
                   <TableCell align="left">{callHomeSetup.interval}</TableCell>
@@ -177,7 +171,7 @@ export default function CallHomeSetupTable() {
                       <VisibilityIcon />
                     </IconButton> */}
                     <IconButton>
-                      <Icon color="red" fontSize="medium">
+                      <Icon onClick={() => setOpenEditCallHome(true)} color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
@@ -205,6 +199,25 @@ export default function CallHomeSetupTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+      <CustomModal
+        isModalOpen={openAddCallHome}
+        onCancel={() => setOpenAddCallHome(false)}
+        children={
+          <>
+            <AddCallHome />
+          </>
+        }
+      />
+
+      <CustomModal
+        isModalOpen={openEditCallHome}
+        onCancel={() => setOpenEditCallHome(false)}
+        children={
+          <>
+            <AddCallHome editable={true} />
+          </>
+        }
+      />
     </>
   );
 }

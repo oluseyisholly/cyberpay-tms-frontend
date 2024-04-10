@@ -180,7 +180,7 @@ export default function BankUsersTable() {
         onCancel={() => setOpenEditBankUser(false)}
         children={
           <>
-            <AddBankUser editable={true} />
+            <AddBankUser  editable={true} />
           </>
         }
       />
