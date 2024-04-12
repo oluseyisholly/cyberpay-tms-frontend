@@ -44,10 +44,10 @@ const Form = ({ editable = false }) => {
 
   return (
     <>
-      <StyledModalHeader>
+      {/* <StyledModalHeader>
         <AccountBalanceIcon />
         <h3>{editable ? "Edit Bank" : "Change Password"}</h3>
-      </StyledModalHeader>
+      </StyledModalHeader> */}
 
       <FormikProvider value={formik}>
         <StyledFormBody>
