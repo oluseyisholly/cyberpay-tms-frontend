@@ -16,11 +16,18 @@ export const navigations = [
     name: "SetUp",
     icon: "security",
     children: [
+
+      { name: "Profile", iconText: "SI", path: "/setUp/profile"},
+      { name: "Reciept", iconText: "SI", path: "/setUp/reciept"},
+      { name: "Audit Trails", iconText: "SI", path: "/setUp/audit-trials"},
+      { name: "Merchants", iconText: "SI", path: "/setUp/merchants"},
       { name: "Logo", iconText: "SI", path: "/setUp/logo" },
       { name: "Bank", iconText: "SI", path: "/setUp/bank" },
       { name: "Call Home", iconText: "SI", path: "/setUp/call-home" },
       { name: "BroadCast", iconText: "SI", path: "/setUp/broadcast" },
       { name: "Upgrade", iconText: "SI", path: "/setUp/upgrade " },
+      { name: "Terminals", iconText: "SI", path: "/setUp/terminals" },
+      { name: "Stock", iconText: "SI", path: "/setUp/stock" },
       { name: "Bank Users", iconText: "SI", path: "/setUp/bank-users" },
       { name: "Communications", iconText: "SI", path: "/setUp/communications" },
     ],
