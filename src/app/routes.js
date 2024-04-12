@@ -80,6 +80,10 @@ const BankUsers = Loadable(
 const Communications = Loadable(
   lazy(() => import("app/views/setUp/communications"))
 );
+
+const ModifyDetails = Loadable(
+  lazy(() => import("app/views/management/modifyDetails"))
+);
 const routes = [
   {
     element: (
@@ -121,6 +125,8 @@ const routes = [
       { path: "/setUp/hosts" , element: <Host /> },
       { path: "/setUp/bank-users" , element: <BankUsers /> },
       { path: "/setUp/communications" , element: <Communications /> },
+      { path: "/management/modify-details" , element: <ModifyDetails /> },
+
 
     ],
   },

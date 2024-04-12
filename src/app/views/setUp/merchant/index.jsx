@@ -18,7 +18,7 @@ const Merchant = () => {
   return (
     <Container>
       <Box className="breadcrumb">
-        <Breadcrumb routeSegments={[{ name: "SetUp" }, { name: "Stock" }]} />
+        <Breadcrumb routeSegments={[{ name: "SetUp" }, { name: "Merchant" }]} />
       </Box>
 
       <MerchantTable/>

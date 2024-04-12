@@ -12,7 +12,9 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import AddReciept from "./add";
+import CustomModal from "app/components/CustomModal";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -48,27 +50,29 @@ const reciept = [
     name: "RECIEPT",
     printLogo: true,
     printBarCode: false,
-    save: true
+    save: true,
   },
   {
     id: "1",
     name: "RECIEPT",
     printLogo: true,
     printBarCode: false,
-    save: true
+    save: true,
   },
   {
     id: "1",
     name: "RECIEPT",
     printLogo: true,
     printBarCode: false,
-    save: true
+    save: true,
   },
 ];
 
 export default function RecieptTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openAddReciept, setOpenAddReciept] = useState(false);
+  const [openEditReciept, setOpenEditReciept] = useState(false);
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -81,26 +85,24 @@ export default function RecieptTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+          <DateRangeFilter maxWidth={"250px"} />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              console.log(e.target.value);
+            }}
+          />
+          <CustomButton color={"primary"} text={"download csv"} />
+        </div>
+
+        <CustomButton
+          color={"primary"}
+          text={"Add "}
+          onClick={() => setOpenAddReciept(true)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
@@ -120,8 +122,12 @@ export default function RecieptTable() {
                 <TableRow key={index}>
                   <TableCell align="left">{reciept.id}</TableCell>
                   <TableCell align="left">{reciept.name}</TableCell>
-                  <TableCell align="left">{reciept.printLogo?.toString()}</TableCell>
-                  <TableCell align="left">{reciept.printBarCode?.toString()}</TableCell>
+                  <TableCell align="left">
+                    {reciept.printLogo?.toString()}
+                  </TableCell>
+                  <TableCell align="left">
+                    {reciept.printBarCode?.toString()}
+                  </TableCell>
                   <TableCell align="left">{reciept.save?.toString()}</TableCell>
                   <TableCell
                     sx={{
@@ -134,7 +140,7 @@ export default function RecieptTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton>
+                    <IconButton onClick={() => setOpenEditReciept(true)}>
                       <Icon color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
@@ -163,6 +169,27 @@ export default function RecieptTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+
+      <CustomModal
+        isModalOpen={openAddReciept}
+        modalWidth={"700px"}
+        onCancel={() => setOpenAddReciept(false)}
+        children={
+          <>
+            <AddReciept />
+          </>
+        }
+      />
+      <CustomModal
+        isModalOpen={openEditReciept}
+        modalWidth={"700px"}
+        onCancel={() => setOpenEditReciept(false)}
+        children={
+          <>
+            <AddReciept editable={true} />
+          </>
+        }
+      />
     </>
   );
 }
