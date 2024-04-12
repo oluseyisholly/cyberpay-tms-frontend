@@ -6,21 +6,46 @@ import CustomButton from "app/components/Button";
 import { useSnackbar } from "notistack";
 import { anchorOrigin } from "app/utils/utils";
 import CustomModal from "app/components/CustomModal";
+import CustomSelectInput from "app/components/CustomSelectInput";
+import { MenuItem } from "@mui/material";
 
 const SimpleForm = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   const validationSchema = Yup.object().shape({
     name: Yup.string().required("Institution name is required"),
+    fname: Yup.string().required("fname name is required"),
   });
 
   const formik = useFormik({
     initialValues: {
       name: "",
+      fname: '',
     },
     onSubmit: (values) => {},
     validationSchema,
   });
+  const names = [
+    "Oliver Hansen",
+    "Van Henry",
+    "April Tucker",
+    "Ralph Hubbard",
+    "Omar Alexander",
+    "Carlos Abbott",
+    "Miriam Wagner",
+    "Bradley Wilkerson",
+    "Virginia Andrews",
+    "Kelly Snyder",
+  ];
+
+  const testOptions = names.map((name) => (
+    <MenuItem
+      key={name}
+      value={name}
+    >
+      {name}
+    </MenuItem>
+  ));
 
   return (
     <div>
@@ -171,17 +196,17 @@ const SimpleForm = () => {
             as={CustomFormInput}
             label="Name of Institution"
           />
+          <Field
+            name="fname"
+            type="text"
+            as={CustomSelectInput}
+            label="Name of Institution"
+            options={testOptions}
+          />
         </form>
       </FormikProvider>
 
-      <CustomModal 
-        isModalOpen= {false}
-        children={
-          <div>
-            jsdjsgfjsgf
-          </div>
-        }
-      />
+      <CustomModal isModalOpen={false} children={<div>jsdjsgfjsgf</div>} />
     </div>
   );
 };
