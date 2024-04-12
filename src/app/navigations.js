@@ -46,7 +46,10 @@ export const navigations = [
     name: "Management",
     icon: "security",
     children: [
-      { name: "allUsers", iconText: "SI", path: "/management/users/all " },
+      { name: "All Users", iconText: "SI", path: "/management/users/all " },
+      { name: "New User", iconText: "SI", path: "/management/users/new " },
+      { name: "Admin User", iconText: "SI", path: "/management/admin-users/new " },
+      { name: "Change Password", iconText: "SI", path: "/management/change-password " },
     ],
   },
   { label: "PAGES", type: "label" },

@@ -80,6 +80,17 @@ const BankUsers = Loadable(
 const Communications = Loadable(
   lazy(() => import("app/views/setUp/communications"))
 );
+
+
+const NewUser = Loadable(
+  lazy(() => import("app/views/management/newUser"))
+);
+const AdminUser = Loadable(
+  lazy(() => import("app/views/management/newAdmin"))
+);
+const ChangePassword = Loadable(
+  lazy(() => import("app/views/management/changePassword"))
+);
 const routes = [
   {
     element: (
@@ -121,6 +132,10 @@ const routes = [
       { path: "/setUp/hosts" , element: <Host /> },
       { path: "/setUp/bank-users" , element: <BankUsers /> },
       { path: "/setUp/communications" , element: <Communications /> },
+      { path: "/management/users/new" , element: <NewUser /> },
+      { path: "/management/admin-users/new" , element: <AdminUser /> },
+      { path: "/management/change-password" , element: <ChangePassword /> },
+      
 
     ],
   },

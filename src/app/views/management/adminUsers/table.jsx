@@ -24,7 +24,7 @@ const AllUsers = () => {
         />
       </Box>
 
-      <AdminUsersTable />
+      {/* <AdminUsersTable /> */}
 
       {/* <Stack spacing={3}>
       <SimpleCard title="Simple Form">
