@@ -71,8 +71,6 @@ const stock = [
     tid: "232679247",
     version: "1.0.0",
   },
-  
-  
 ];
 
 export default function StockTable() {
