@@ -14,7 +14,7 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
-import AddMerchant from "./addd";
+import AddMerchant from "./add";
 
 const merchant = [
   {

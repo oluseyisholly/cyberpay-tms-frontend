@@ -12,9 +12,9 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
-
-
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import CustomModal from "app/components/CustomModal";
+import AddProfile from "./add";
 
 const profile = [
   {
@@ -42,6 +42,8 @@ const profile = [
 export default function ProfileTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openAddProfile, setOpenAddProfile] = useState(false);
+  const [openEditProfile, setOpenEditProfile] = useState(false);
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -54,26 +56,23 @@ export default function ProfileTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+          <DateRangeFilter maxWidth={"250px"} />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              console.log(e.target.value);
+            }}
+          />
+          <CustomButton color={"primary"} text={"download csv"} />
+        </div>
+        <CustomButton
+          color={"primary"}
+          text={"Add"}
+          onClick={() => setOpenAddProfile(true)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
@@ -130,6 +129,27 @@ export default function ProfileTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+
+      <CustomModal
+        isModalOpen={openAddProfile}
+        modalWidth={"700px"}
+        onCancel={() => setOpenAddProfile(false)}
+        children={
+          <>
+            <AddProfile />
+          </>
+        }
+      />
+      <CustomModal
+        isModalOpen={openEditProfile}
+        modalWidth={"700px"}
+        onCancel={() => setOpenEditProfile(false)}
+        children={
+          <>
+            <AddProfile editable={true} />
+          </>
+        }
+      />
     </>
   );
 }
