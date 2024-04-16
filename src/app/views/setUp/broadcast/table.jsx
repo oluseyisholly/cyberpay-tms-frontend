@@ -12,7 +12,9 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import CustomModal from "app/components/CustomModal";
+import AddBroadCast from "./addBroadCast";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -91,12 +93,13 @@ const broadcast = [
     protocol: "http://",
     url: "/api/FCMBRecieverSender/GetTransaction",
   },
- 
 ];
 
 export default function BroadcastTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openAddBroadCast, setOpenAddBroadCast] = useState(false);
+  const [openEditBroadCast, setOpenEditBroadCast] = useState(false);
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -109,26 +112,23 @@ export default function BroadcastTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+          <DateRangeFilter maxWidth={"250px"} />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              console.log(e.target.value);
+            }}
+          />
+          <CustomButton color={"primary"} text={"download csv"} />
+        </div>
+        <CustomButton
+          color={"primary"}
+          text={"ADD"}
+          onClick={() => setOpenAddBroadCast(true)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
@@ -145,9 +145,7 @@ export default function BroadcastTable() {
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((broadcast, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">
-                    {broadcast.destinationIp}
-                  </TableCell>
+                  <TableCell align="left">{broadcast.destinationIp}</TableCell>
                   <TableCell align="left">
                     {broadcast.destinationPort}
                   </TableCell>
@@ -164,7 +162,7 @@ export default function BroadcastTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton>
+                    <IconButton onClick={() => setOpenEditBroadCast(true)}>
                       <Icon color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
@@ -193,6 +191,27 @@ export default function BroadcastTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+      <CustomModal
+        modalWidth={"700px"}
+        isModalOpen={openAddBroadCast}
+        onCancel={() => setOpenAddBroadCast(false)}
+        children={
+          <>
+            <AddBroadCast />
+          </>
+        }
+      />
+
+      <CustomModal
+        modalWidth={"700px"}
+        isModalOpen={openEditBroadCast}
+        onCancel={() => setOpenEditBroadCast(false)}
+        children={
+          <>
+            <AddBroadCast editable={true} />
+          </>
+        }
+      />
     </>
   );
 }
