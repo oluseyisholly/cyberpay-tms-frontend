@@ -7,10 +7,12 @@ const StyledLoading = styled("div")({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
+
   "& img": {
     width: "auto",
     height: "25px"
   },
+  
   "& .circleProgress": {
     position: "absolute",
     left: -7,
