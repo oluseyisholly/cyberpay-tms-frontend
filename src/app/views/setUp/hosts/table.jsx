@@ -12,7 +12,9 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import AddHosts from "./addHosts";
+import CustomModal from "app/components/CustomModal";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -49,7 +51,7 @@ const Host = [
     ip: "196.6.103.18",
     port: "196.6.103.18",
     port: "5030",
-    ssl: "true"
+    ssl: "true",
   },
   {
     id: "1",
@@ -57,7 +59,7 @@ const Host = [
     ip: "196.6.103.18",
     port: "196.6.103.18",
     port: "5030",
-    ssl: "true"
+    ssl: "true",
   },
   {
     id: "1",
@@ -65,7 +67,7 @@ const Host = [
     ip: "196.6.103.18",
     port: "196.6.103.18",
     port: "5030",
-    ssl: "true"
+    ssl: "true",
   },
   {
     id: "1",
@@ -73,14 +75,15 @@ const Host = [
     ip: "196.6.103.18",
     port: "196.6.103.18",
     port: "5030",
-    ssl: "true"
+    ssl: "true",
   },
-  
 ];
 
 export default function HostsTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openAddHosts, setOpenAddHosts] = useState(false);
+  const [openEditHosts, setOpenEditHosts] = useState(false);
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -93,26 +96,23 @@ export default function HostsTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+          <DateRangeFilter maxWidth={"250px"} />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              console.log(e.target.value);
+            }}
+          />
+          <CustomButton color={"primary"} text={"download csv"} />
+        </div>
+        <CustomButton
+          color={"primary"}
+          text={"ADD HOSTS"}
+          onClick={() => setOpenAddHosts(true)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
@@ -126,39 +126,40 @@ export default function HostsTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {Host
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((Host, index) => (
-                <TableRow key={index}>
-                  <TableCell align="left">{Host.id}</TableCell>
-                  <TableCell align="left">{Host.name}</TableCell>
-                  <TableCell align="left">{Host.ip}</TableCell>
-                  <TableCell align="left">{Host.port}</TableCell>
-                  <TableCell align="left">{Host.ssl}</TableCell>
-                  <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    {/* <IconButton>
+            {Host.slice(
+              page * rowsPerPage,
+              page * rowsPerPage + rowsPerPage
+            ).map((Host, index) => (
+              <TableRow key={index}>
+                <TableCell align="left">{Host.id}</TableCell>
+                <TableCell align="left">{Host.name}</TableCell>
+                <TableCell align="left">{Host.ip}</TableCell>
+                <TableCell align="left">{Host.port}</TableCell>
+                <TableCell align="left">{Host.ssl}</TableCell>
+                <TableCell
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    flexDirection: "row",
+                  }}
+                  align="right"
+                >
+                  {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton>
-                      <Icon color="red" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton>
-                      <Icon color="red" fontSize="medium">
-                        {"delete"}
-                      </Icon>
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
+                  <IconButton onClick={() => setOpenEditHosts(true)}>
+                    <Icon color="red" fontSize="medium">
+                      {"edit"}
+                    </Icon>
+                  </IconButton>
+                  <IconButton>
+                    <Icon color="red" fontSize="medium">
+                      {"delete"}
+                    </Icon>
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))}
           </TableBody>
         </StyledTable>
 
@@ -175,6 +176,25 @@ export default function HostsTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+      <CustomModal
+        isModalOpen={openAddHosts}
+        onCancel={() => setOpenAddHosts(false)}
+        children={
+          <>
+            <AddHosts />
+          </>
+        }
+      />
+
+      <CustomModal
+        isModalOpen={openEditHosts}
+        onCancel={() => setOpenEditHosts(false)}
+        children={
+          <>
+            <AddHosts editable={true} />
+          </>
+        }
+      />
     </>
   );
 }
