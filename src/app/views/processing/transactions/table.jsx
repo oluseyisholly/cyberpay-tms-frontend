@@ -14,6 +14,8 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
+import CustomModal from "app/components/CustomModal";
+import View from "./view";
 
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
@@ -80,7 +82,6 @@ const transactions = [
     paymentMethod: "CARD (Purchase)",
   },
   {
-  
     txnId: "8c488711-cb79-40dc-9c85-d1a36a89b1b2",
     dateTrans: "12/7/2023, 7:27:24 PM",
     merchantId: "2214LA900595014",
@@ -139,6 +140,8 @@ const transactions = [
 export default function TransactionTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openViewTransactions, setOpenViewTransactions] = useState(false);
+  const [transactionData, setTransactionData] = useState('')
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -148,6 +151,13 @@ export default function TransactionTable() {
     setRowsPerPage(+event.target.value);
     setPage(0);
   };
+  const openViewModal =  (data) => {
+
+      setTransactionData(data);
+      setOpenViewTransactions(true);
+  }
+
+
 
   return (
     <>
@@ -212,13 +222,15 @@ export default function TransactionTable() {
                   <TableCell align="center">
                     {
                       <CustomButton
-                        height={'22px'}
+                        height={"22px"}
                         text={transaction?.responseCode}
-                        minWidth='50px'
+                        minWidth="50px"
                         color={
                           transaction?.responseCode == "00"
                             ? "success"
-                            : transaction?.responseCode == "" ? "secondary": "error"
+                            : transaction?.responseCode == ""
+                            ? "secondary"
+                            : "error"
                         }
                       />
                     }
@@ -233,7 +245,7 @@ export default function TransactionTable() {
                     {transaction.paymentMethod}
                   </TableCell>
                   <TableCell align="right">
-                    <IconButton>
+                    <IconButton onClick={()=> openViewModal(transaction)}>
                       <VisibilityIcon />
                     </IconButton>
                   </TableCell>
@@ -255,6 +267,16 @@ export default function TransactionTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+
+      <CustomModal
+        isModalOpen={openViewTransactions}
+        onCancel={() => setOpenViewTransactions(false)}
+        children={
+          <>
+            <View transactionData = {transactionData}/>
+          </>
+        }
+      />
     </>
   );
 }
