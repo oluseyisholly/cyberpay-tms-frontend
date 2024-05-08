@@ -14,11 +14,12 @@ import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
-
+import CustomModal from "app/components/CustomModal";
+import View from "./view";
 
 const callHomedata = [
   {
-    id: '273009',
+    id: "273009",
     tid: "20576GTO",
     cellStation: "None",
     hasBattery: "2214LA900595014",
@@ -35,7 +36,7 @@ const callHomedata = [
     geoLocation: "6.907804_7.424117",
   },
   {
-    id: '273009',
+    id: "273009",
     tid: "20576GTO",
     cellStation: "None",
     hasBattery: "2214LA900595014",
@@ -52,7 +53,7 @@ const callHomedata = [
     geoLocation: "6.907804_7.424117",
   },
   {
-    id: '273009',
+    id: "273009",
     tid: "20576GTO",
     cellStation: "None",
     hasBattery: "2214LA900595014",
@@ -69,7 +70,7 @@ const callHomedata = [
     geoLocation: "6.907804_7.424117",
   },
   {
-    id: '273009',
+    id: "273009",
     tid: "20576GTO",
     cellStation: "None",
     hasBattery: "2214LA900595014",
@@ -86,7 +87,7 @@ const callHomedata = [
     geoLocation: "6.907804_7.424117",
   },
   {
-    id: '273009',
+    id: "273009",
     tid: "20576GTO",
     cellStation: "None",
     hasBattery: "2214LA900595014",
@@ -102,12 +103,13 @@ const callHomedata = [
     dataTimeStamp: "2024-01-30T23:00:00.000Z",
     geoLocation: "6.907804_7.424117",
   },
-
 ];
 
 export default function CallHomeTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [openViewCallHome, setOpenViewCallHome] = useState(false);
+  const [callHomeData, setCallHomeData] = useState("");
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -117,6 +119,12 @@ export default function CallHomeTable() {
     setRowsPerPage(+event.target.value);
     setPage(0);
   };
+
+
+  const openViewModal =  (data) => {
+    setCallHomeData(data);
+    setOpenViewCallHome(true);
+}
 
   return (
     <>
@@ -175,9 +183,7 @@ export default function CallHomeTable() {
                   <TableCell align="left">{callHome.softwareVersion}</TableCell>
                   <TableCell align="left">{callHome.manufacturer}</TableCell>
                   <TableCell align="left">{callHome.model}</TableCell>
-                  <TableCell align="left">
-                    {callHome.batteryLevel}
-                  </TableCell>
+                  <TableCell align="left">{callHome.batteryLevel}</TableCell>
                   <TableCell align="left">{callHome.merchantName}</TableCell>
                   <TableCell align="left">{callHome.chargedStatus}</TableCell>
                   <TableCell align="left">{callHome.serialNumber}</TableCell>
@@ -185,7 +191,7 @@ export default function CallHomeTable() {
                   <TableCell align="left">{callHome.dataTimeStamp}</TableCell>
                   <TableCell align="left">{callHome.geoLocation}</TableCell>
                   <TableCell align="right">
-                    <IconButton>
+                    <IconButton onClick={()=> openViewModal(callHome)}>
                       <VisibilityIcon />
                     </IconButton>
                   </TableCell>
@@ -207,6 +213,16 @@ export default function CallHomeTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+
+      <CustomModal
+        isModalOpen={openViewCallHome}
+        onCancel={() => setOpenViewCallHome(false)}
+        children={
+          <>
+            <View callHomeData={callHomeData} />
+          </>
+        }
+      />
     </>
   );
 }

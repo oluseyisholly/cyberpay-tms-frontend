@@ -47,6 +47,7 @@ export const navigations = [
     icon: "people",
     children: [
       { name: "All Users", iconText: "SI", path: "/management/users/all " },
+      { name: "Modiify Details", iconText: "SI", path: "/management/modify-details" },
       { name: "New User", iconText: "SI", path: "/management/users/new " },
       { name: "Admin User", iconText: "SI", path: "/management/admin-users/new " },
       { name: "Change Password", iconText: "SI", path: "/management/change-password " },
