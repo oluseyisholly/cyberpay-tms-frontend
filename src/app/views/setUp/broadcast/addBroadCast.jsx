@@ -2,7 +2,7 @@ import { Icon, MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import React from "react";
-import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import CampaignIcon from '@mui/icons-material/Campaign';
 import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
@@ -87,7 +87,7 @@ const AddBroadCast = ({ editable = false }) => {
   return (
     <>
       <StyledModalHeader>
-        <AccountBalanceIcon />
+        <CampaignIcon />
         <h3>{editable ? "Edit BroadCast" : "Add BroadCast"}</h3>
       </StyledModalHeader>
 

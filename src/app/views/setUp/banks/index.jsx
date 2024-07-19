@@ -5,6 +5,8 @@ import { Box } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import BankTable from "./table";
 import { Container } from "app/views/styles";
+import apiCall from "app/utils/apiCall";
+import { useQuery } from "@tanstack/react-query";
 
 // const Container = styled("div")(({ theme }) => ({
 //   margin: "30px",
@@ -16,6 +18,22 @@ import { Container } from "app/views/styles";
 // }));
 
 const Bank = () => {
+
+
+  const getStuffs = async () => {
+    const result = await apiCall({useFormData: false}).get("/faculties");
+    return result
+  };
+
+  const {
+    data: _faculties,
+
+    status,
+  } = useQuery({
+    queryKey: ["get-faculties"],
+    queryFn: () => getStuffs(),
+  });
+
   return (
     <Container>
       <Box className="breadcrumb">
@@ -23,6 +41,7 @@ const Bank = () => {
           routeSegments={[{ name: "SetUp" }, { name: "Bank" }]}
         />
       </Box>
+
 
       <BankTable />
 

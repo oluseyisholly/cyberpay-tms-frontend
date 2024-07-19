@@ -50,6 +50,8 @@ export const AuthProvider = ({ children }) => {
     const response = await axios.post("/api/auth/login", { email, password });
     const { user } = response.data;
 
+    
+
     dispatch({ type: "LOGIN", payload: { user } });
   };
 

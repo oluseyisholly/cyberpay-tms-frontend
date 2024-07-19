@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import * as serviceWorker from "./serviceWorker";
 import App from "./app/App";
@@ -7,11 +8,15 @@ import App from "./app/App";
 // third party style
 import "perfect-scrollbar/css/perfect-scrollbar.css";
 
+const queryClient = new QueryClient();
+
 const root = createRoot(document.getElementById("root"));
 
 root.render(
   <BrowserRouter>
-    <App />
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
   </BrowserRouter>
 );
 
