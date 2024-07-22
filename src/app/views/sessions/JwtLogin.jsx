@@ -7,7 +7,7 @@ import * as Yup from "yup";
 
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
-
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
   display: "flex"
@@ -47,7 +47,7 @@ const StyledRoot = styled("div")(() => ({
 
 // initial login credentials
 const initialValues = {
-  email: "jason@ui-lib.com",
+  username: "johndoe",
   password: "dummyPass",
   remember: true
 };
@@ -57,25 +57,46 @@ const validationSchema = Yup.object().shape({
   password: Yup.string()
     .min(6, "Password must be 6 character length")
     .required("Password is required!"),
-  email: Yup.string().email("Invalid Email address").required("Email is required!")
+  username: Yup.string().required("Username is required!")
 });
 
 export default function JwtLogin() {
   const theme = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [loginAttempts, setLoginAttempts] = useState(1); // Track login attempts
 
   const { login } = useAuth();
 
   const handleFormSubmit = async (values) => {
     setLoading(true);
+    setLoginAttempts((prev) => prev + 1); // Increment login attempts count
+  
     try {
-      await login(values.email, values.password);
-      navigate("/");
+      const response = await login(values.username, values.password, loginAttempts); // Pass loginAttempts to login function
+  
+      if (response.success) {
+        const role = sessionStorage.getItem("userRole");
+  
+        if (role === "admin" || role === "user" || role === "bank") {
+          navigate("/dashboard/default");
+        } else if (role === "merchant") {
+          navigate("/merchant-dashboard");
+        } else {
+          navigate("/dashboard/default");
+        }
+      } else {
+        showToastError(response.success);
+      }
     } catch (e) {
+      const errorMessage = e?.response?.data?.message || "An error occurred during login";
+      showToastError(errorMessage);
+      console.log(e.response.data.message)
+    } finally {
       setLoading(false);
     }
   };
+  
 
   return (
     <StyledRoot>
@@ -98,15 +119,15 @@ export default function JwtLogin() {
                     <TextField
                       fullWidth
                       size="small"
-                      type="email"
-                      name="email"
-                      label="Email"
+                      type="text"
+                      name="username"
+                      label="Username"
                       variant="outlined"
                       onBlur={handleBlur}
-                      value={values.email}
+                      value={values.username}
                       onChange={handleChange}
-                      helperText={touched.email && errors.email}
-                      error={Boolean(errors.email && touched.email)}
+                      helperText={touched.username && errors.username}
+                      error={Boolean(errors.username && touched.username)}
                       sx={{ mb: 3 }}
                     />
 
