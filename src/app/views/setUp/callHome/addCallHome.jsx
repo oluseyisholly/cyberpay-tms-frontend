@@ -2,7 +2,7 @@ import { Icon, MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import React from "react";
-import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import WifiCalling3Icon from '@mui/icons-material/WifiCalling3';
 import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
@@ -63,7 +63,7 @@ const AddCallHome = ({ editable = false }) => {
   return (
     <>
       <StyledModalHeader>
-        <AccountBalanceIcon />
+        <WifiCalling3Icon />
         <h3>{editable ? "Edit Call Home" : "Add Call Home"}</h3>
       </StyledModalHeader>
 
