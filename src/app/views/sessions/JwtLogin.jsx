@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Card, Checkbox, Grid, TextField, Box, styled, useTheme } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
@@ -62,7 +62,13 @@ export default function JwtLogin() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [loginAttempts, setLoginAttempts] = useState(1); // Track login attempts
-
+  useEffect(() => {
+    // Retrieve the login attempts count from localStorage
+    const storedAttempts = localStorage.getItem("loginAttempts");
+    if (storedAttempts) {
+      setLoginAttempts(parseInt(storedAttempts, 10));
+    }
+  }, []);
   const { login } = useAuth();
 // initial login credentials
 const initialValues = {
@@ -70,15 +76,17 @@ const initialValues = {
   password: "",
   remember: true
 };
+
   const handleFormSubmit = async (values) => {
     setLoading(true);
-    setLoginAttempts((prev) => prev + 1); // Increment login attempts count
   
     try {
       const response = await login(values.username, values.password, loginAttempts); // Pass loginAttempts to login function
+
   
       if (response.success) {
         setUsername(values.username);
+        
         const role = sessionStorage.getItem("userRole");
   
         if (role === "admin" || role === "user" || role === "bank") {
@@ -97,6 +105,11 @@ const initialValues = {
       console.log(e.response.data.message)
     } finally {
       setLoading(false);
+      setLoginAttempts((prev) => {
+        const newCount = prev + 1;
+        localStorage.setItem("loginAttempts", newCount); // Update in localStorage
+        return newCount;
+      });
     }
   };
   
