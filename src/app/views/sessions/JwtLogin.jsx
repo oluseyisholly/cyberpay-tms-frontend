@@ -8,6 +8,7 @@ import * as Yup from "yup";
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
 import { showToastError} from "app/components/Toast/ToastNotification";
+import UseLoginUser from "app/hooks/UseLoginUser";
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
   display: "flex"
@@ -45,12 +46,7 @@ const StyledRoot = styled("div")(() => ({
   }
 }));
 
-// initial login credentials
-const initialValues = {
-  username: "",
-  password: "",
-  remember: true
-};
+
 
 // form field validation schema
 const validationSchema = Yup.object().shape({
@@ -61,13 +57,19 @@ const validationSchema = Yup.object().shape({
 });
 
 export default function JwtLogin() {
+  const {username, setUsername} = UseLoginUser()
   const theme = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [loginAttempts, setLoginAttempts] = useState(1); // Track login attempts
 
   const { login } = useAuth();
-
+// initial login credentials
+const initialValues = {
+  username: username,
+  password: "",
+  remember: true
+};
   const handleFormSubmit = async (values) => {
     setLoading(true);
     setLoginAttempts((prev) => prev + 1); // Increment login attempts count
@@ -76,6 +78,7 @@ export default function JwtLogin() {
       const response = await login(values.username, values.password, loginAttempts); // Pass loginAttempts to login function
   
       if (response.success) {
+        setUsername(values.username);
         const role = sessionStorage.getItem("userRole");
   
         if (role === "admin" || role === "user" || role === "bank") {
@@ -122,7 +125,7 @@ export default function JwtLogin() {
                       type="text"
                       name="username"
                       label="Username"
-                      placeholder="Enter your username" 
+                      placeholder={values.username ? "" : "Enter your username"}
                       variant="outlined"
                       onBlur={handleBlur}
                       value={values.username}
@@ -138,7 +141,7 @@ export default function JwtLogin() {
                       name="password"
                       type="password"
                       label="Password"
-                      placeholder="Enter your password" 
+                      placeholder={values.password ? "" : "Enter your password"}
                       variant="outlined"
                       onBlur={handleBlur}
                       value={values.password}

@@ -119,6 +119,7 @@ export const AuthProvider = ({ children }) => {
             user: { role: userRole, usertype: userType, username  }
           }
         });
+        
       } else {
         dispatch({
           type: "INIT",
