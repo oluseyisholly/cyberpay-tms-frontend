@@ -61,7 +61,7 @@ export default function JwtLogin() {
   const theme = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [loginAttempts, setLoginAttempts] = useState(1); // Track login attempts
+  const [loginAttempts, setLoginAttempts] = useState(0); // Track login attempts
   useEffect(() => {
     // Retrieve the login attempts count from localStorage
     const storedAttempts = localStorage.getItem("loginAttempts");
@@ -106,7 +106,10 @@ const initialValues = {
     } finally {
       setLoading(false);
       setLoginAttempts((prev) => {
-        const newCount = prev + 1;
+        let newCount = prev + 1;
+        if (newCount >= 6) {
+          newCount = 1; // Reset to 1 when reaching 6
+        }
         localStorage.setItem("loginAttempts", newCount); // Update in localStorage
         return newCount;
       });
