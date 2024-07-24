@@ -9,7 +9,7 @@ export const apiCall = ({useFormData}) => {
     // },
   });
 
-
+console.log('hello', instance)
   // Set up axios request interceptors
   instance.interceptors.request.use(
     function (config) {
@@ -21,7 +21,7 @@ export const apiCall = ({useFormData}) => {
 
       if (typeof (config?.headers).authorization === "undefined") {
         const tokenModel = JSON.parse(
-          localStorage.getItem("TMS-Auth") || "{}"
+          localStorage.getItem("token") || "{}"
         );
 
         if (tokenModel?.Token) {
@@ -71,7 +71,7 @@ export const apiCall = ({useFormData}) => {
       }
 
       if (error?.response?.status === 401) {
-        localStorage.removeItem("CIPM-Auth");
+        localStorage.removeItem("token");
         window.location.replace("/");
       }
 

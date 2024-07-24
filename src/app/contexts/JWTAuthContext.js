@@ -4,6 +4,8 @@ import { LOGIN } from "app/auth/Constants";
 // CUSTOM COMPONENT
 import { MatxLoading } from "app/components";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { useNavigate } from "react-router-dom";
+import apiCall from "app/utils/apiCall";
 
 const initialState = {
   user: null,
@@ -46,18 +48,23 @@ const AuthContext = createContext({
 
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const navigate = useNavigate();
+
   const login = async (username, password, count) => {
+    const instance = apiCall({ useFormData: false }); // Adjust useFormData as needed
     try {
-      const response = await axios.post(LOGIN, { username, password, count });
+      const response = await instance.post(LOGIN, { username, password, count });
       const { token, role, usertype, message } = response.data;
   
       // Save token and user info to session storage
       sessionStorage.setItem("token", token);
       sessionStorage.setItem("userRole", role);
       sessionStorage.setItem("userType", usertype);
-      sessionStorage.setItem("userName", username); // Store the username
+      sessionStorage.setItem("userName", username); 
+      // Store the username
+      
   
-      dispatch({ type: "LOGIN", payload: { role, usertype } });
+      dispatch({ type: "LOGIN", payload: { role, usertype, username } });
       showToastSuccess(message || "Login successful");
   
       return { success: true, role }; // Return the role for further navigation handling
@@ -76,24 +83,53 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: "REGISTER", payload: { user } });
   };
 
-  const logout = () => {
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("userRole");
-    sessionStorage.removeItem("userType");
+  const logout = (message = "Your session has expired. Please log in again.") => {
+    sessionStorage.clear();
     dispatch({ type: "LOGOUT" });
+    showToastError(message);  // Add this line to show a notification
+    navigate("/");
   };
+  useEffect(() => {
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response && error.response.status === 401) {
+          logout();
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    return () => {
+      axios.interceptors.response.eject(interceptor);
+    };
+  }, []);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const { data } = await axios.get("/api/auth/profile");
-        dispatch({ type: "INIT", payload: { isAuthenticated: true, user: data.user } });
-      } catch (err) {
-        console.error(err);
-        dispatch({ type: "INIT", payload: { isAuthenticated: false, user: null } });
+    const initializeAuth = () => {
+      const token = sessionStorage.getItem("token");
+      if (token) {
+        const userRole = sessionStorage.getItem("userRole");
+        const userType = sessionStorage.getItem("userType");
+        const username = sessionStorage.getItem("userName");
+        dispatch({
+          type: "INIT",
+          payload: {
+            isAuthenticated: true,
+            user: { role: userRole, usertype: userType, username  }
+          }
+        });
+      } else {
+        dispatch({
+          type: "INIT",
+          payload: { isAuthenticated: false, user: null }
+        });
       }
-    })();
+    };
+
+    initializeAuth();
   }, []);
+
 
   // SHOW LOADER
   if (!state.isInitialized) return <MatxLoading />;

@@ -7,7 +7,7 @@ import * as Yup from "yup";
 
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { showToastError} from "app/components/Toast/ToastNotification";
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
   display: "flex"
@@ -47,8 +47,8 @@ const StyledRoot = styled("div")(() => ({
 
 // initial login credentials
 const initialValues = {
-  username: "johndoe",
-  password: "dummyPass",
+  username: "",
+  password: "",
   remember: true
 };
 
@@ -122,6 +122,7 @@ export default function JwtLogin() {
                       type="text"
                       name="username"
                       label="Username"
+                      placeholder="Enter your username" 
                       variant="outlined"
                       onBlur={handleBlur}
                       value={values.username}
@@ -137,6 +138,7 @@ export default function JwtLogin() {
                       name="password"
                       type="password"
                       label="Password"
+                      placeholder="Enter your password" 
                       variant="outlined"
                       onBlur={handleBlur}
                       value={values.password}
