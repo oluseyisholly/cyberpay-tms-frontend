@@ -50,12 +50,29 @@ export default function Sidenav({ children }) {
       }
     });
   };
+   // Retrieve user role and user type from session storage
+   const userRole = sessionStorage.getItem("userRole");
+   const userType = sessionStorage.getItem("userType");
+ 
+   // Filter navigation items based on userRole and userType
+   const filteredNavigations = navigations.map(navItem => {
+     if (navItem.name === "SetUp" && userRole === "user" && userType === "maker") {
+       return navItem; // Include the entire SetUp module
+     } else if (navItem.name === "SetUp") {
+       // Exclude the "Bank" item from SetUp if conditions are not met
+       return {
+         ...navItem,
+         children: navItem.children.filter(child => child.name !== "Bank")
+       };
+     }
+     return navItem;
+   });
 
   return (
     <Fragment>
       <StyledScrollBar options={{ suppressScrollX: true }}>
         {children}
-        <MatxVerticalNav items={navigations} />
+        <MatxVerticalNav items={filteredNavigations} />
       </StyledScrollBar>
 
       <LogoutButtonWrapper>

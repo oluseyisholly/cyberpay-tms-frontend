@@ -9,27 +9,16 @@ export const apiCall = ({useFormData}) => {
     // },
   });
 
-console.log('hello', instance)
   // Set up axios request interceptors
   instance.interceptors.request.use(
     function (config) {
        
       config.baseURL = process.env.REACT_APP_BASE_URL;
-      let token = "";
 
       console.log(config);
+      const token = sessionStorage.getItem("token");
 
-      if (typeof (config?.headers).authorization === "undefined") {
-        const tokenModel = JSON.parse(
-          localStorage.getItem("token") || "{}"
-        );
-
-        if (tokenModel?.Token) {
-          token = tokenModel?.Token;
-        }
-      }
-
-      
+      console.log('token', token)
 
       config.headers = {
         Authorization: `Bearer ${token}`,

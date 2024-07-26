@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Card, Checkbox, Grid, TextField, Box, styled, useTheme } from "@mui/material";
+import { Card, Checkbox, Grid, TextField, Box, IconButton, InputAdornment, styled, useTheme } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
@@ -9,6 +10,7 @@ import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
 import { showToastError} from "app/components/Toast/ToastNotification";
 import UseLoginUser from "app/hooks/UseLoginUser";
+
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
   display: "flex"
@@ -46,8 +48,6 @@ const StyledRoot = styled("div")(() => ({
   }
 }));
 
-
-
 // form field validation schema
 const validationSchema = Yup.object().shape({
   password: Yup.string()
@@ -57,11 +57,13 @@ const validationSchema = Yup.object().shape({
 });
 
 export default function JwtLogin() {
-  const {username, setUsername} = UseLoginUser()
+  const { username, setUsername } = UseLoginUser();
   const theme = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [loginAttempts, setLoginAttempts] = useState(0); // Track login attempts
+  const [showPassword, setShowPassword] = useState(false); // State for password visibility
+
   useEffect(() => {
     // Retrieve the login attempts count from localStorage
     const storedAttempts = localStorage.getItem("loginAttempts");
@@ -69,20 +71,21 @@ export default function JwtLogin() {
       setLoginAttempts(parseInt(storedAttempts, 10));
     }
   }, []);
+
   const { login } = useAuth();
-// initial login credentials
-const initialValues = {
-  username: username,
-  password: "",
-  remember: true
-};
+
+  // Initial login credentials
+  const initialValues = {
+    username: username,
+    password: "",
+    remember: true
+  };
 
   const handleFormSubmit = async (values) => {
     setLoading(true);
   
     try {
       const response = await login(values.username, values.password, loginAttempts); // Pass loginAttempts to login function
-
   
       if (response.success) {
         setUsername(values.username);
@@ -115,7 +118,10 @@ const initialValues = {
       });
     }
   };
-  
+
+  const handleClickShowPassword = () => {
+    setShowPassword(!showPassword);
+  };
 
   return (
     <StyledRoot>
@@ -132,7 +138,8 @@ const initialValues = {
               <Formik
                 onSubmit={handleFormSubmit}
                 initialValues={initialValues}
-                validationSchema={validationSchema}>
+                validationSchema={validationSchema}
+              >
                 {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
                   <form onSubmit={handleSubmit}>
                     <TextField
@@ -155,7 +162,7 @@ const initialValues = {
                       fullWidth
                       size="small"
                       name="password"
-                      type="password"
+                      type={showPassword ? "text" : "password"}
                       label="Password"
                       placeholder={values.password ? "" : "Enter your password"}
                       variant="outlined"
@@ -164,6 +171,19 @@ const initialValues = {
                       onChange={handleChange}
                       helperText={touched.password && errors.password}
                       error={Boolean(errors.password && touched.password)}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="toggle password visibility"
+                              onClick={handleClickShowPassword}
+                              edge="end"
+                            >
+                              {showPassword ? <VisibilityOff /> : <Visibility />}
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }}
                       sx={{ mb: 1.5 }}
                     />
 
@@ -182,7 +202,8 @@ const initialValues = {
 
                       <NavLink
                         to="/session/forgot-password"
-                        style={{ color: theme.palette.primary.main }}>
+                        style={{ color: theme.palette.primary.main }}
+                      >
                         Forgot password?
                       </NavLink>
                     </FlexBox>
@@ -192,7 +213,8 @@ const initialValues = {
                       color="primary"
                       loading={loading}
                       variant="contained"
-                      sx={{ my: 2 }}>
+                      sx={{ my: 2 }}
+                    >
                       Login
                     </LoadingButton>
 
@@ -200,7 +222,8 @@ const initialValues = {
                       Don't have an account?
                       <NavLink
                         to="/session/signup"
-                        style={{ color: theme.palette.primary.main, marginLeft: 5 }}>
+                        style={{ color: theme.palette.primary.main, marginLeft: 5 }}
+                      >
                         Register
                       </NavLink>
                     </Paragraph>
