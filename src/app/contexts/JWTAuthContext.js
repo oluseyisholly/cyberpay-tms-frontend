@@ -53,14 +53,16 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password, count) => {
     const instance = apiCall({ useFormData: false }); // Adjust useFormData as needed
     try {
-      const response = await instance.post(LOGIN, { username, password, count });
-      const { token, role, usertype, message } = response.data;
+      const response = await instance.post('/users/login', { username, password, count });
+      const { token, role, usertype, message, fullname } = response.data;
   
       // Save token and user info to session storage
       sessionStorage.setItem("token", token);
       sessionStorage.setItem("userRole", role);
       sessionStorage.setItem("userType", usertype);
       sessionStorage.setItem("userName", username); 
+      sessionStorage.setItem("fullName", fullname); 
+
       // Store the username
       
   

@@ -93,6 +93,7 @@ const Layout1Topbar = () => {
   const { logout } = useAuth();
   const isMdScreen = useMediaQuery(theme.breakpoints.down("md"));
   const {username} = UseLoginUser()
+  const FullName = sessionStorage.getItem("fullName");
 
   const updateSidebarMode = (sidebarSettings) => {
     updateSettings({ layout1Settings: { leftSidebar: { ...sidebarSettings } } });
@@ -145,10 +146,10 @@ const Layout1Topbar = () => {
               <UserMenu>
                 <Hidden xsDown>
                   <Span>
-                    Hi <strong>{username || 'Guest'}</strong>
+                    Hi <strong>{FullName || 'Guest'}</strong>
                   </Span>
                 </Hidden>
-                <Avatar src={username?.avatar || "/default-avatar.png"} sx={{ cursor: "pointer" }} />
+                <Avatar src={FullName?.avatar || "/default-avatar.png"} sx={{ cursor: "pointer" }} />
               </UserMenu>
             }>
             <StyledItem>
