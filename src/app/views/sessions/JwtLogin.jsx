@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Card, Checkbox, Grid, TextField, Box, styled, useTheme } from "@mui/material";
+import { Card, Checkbox, Grid, TextField, Box, IconButton, InputAdornment, styled, useTheme } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
+import { showToastError} from "app/components/Toast/ToastNotification";
+import UseLoginUser from "app/hooks/UseLoginUser";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -45,36 +48,79 @@ const StyledRoot = styled("div")(() => ({
   }
 }));
 
-// initial login credentials
-const initialValues = {
-  email: "jason@ui-lib.com",
-  password: "dummyPass",
-  remember: true
-};
-
 // form field validation schema
 const validationSchema = Yup.object().shape({
   password: Yup.string()
     .min(6, "Password must be 6 character length")
     .required("Password is required!"),
-  email: Yup.string().email("Invalid Email address").required("Email is required!")
+  username: Yup.string().required("Username is required!")
 });
 
 export default function JwtLogin() {
+  const { username, setUsername } = UseLoginUser();
   const theme = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [loginAttempts, setLoginAttempts] = useState(0); // Track login attempts
+  const [showPassword, setShowPassword] = useState(false); // State for password visibility
+
+  useEffect(() => {
+    // Retrieve the login attempts count from localStorage
+    const storedAttempts = localStorage.getItem("loginAttempts");
+    if (storedAttempts) {
+      setLoginAttempts(parseInt(storedAttempts, 10));
+    }
+  }, []);
 
   const { login } = useAuth();
 
+  // Initial login credentials
+  const initialValues = {
+    username: username,
+    password: "",
+    remember: true
+  };
+
   const handleFormSubmit = async (values) => {
     setLoading(true);
+  
     try {
-      await login(values.email, values.password);
-      navigate("/");
+      const response = await login(values.username, values.password, loginAttempts); // Pass loginAttempts to login function
+  
+      if (response.success) {
+        setUsername(values.username);
+        
+        const role = sessionStorage.getItem("userRole");
+  
+        if (role === "admin" || role === "user" || role === "bank") {
+          navigate("/dashboard/default");
+        } else if (role === "merchant") {
+          navigate("/merchant-dashboard");
+        } else {
+          navigate("/dashboard/default");
+        }
+      } else {
+        showToastError(response.success);
+      }
     } catch (e) {
+      const errorMessage = e?.response?.data?.message || "An error occurred during login";
+      showToastError(errorMessage);
+      console.log(e.response.data.message)
+    } finally {
       setLoading(false);
+      setLoginAttempts((prev) => {
+        let newCount = prev + 1;
+        if (newCount >= 6) {
+          newCount = 1; // Reset to 1 when reaching 6
+        }
+        localStorage.setItem("loginAttempts", newCount); // Update in localStorage
+        return newCount;
+      });
     }
+  };
+
+  const handleClickShowPassword = () => {
+    setShowPassword(!showPassword);
   };
 
   return (
@@ -92,21 +138,23 @@ export default function JwtLogin() {
               <Formik
                 onSubmit={handleFormSubmit}
                 initialValues={initialValues}
-                validationSchema={validationSchema}>
+                validationSchema={validationSchema}
+              >
                 {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
                   <form onSubmit={handleSubmit}>
                     <TextField
                       fullWidth
                       size="small"
-                      type="email"
-                      name="email"
-                      label="Email"
+                      type="text"
+                      name="username"
+                      label="Username"
+                      placeholder={values.username ? "" : "Enter your username"}
                       variant="outlined"
                       onBlur={handleBlur}
-                      value={values.email}
+                      value={values.username}
                       onChange={handleChange}
-                      helperText={touched.email && errors.email}
-                      error={Boolean(errors.email && touched.email)}
+                      helperText={touched.username && errors.username}
+                      error={Boolean(errors.username && touched.username)}
                       sx={{ mb: 3 }}
                     />
 
@@ -114,14 +162,28 @@ export default function JwtLogin() {
                       fullWidth
                       size="small"
                       name="password"
-                      type="password"
+                      type={showPassword ? "text" : "password"}
                       label="Password"
+                      placeholder={values.password ? "" : "Enter your password"}
                       variant="outlined"
                       onBlur={handleBlur}
                       value={values.password}
                       onChange={handleChange}
                       helperText={touched.password && errors.password}
                       error={Boolean(errors.password && touched.password)}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="toggle password visibility"
+                              onClick={handleClickShowPassword}
+                              edge="end"
+                            >
+                              {showPassword ? <VisibilityOff /> : <Visibility />}
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }}
                       sx={{ mb: 1.5 }}
                     />
 
@@ -140,7 +202,8 @@ export default function JwtLogin() {
 
                       <NavLink
                         to="/session/forgot-password"
-                        style={{ color: theme.palette.primary.main }}>
+                        style={{ color: theme.palette.primary.main }}
+                      >
                         Forgot password?
                       </NavLink>
                     </FlexBox>
@@ -150,7 +213,8 @@ export default function JwtLogin() {
                       color="primary"
                       loading={loading}
                       variant="contained"
-                      sx={{ my: 2 }}>
+                      sx={{ my: 2 }}
+                    >
                       Login
                     </LoadingButton>
 
@@ -158,7 +222,8 @@ export default function JwtLogin() {
                       Don't have an account?
                       <NavLink
                         to="/session/signup"
-                        style={{ color: theme.palette.primary.main, marginLeft: 5 }}>
+                        style={{ color: theme.palette.primary.main, marginLeft: 5 }}
+                      >
                         Register
                       </NavLink>
                     </Paragraph>

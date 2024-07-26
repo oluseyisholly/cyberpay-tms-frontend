@@ -147,11 +147,11 @@ const routes = [
 
   // session pages route
   { path: "/session/404", element: <NotFound /> },
-  { path: "/session/signin", element: <JwtLogin /> },
+  { path: "/", element: <JwtLogin /> },
   { path: "/session/signup", element: <JwtRegister /> },
   { path: "/session/forgot-password", element: <ForgotPassword /> },
 
-  { path: "/", element: <Navigate to="dashboard/default" /> },
+  { path: "/dashboard/default", element: <Navigate to="dashboard/default" /> },
   { path: "*", element: <NotFound /> },
 ];
 

@@ -51,7 +51,7 @@ export default function StatCards2() {
       <Grid item xs={12} md={6}>
         <Card elevation={3} sx={{ p: 2 }}>
           <ContentBox>
-            <FabIcon size="medium" sx={{ background: "rgba(9, 182, 109, 0.15)" }}>
+            <FabIcon size="medium" sx={{ background: "rgba(9, 182, 109, 0.15)", zIndex: '1' }}>
               <TrendingUp color="success" />
             </FabIcon>
 
@@ -75,7 +75,7 @@ export default function StatCards2() {
      <Grid item xs={12} md={6}>
         <Card elevation={3} sx={{ p: 2 }}>
           <ContentBox>
-            <FabIcon size="medium" sx={{ background: "rgba(9, 182, 109, 0.15)" }}>
+            <FabIcon size="medium" sx={{ background: "rgba(9, 182, 109, 0.15)" , zIndex: '1' }}>
               <CheckCircle  color="success" />
             </FabIcon>
 
@@ -99,7 +99,7 @@ export default function StatCards2() {
       <Grid item xs={12} md={6}>
         <Card elevation={3} sx={{ p: 2 }}>
           <ContentBox>
-            <FabIcon size="medium" sx={{ backgroundColor: bgError, overflow: "hidden" }}>
+            <FabIcon size="medium" sx={{ backgroundColor: bgError, overflow: "hidden", zIndex: '1' }}>
               <StarOutline color="error" />
             </FabIcon>
 

@@ -20,19 +20,19 @@ import { useQuery } from "@tanstack/react-query";
 const Bank = () => {
 
 
-  const getStuffs = async () => {
-    const result = await apiCall({useFormData: false}).get("/faculties");
-    return result
-  };
+  // const getStuffs = async () => {
+  //   const result = await apiCall({useFormData: false}).get("/faculties");
+  //   return result
+  // };
 
-  const {
-    data: _faculties,
+  // const {
+  //   data: _faculties,
 
-    status,
-  } = useQuery({
-    queryKey: ["get-faculties"],
-    queryFn: () => getStuffs(),
-  });
+  //   status,
+  // } = useQuery({
+  //   queryKey: ["get-faculties"],
+  //   queryFn: () => getStuffs(),
+  // });
 
   return (
     <Container>

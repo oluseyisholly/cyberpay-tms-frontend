@@ -12,10 +12,9 @@ import {
 } from "@mui/material";
 
 import { NotificationProvider } from "app/contexts/NotificationContext";
-
+import UseLoginUser from "app/hooks/UseLoginUser";
 import useAuth from "app/hooks/useAuth";
 import useSettings from "app/hooks/useSettings";
-
 import { Span } from "app/components/Typography";
 import ShoppingCart from "app/components/ShoppingCart";
 import { MatxMenu, MatxSearchBox } from "app/components";
@@ -91,13 +90,14 @@ const IconBox = styled("div")(({ theme }) => ({
 const Layout1Topbar = () => {
   const theme = useTheme();
   const { settings, updateSettings } = useSettings();
-  const { logout, user } = useAuth();
+  const { logout } = useAuth();
   const isMdScreen = useMediaQuery(theme.breakpoints.down("md"));
+  const {username} = UseLoginUser()
+  const FullName = sessionStorage.getItem("fullName");
 
   const updateSidebarMode = (sidebarSettings) => {
     updateSettings({ layout1Settings: { leftSidebar: { ...sidebarSettings } } });
   };
-
   const handleSidebarToggle = () => {
     let { layout1Settings } = settings;
     let mode;
@@ -146,10 +146,10 @@ const Layout1Topbar = () => {
               <UserMenu>
                 <Hidden xsDown>
                   <Span>
-                    Hi <strong>{user.name}</strong>
+                    Hi <strong>{FullName || 'Guest'}</strong>
                   </Span>
                 </Hidden>
-                <Avatar src={user.avatar} sx={{ cursor: "pointer" }} />
+                <Avatar src={FullName?.avatar || "/default-avatar.png"} sx={{ cursor: "pointer" }} />
               </UserMenu>
             }>
             <StyledItem>

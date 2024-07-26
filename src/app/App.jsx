@@ -10,18 +10,23 @@ import routes from "./routes";
 // FAKE SERVER
 import "../fake-db";
 import { SnackbarProvider } from "notistack";
-
+import ToastNotification from "./components/Toast/ToastNotification";
+import { UserLoginProvider } from "./contexts/LoginUserContext";
 export default function App() {
   const content = useRoutes(routes);
 
   return (
+  
     <SnackbarProvider maxSnack={3}>
       <SettingsProvider>
         <AuthProvider>
+          <UserLoginProvider>
           <MatxTheme>
             <CssBaseline />
             {content}
+            <ToastNotification/>
           </MatxTheme>
+          </UserLoginProvider>
         </AuthProvider>
       </SettingsProvider>
     </SnackbarProvider>

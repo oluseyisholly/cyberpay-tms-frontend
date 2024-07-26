@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as serviceWorker from "./serviceWorker";
 import App from "./app/App";
 
+
 // third party style
 import "perfect-scrollbar/css/perfect-scrollbar.css";
 
