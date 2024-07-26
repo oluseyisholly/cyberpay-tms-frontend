@@ -12,7 +12,6 @@ import {
 } from "@mui/material";
 
 import { NotificationProvider } from "app/contexts/NotificationContext";
-import UseLoginUser from "app/hooks/UseLoginUser";
 import useAuth from "app/hooks/useAuth";
 import useSettings from "app/hooks/useSettings";
 import { Span } from "app/components/Typography";
@@ -92,7 +91,6 @@ const Layout1Topbar = () => {
   const { settings, updateSettings } = useSettings();
   const { logout } = useAuth();
   const isMdScreen = useMediaQuery(theme.breakpoints.down("md"));
-  const {username} = UseLoginUser()
   const FullName = sessionStorage.getItem("fullName");
 
   const updateSidebarMode = (sidebarSettings) => {

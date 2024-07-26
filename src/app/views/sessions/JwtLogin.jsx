@@ -9,7 +9,6 @@ import * as Yup from "yup";
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
 import { showToastError} from "app/components/Toast/ToastNotification";
-import UseLoginUser from "app/hooks/UseLoginUser";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -57,7 +56,6 @@ const validationSchema = Yup.object().shape({
 });
 
 export default function JwtLogin() {
-  const { username, setUsername } = UseLoginUser();
   const theme = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -76,7 +74,7 @@ export default function JwtLogin() {
 
   // Initial login credentials
   const initialValues = {
-    username: username,
+    username: '',
     password: "",
     remember: true
   };
@@ -88,7 +86,6 @@ export default function JwtLogin() {
       const response = await login(values.username, values.password, loginAttempts); // Pass loginAttempts to login function
   
       if (response.success) {
-        setUsername(values.username);
         
         const role = sessionStorage.getItem("userRole");
   
@@ -105,7 +102,6 @@ export default function JwtLogin() {
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "An error occurred during login";
       showToastError(errorMessage);
-      console.log(e.response.data.message)
     } finally {
       setLoading(false);
       setLoginAttempts((prev) => {
