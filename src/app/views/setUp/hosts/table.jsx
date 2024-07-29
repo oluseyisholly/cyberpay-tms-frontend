@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   TableRow,
@@ -15,6 +15,9 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import AddHosts from "./addHosts";
 import CustomModal from "app/components/CustomModal";
+import apiCall2 from "app/utils/apiCall2";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import { GETHOST } from "app/auth/Constants";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -44,47 +47,15 @@ import CustomModal from "app/components/CustomModal";
 //   },
 // }));
 
-const Host = [
-  {
-    id: "1",
-    name: "Nibss-live",
-    ip: "196.6.103.18",
-    port: "196.6.103.18",
-    port: "5030",
-    ssl: "true",
-  },
-  {
-    id: "1",
-    name: "Nibss-live",
-    ip: "196.6.103.18",
-    port: "196.6.103.18",
-    port: "5030",
-    ssl: "true",
-  },
-  {
-    id: "1",
-    name: "Nibss-live",
-    ip: "196.6.103.18",
-    port: "196.6.103.18",
-    port: "5030",
-    ssl: "true",
-  },
-  {
-    id: "1",
-    name: "Nibss-live",
-    ip: "196.6.103.18",
-    port: "196.6.103.18",
-    port: "5030",
-    ssl: "true",
-  },
-];
+
 
 export default function HostsTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [openAddHosts, setOpenAddHosts] = useState(false);
   const [openEditHosts, setOpenEditHosts] = useState(false);
-
+  const [hosts, setHosts]= useState([])
+  const [loading, setLoading] = useState(false)
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
@@ -93,7 +64,32 @@ export default function HostsTable() {
     setRowsPerPage(+event.target.value);
     setPage(0);
   };
+  const getHosts = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETHOST);
+      setHosts(response.data.data);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all banks";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    getHosts();
+  }, []);
 
+  const handleEditBank = (bank) => {
+    // setSelectedBank(bank);
+    // setOpenEditBank(true);
+  };
+
+  const handleDeleteClick = (bankId) => {
+    // setBankToDelete(bankId);
+    // setOpenConfirmDelete(true);
+  };
   return (
     <>
       <StyledTableSection1>
@@ -126,7 +122,7 @@ export default function HostsTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {Host.slice(
+            {hosts.slice(
               page * rowsPerPage,
               page * rowsPerPage + rowsPerPage
             ).map((Host, index) => (
@@ -168,7 +164,7 @@ export default function HostsTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={Host.length}
+          count={hosts.length}
           onPageChange={handleChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={handleChangeRowsPerPage}
