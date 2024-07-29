@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
@@ -10,7 +10,7 @@ import apiCall from "app/utils/apiCall";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { CREATEBANK } from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
-
+import { EDITBANK } from "app/auth/Constants";
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
   gap: "10px",
@@ -37,22 +37,43 @@ const validationSchema = Yup.object().shape({
   remarks: Yup.string().required("required"),
 });
 
-const AddBank = ({ editable = false }) => {
+const AddBank = ({ editable = false, bankData, onClose }) => {
   const [loading, setLoading] = useState(false); // State for loading status
+  useEffect(() => {
+    if (editable && bankData) {
+      formik.setValues({
+        name: bankData.name,
+        code: bankData.code,
+        remarks: bankData.remarks,
+      });
+    }
+  }, [editable, bankData]);
 
-  const CreateBanks = async (values, { setSubmitting }) => {
+  const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); // Set loading state to true when API call starts
     try {
-      const response = await apiCall({ useFormData: false }).post(CREATEBANK, values);
-      showToastSuccess( response.success || "Bank created successfully");
+      const instance = apiCall({ useFormData: false });
+
+      let response;
+      if (editable) {
+        response = await instance.patch(`${EDITBANK}${bankData.id}`, values); // EDITBANK should be the edit endpoint
+        showToastSuccess(response.data.message || "Bank updated successfully");
+        onClose();
+      } else {
+        response = await instance.post(CREATEBANK, values);
+        showToastSuccess(response.data.message || "Bank created successfully");
+        onClose();
+      }
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Creation failed";
+      const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // Reset loading state
       setSubmitting(false); // Reset form submitting state
     }
   };
+
+  
 
   const formik = useFormik({
     initialValues: {
@@ -61,7 +82,7 @@ const AddBank = ({ editable = false }) => {
       remarks: "",
     },
     validationSchema,
-    onSubmit: CreateBanks,
+    onSubmit: handleSubmit,
   });
 
   return (
