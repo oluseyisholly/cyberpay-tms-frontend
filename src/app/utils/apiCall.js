@@ -15,10 +15,7 @@ export const apiCall = ({useFormData}) => {
        
       config.baseURL = process.env.REACT_APP_BASE_URL;
 
-      console.log(config);
       const token = sessionStorage.getItem("token");
-
-      console.log('token', token)
 
       config.headers = {
         Authorization: `Bearer ${token}`,

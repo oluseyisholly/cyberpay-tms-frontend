@@ -43,12 +43,9 @@ const AddBank = ({ editable = false }) => {
   const CreateBanks = async (values, { setSubmitting }) => {
     setLoading(true); // Set loading state to true when API call starts
     try {
-      console.log("Values to send:", values);
       const response = await apiCall({ useFormData: false }).post(CREATEBANK, values);
-      console.log('response: ', response.data);
-      showToastSuccess("Bank created successfully");
+      showToastSuccess( response.success || "Bank created successfully");
     } catch (error) {
-      console.log('error', error);
       const errorMessage = error?.response?.data?.message || "Creation failed";
       showToastError(errorMessage);
     } finally {
