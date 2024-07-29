@@ -113,6 +113,7 @@ export default function HostsTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
+            <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">Ip</TableCell>
@@ -127,6 +128,7 @@ export default function HostsTable() {
               page * rowsPerPage + rowsPerPage
             ).map((Host, index) => (
               <TableRow key={index}>
+                <TableCell align="left">{index + 1}</TableCell>
                 <TableCell align="left">{Host.id}</TableCell>
                 <TableCell align="left">{Host.name}</TableCell>
                 <TableCell align="left">{Host.ip}</TableCell>
