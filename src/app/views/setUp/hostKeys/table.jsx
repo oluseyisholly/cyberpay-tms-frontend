@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   TableRow,
@@ -8,6 +8,7 @@ import {
   IconButton,
   TablePagination,
   Icon,
+  CircularProgress
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -15,38 +16,19 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddHostKeys from "./addHostKeys";
+import { GETKEYS } from "app/auth/Constants";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall2 from "app/utils/apiCall2";
 
 
-
-const hostKey = [
-  {
-    id: "1",
-    name: "Nibss-live",
-    key: "4821d7d8faf6e217be964222a37d2190",
-  },
-  {
-    id: "1",
-    name: "Nibss-live",
-    key: "4821d7d8faf6e217be964222a37d2190",
-  },
-  {
-    id: "1",
-    name: "Nibss-live",
-    key: "4821d7d8faf6e217be964222a37d2190",
-  },
-  {
-    id: "1",
-    name: "Nibss-live",
-    key: "4821d7d8faf6e217be964222a37d2190",
-  },
-];
 
 export default function HostKeysTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [openAddHostKeys, setOpenAddHostKeys] = useState(false);
   const [openEditHostKeys, setOpenEditHostKeys] = useState(false);
-
+  const [hostKey, setHostKey] = useState([])
+  const [loading, setLoading] = useState(false);
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
@@ -55,6 +37,22 @@ export default function HostKeysTable() {
     setRowsPerPage(+event.target.value);
     setPage(0);
   };
+  const getHosts = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETKEYS);
+      setHostKey(response.data.data);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all banks";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    getHosts();
+  }, []);
 
   return (
     <>
@@ -86,7 +84,14 @@ export default function HostKeysTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {hostKey
+          {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : (
+            hostKey
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((hostKey, index) => (
                 <TableRow key={index}>
@@ -116,7 +121,9 @@ export default function HostKeysTable() {
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              ))}
+             ))
+            ) 
+            }
           </TableBody>
         </StyledTable>
 
