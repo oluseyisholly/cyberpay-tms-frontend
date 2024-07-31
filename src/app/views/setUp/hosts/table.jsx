@@ -8,6 +8,12 @@ import {
   IconButton,
   TablePagination,
   Icon,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Button
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -16,8 +22,9 @@ import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import AddHosts from "./addHosts";
 import CustomModal from "app/components/CustomModal";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
-import { GETHOST } from "app/auth/Constants";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { GETHOST, DELETEHOST } from "app/auth/Constants";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -55,6 +62,9 @@ export default function HostsTable() {
   const [openAddHosts, setOpenAddHosts] = useState(false);
   const [openEditHosts, setOpenEditHosts] = useState(false);
   const [hosts, setHosts]= useState([])
+  const [selectedHost, setSelectedHost] = useState(null); // State to store selected bank data
+const [hostToDelete, setHostToDelete] = useState(null)
+const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [loading, setLoading] = useState(false)
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -80,15 +90,34 @@ export default function HostsTable() {
   useEffect(() => {
     getHosts();
   }, []);
+  const handleCloseModal = () => {
+    setOpenAddHosts(false);
+    setOpenEditHosts(false);
+    getHosts();
+  };
 
-  const handleEditBank = (bank) => {
-    // setSelectedBank(bank);
-    // setOpenEditBank(true);
+  const handleEditHost = (host) => {
+    setSelectedHost(host);
+    setOpenEditHosts(true);
   };
 
   const handleDeleteClick = (bankId) => {
-    // setBankToDelete(bankId);
-    // setOpenConfirmDelete(true);
+    setHostToDelete(bankId);
+    setOpenConfirmDelete(true);
+  };
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETEHOST}${hostToDelete}`);
+      showToastSuccess("Bank deleted successfully");
+      getHosts(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete bank";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setHostToDelete(null);
+    }
   };
   return (
     <>
@@ -119,45 +148,53 @@ export default function HostsTable() {
               <TableCell align="left">Ip</TableCell>
               <TableCell align="left">port</TableCell>
               <TableCell align="left">ssl</TableCell>
-              <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {hosts.slice(
-              page * rowsPerPage,
-              page * rowsPerPage + rowsPerPage
-            ).map((Host, index) => (
-              <TableRow key={index}>
-                <TableCell align="left">{index + 1}</TableCell>
-                <TableCell align="left">{Host.id}</TableCell>
-                <TableCell align="left">{Host.name}</TableCell>
-                <TableCell align="left">{Host.ip}</TableCell>
-                <TableCell align="left">{Host.port}</TableCell>
-                <TableCell align="left">{Host.ssl}</TableCell>
-                <TableCell
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    flexDirection: "row",
-                  }}
-                  align="right"
-                >
-                  {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                  <IconButton onClick={() => setOpenEditHosts(true)}>
-                    <Icon color="red" fontSize="medium">
-                      {"edit"}
-                    </Icon>
-                  </IconButton>
-                  <IconButton>
-                    <Icon color="red" fontSize="medium">
-                      {"delete"}
-                    </Icon>
-                  </IconButton>
+          {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
                 </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              hosts.slice(
+                page * rowsPerPage,
+                page * rowsPerPage + rowsPerPage
+              ).map((Host, index) => (
+                <TableRow key={index}>
+                  <TableCell align="left">{index + 1}</TableCell>
+                  <TableCell align="left">{Host.id}</TableCell>
+                  <TableCell align="left">{Host.name}</TableCell>
+                  <TableCell align="left">{Host.ip}</TableCell>
+                  <TableCell align="left">{Host.port}</TableCell>
+                  <TableCell align="left">{String(Host.ssl)}</TableCell> {/* Ensure SSL is displayed as a string */}
+                  <TableCell
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      flexDirection: "row",
+                    }}
+                    align="right"
+                  >
+                    {/* <IconButton>
+                        <VisibilityIcon />
+                      </IconButton> */}
+                    <IconButton onClick={() => handleEditHost(Host)}>
+                      <Icon color="red" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
+                    <IconButton onClick={() => handleDeleteClick(Host.id)}>
+                      <Icon color="red" fontSize="medium">
+                        {"delete"}
+                      </Icon>
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) 
+            }
           </TableBody>
         </StyledTable>
 
@@ -176,23 +213,33 @@ export default function HostsTable() {
       </Box>
       <CustomModal
         isModalOpen={openAddHosts}
-        onCancel={() => setOpenAddHosts(false)}
-        children={
-          <>
-            <AddHosts />
-          </>
-        }
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddHosts onClose={handleCloseModal} />}
       />
 
       <CustomModal
         isModalOpen={openEditHosts}
-        onCancel={() => setOpenEditHosts(false)}
-        children={
-          <>
-            <AddHosts editable={true} />
-          </>
-        }
-      />
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddHosts editable={true} hostData={selectedHost} onClose={handleCloseModal} />}
+        />
+       <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this bank?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
