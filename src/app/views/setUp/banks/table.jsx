@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   TableRow,
@@ -8,7 +8,12 @@ import {
   IconButton,
   TablePagination,
   Icon,
-  styled,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  CircularProgress,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -16,46 +21,21 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddBank from "./addBank";
-
-const bank = [
-  {
-    id: "2",
-    name: "GTB",
-    code: "058",
-  },
-  {
-    id: "2",
-    name: "GTB",
-    code: "058",
-  },
-  {
-    id: "2",
-    name: "GTB",
-    code: "058",
-  },
-  {
-    id: "2",
-    name: "GTB",
-    code: "058",
-  },
-  {
-    id: "2",
-    name: "GTB",
-    code: "058",
-  },
-  {
-    id: "2",
-    name: "GTB",
-    code: "058",
-  },
-];
+import apiCall2 from "app/utils/apiCall2";
+import apiCall from "app/utils/apiCall";
+import { GETBANK, DELETEBANK } from "app/auth/Constants";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 
 export default function BankTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [openAddBank, setOpenAddBank] = useState(false);
   const [openEditBank, setOpenEditBank] = useState(false);
-
+  const [bank, setBank] = useState([]);
+  const [selectedBank, setSelectedBank] = useState(null); // State to store selected bank data
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false); // State for delete confirmation modal
+  const [bankToDelete, setBankToDelete] = useState(null); // State for the bank being deleted
+  const [loading, setLoading] = useState(false); // State to handle loading
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -66,7 +46,54 @@ export default function BankTable() {
     setPage(0);
   };
 
- 
+  const getBanks = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETBANK);
+      setBank(response.data.data);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all banks";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+
+  useEffect(() => {
+    getBanks();
+  }, []);
+
+  const handleEditBank = (bank) => {
+    setSelectedBank(bank);
+    setOpenEditBank(true);
+  };
+
+  const handleDeleteClick = (bankId) => {
+    setBankToDelete(bankId);
+    setOpenConfirmDelete(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETEBANK}${bankToDelete}`);
+      showToastSuccess("Bank deleted successfully");
+      getBanks(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete bank";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setBankToDelete(null);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setOpenAddBank(false);
+    setOpenEditBank(false);
+    getBanks();
+  };
 
   return (
     <>
@@ -79,7 +106,7 @@ export default function BankTable() {
               console.log(e.target.value);
             }}
           />
-          <CustomButton color={"primary"} text={"downoad csv"} />
+          <CustomButton color={"primary"} text={"download csv"} />
         </div>
 
         <CustomButton
@@ -99,9 +126,14 @@ export default function BankTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {bank
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((bank, index) => (
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : (
+              bank.map((bank, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{bank.id}</TableCell>
                   <TableCell align="left">{bank.name}</TableCell>
@@ -114,22 +146,20 @@ export default function BankTable() {
                     }}
                     align="right"
                   >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                    <IconButton onClick={() => setOpenEditBank(true)}>
-                      <Icon color="red" fontSize="medium">
+                    <IconButton onClick={() => handleEditBank(bank)}>
+                      <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
-                    <IconButton>
-                      <Icon color="red" fontSize="medium">
+                    <IconButton onClick={() => handleDeleteClick(bank.id)}>
+                      <Icon color="error" fontSize="medium">
                         {"delete"}
                       </Icon>
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+            )}
           </TableBody>
         </StyledTable>
 
@@ -148,24 +178,35 @@ export default function BankTable() {
       </Box>
       <CustomModal
         isModalOpen={openAddBank}
-        onCancel={() => setOpenAddBank(false)}
-        children={
-          <>
-            <AddBank />
-          </>
-        }
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddBank onClose={handleCloseModal} />}
       />
 
       <CustomModal
         isModalOpen={openEditBank}
-        onCancel={() => setOpenEditBank(false)}
-        
-        children={
-          <>
-            <AddBank editable={true} />
-          </>
-        }
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddBank editable={true} bankData={selectedBank} onClose={handleCloseModal} />}
       />
+
+      {/* Confirmation Dialog for Deletion */}
+      <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this bank?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

@@ -1,6 +1,5 @@
 import { createContext, useEffect, useReducer } from "react";
 import axios from "axios";
-import { LOGIN } from "app/auth/Constants";
 // CUSTOM COMPONENT
 import { MatxLoading } from "app/components";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
@@ -72,8 +71,10 @@ export const AuthProvider = ({ children }) => {
       return { success: true, role }; // Return the role for further navigation handling
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Login failed";
+      console.log('err', error);
       showToastError(errorMessage);
-      return { success: false, error: errorMessage }; // Return the error for handling in JwtLogin
+      return { success: false, error: errorMessage };
+       // Return the error for handling in JwtLogin
     }
   };
   
