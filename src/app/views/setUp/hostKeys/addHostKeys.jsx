@@ -1,11 +1,15 @@
-import { Icon, styled } from "@mui/material";
+import { styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import React from "react";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CustomFormInput from "app/components/CustomInput";
-import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
+import apiCall from "app/utils/apiCall";
+import { useState, useEffect } from "react";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { EDITKEY, CREATEKEY } from "app/auth/Constants";
+import { LoadingButton } from "@mui/lab";
 
 
 
@@ -23,18 +27,56 @@ const StyledButtonWrapper = styled("div")(() => ({
 
 const validationSchema = Yup.object().shape({
   name: Yup.string().required(" required"),
-  key: Yup.string().required("required"),
+  component1: Yup.string().required("required"),
+  component2: Yup.string().required("required"),
+
 });
 
-const AddHostKeys = ({ editable = false }) => {
+const AddHostKeys = ({ editable = false, hostkeyData, onClose }) => {
+  const [loading, setLoading] = useState(false)
+ 
+
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true); 
+    try {
+      const instance = apiCall({ useFormData: false });
+
+      let response;
+      if (editable) {
+        response = await instance.patch(`${EDITKEY}${hostkeyData.id}`, values); 
+        showToastSuccess(response.data.message || "Host key updated successfully");
+        onClose();
+      } else {
+        response = await instance.post(CREATEKEY, values);
+        showToastSuccess(response.data.message || "Host key created successfully");
+        onClose();
+      }
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // Reset loading state
+      setSubmitting(false); // Reset form submitting state
+    }
+  };
   const formik = useFormik({
     initialValues: {
       name: "",
-      key: "",
+      component1: "",
+      component2: "",
     },
-    onSubmit: (values) => {},
+    onSubmit: handleSubmit,
     validationSchema,
   });
+  useEffect(() => {
+    if (editable && hostkeyData) {
+      formik.setValues({
+        name: hostkeyData.name,
+        component1: hostkeyData.component1,
+        component2: hostkeyData.component2
+      });
+    }
+  }, [editable, hostkeyData, formik]);
 
   return (
     <>
@@ -52,14 +94,30 @@ const AddHostKeys = ({ editable = false }) => {
             label="Name"
           />
           <Field
-            name="key"
+            name="component1"
             type="text"
             as={CustomFormInput}
-            label="Key"
+            label="Component 1"
+          />
+           <Field
+            name="component2"
+            type="text"
+            as={CustomFormInput}
+            label="component 2"
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-          <CustomButton color={"primary"} text={"Submit"} />
+        <LoadingButton
+          type="submit"
+          color="primary"
+          loading={loading}
+          variant="contained"
+          sx={{ my: 2 }}
+          onClick={() => formik.handleSubmit()} // Ensure this calls formik.handleSubmit()
+          disabled={loading}
+        >
+          Submit
+        </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>

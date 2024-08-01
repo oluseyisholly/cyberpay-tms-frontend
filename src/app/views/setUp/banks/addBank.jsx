@@ -39,15 +39,6 @@ const validationSchema = Yup.object().shape({
 
 const AddBank = ({ editable = false, bankData, onClose }) => {
   const [loading, setLoading] = useState(false); // State for loading status
-  useEffect(() => {
-    if (editable && bankData) {
-      formik.setValues({
-        name: bankData.name,
-        code: bankData.code,
-        remarks: bankData.remarks,
-      });
-    }
-  }, [editable, bankData]);
 
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); // Set loading state to true when API call starts
@@ -84,6 +75,15 @@ const AddBank = ({ editable = false, bankData, onClose }) => {
     validationSchema,
     onSubmit: handleSubmit,
   });
+  useEffect(() => {
+    if (editable && bankData) {
+      formik.setValues({
+        name: bankData.name,
+        code: bankData.code,
+        remarks: bankData.remarks,
+      });
+    }
+  }, [editable, bankData, formik]);
 
   return (
     <>
