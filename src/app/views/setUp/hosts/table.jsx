@@ -62,7 +62,7 @@ export default function HostsTable() {
   const [openAddHosts, setOpenAddHosts] = useState(false);
   const [openEditHosts, setOpenEditHosts] = useState(false);
   const [hosts, setHosts]= useState([])
-  const [selectedHost, setSelectedHost] = useState(null); // State to store selected bank data
+  const [selectedHost, setSelectedHost] = useState(null); // State to store selected host data
 const [hostToDelete, setHostToDelete] = useState(null)
 const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -81,7 +81,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
       const response = await instance.get(GETHOST);
       setHosts(response.data.data);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all banks";
+      const errorMessage = e?.response?.data?.message || "Failed to get all hosts";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
@@ -101,18 +101,18 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
     setOpenEditHosts(true);
   };
 
-  const handleDeleteClick = (bankId) => {
-    setHostToDelete(bankId);
+  const handleDeleteClick = (hostId) => {
+    setHostToDelete(hostId);
     setOpenConfirmDelete(true);
   };
   const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETEHOST}${hostToDelete}`);
-      showToastSuccess("Bank deleted successfully");
+      showToastSuccess("Host deleted successfully");
       getHosts(); // Refresh data after deletion
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete bank";
+      const errorMessage = e?.response?.data?.message || "Failed to delete hosts";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -181,12 +181,12 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
                         <VisibilityIcon />
                       </IconButton> */}
                     <IconButton onClick={() => handleEditHost(Host)}>
-                      <Icon color="red" fontSize="medium">
+                      <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
                     <IconButton onClick={() => handleDeleteClick(Host.id)}>
-                      <Icon color="red" fontSize="medium">
+                      <Icon color="error" fontSize="medium">
                         {"delete"}
                       </Icon>
                     </IconButton>
@@ -229,7 +229,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
       >
         <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
         <DialogContent>
-          Are you sure you want to delete this bank?
+          Are you sure you want to delete this host?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmDelete(false)} color="primary">

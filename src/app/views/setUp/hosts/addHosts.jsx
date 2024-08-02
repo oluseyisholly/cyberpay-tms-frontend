@@ -46,21 +46,7 @@ const sslOptions = ssl.map((option) => (
 
 const AddHosts = ({ editable = false, hostData, onClose }) => {
   const [loading, setLoading] = useState(false)
-  useEffect(() => {
-    if (editable && hostData) {
-      formik.setValues({
-        name: hostData.name,
-        ssl: hostData.ssl,
-        ip: hostData.ip,
-        port: hostData.port ? String(hostData.port) : "", // Ensure port is a string
-        friendlyname: hostData.friendlyname,
-        mestype: hostData.mestype,
-        remark: hostData.remark,
-
-      });
-    }
-  }, [editable, hostData]);
-
+ 
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); 
     try {
@@ -97,6 +83,21 @@ const AddHosts = ({ editable = false, hostData, onClose }) => {
     onSubmit: handleSubmit,
     validationSchema,
   });
+  useEffect(() => {
+    if (editable && hostData) {
+      formik.setValues({
+        name: hostData.name,
+        ssl: hostData.ssl,
+        ip: hostData.ip,
+        port: hostData.port ? String(hostData.port) : "", // Ensure port is a string
+        friendlyname: hostData.friendlyname,
+        mestype: hostData.mestype,
+        remark: hostData.remark,
+
+      });
+    }
+  }, [editable, hostData, formik]);
+
 
   return (
     <>

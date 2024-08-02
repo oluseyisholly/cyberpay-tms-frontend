@@ -12,10 +12,10 @@ export const GETKEYS = '/Keys/all'
 // PATCH
 export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`
-export const EDITKEY= `/Keys` 
+export const EDITKEY= `/Keys/` 
 
 
 // DELETE
 export const DELETEBANK = `/banks/`
 export const DELETEHOST = `/Host/`
-export const DELETEKEY= `/Keys`
+export const DELETEKEY= `/Keys/`
