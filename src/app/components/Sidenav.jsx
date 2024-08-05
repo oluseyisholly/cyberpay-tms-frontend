@@ -55,18 +55,13 @@ export default function Sidenav({ children }) {
    const userType = sessionStorage.getItem("userType");
  
    // Filter navigation items based on userRole and userType
-   const filteredNavigations = navigations.map(navItem => {
-     if (navItem.name === "SetUp" && userRole === "user" && userType === "maker") {
-       return navItem; // Include the entire SetUp module
-     } else if (navItem.name === "SetUp") {
-       // Exclude the "Bank" item from SetUp if conditions are not met
-       return {
-         ...navItem,
-         children: navItem.children.filter(child => child.name !== "Bank")
-       };
-     }
-     return navItem;
-   });
+   const filteredNavigations = navigations.filter(navItem => {
+    if (navItem.name === "SetUp") {
+      return userRole === "user" && userType === "maker";
+    }
+    return true;
+  });
+
 
   return (
     <Fragment>
