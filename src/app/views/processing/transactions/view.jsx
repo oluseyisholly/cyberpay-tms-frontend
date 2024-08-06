@@ -44,7 +44,7 @@ const View = ({ transactionData }) => {
         </div>
         <div>
           <h4>PAYMENT METHOD</h4>
-          <span>{transactionData?.paymentMethod}</span>
+          <span>{transactionData?.paymentmethod}</span>
         </div>
 
         <div>
@@ -84,7 +84,7 @@ const View = ({ transactionData }) => {
 
         <div>
           <h4>AUTH CODE</h4>
-          <span>{transactionData?.authCode}</span>
+          <span>{transactionData?.auth_code}</span>
         </div>
 
         <div>
@@ -94,7 +94,7 @@ const View = ({ transactionData }) => {
 
         <div>
           <h4>DATE TRANS</h4>
-          <span>{transactionData?.dateTrans}</span>
+          <span>{transactionData?.date_trans}</span>
         </div>
 
         <div>
@@ -113,12 +113,12 @@ const View = ({ transactionData }) => {
             {
               <CustomButton
                 height={"22px"}
-                text={transactionData?.responseCode}
+                text={transactionData?.response_code}
                 minWidth="50px"
                 color={
-                  transactionData?.responseCode == "00"
+                  transactionData?.response_code == "00"
                     ? "success"
-                    : transactionData?.responseCode == ""
+                    : transactionData?.response_code == ""
                     ? "secondary"
                     : "error"
                 }
@@ -149,12 +149,12 @@ const View = ({ transactionData }) => {
 
         <div>
           <h4>TERMINAL ID</h4>
-          <span>{transactionData?.terminalId}</span>
+          <span>{transactionData?.terminal_id}</span>
         </div>
 
         <div>
           <h4>MERCHANT ID</h4>
-          <span>{transactionData?.merchantId}</span>
+          <span>{transactionData?.merchant_id}</span>
         </div>
 
         <div>
@@ -179,12 +179,12 @@ const View = ({ transactionData }) => {
 
         <div>
           <h4>TRANSACTION STATUS</h4>
-          <span>{transactionData?.transactionSatus}</span>
+          <span>{transactionData?.transactionstatus}</span>
         </div>
 
         <div>
           <h4>TXN ID</h4>
-          <span>{transactionData?.transactionSatus}</span>
+          <span>{transactionData?.txn_id}</span>
         </div>
 
         <div>
@@ -193,7 +193,7 @@ const View = ({ transactionData }) => {
         </div>
        
         <div>
-          <h4>ID</h4>
+          <h4>TRANSACTION TIME</h4>
           <span>{transactionData?.transaction_time}</span>
         </div>
         <div>
