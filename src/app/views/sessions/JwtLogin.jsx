@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Card, Checkbox, Grid, TextField, Box, IconButton, InputAdornment, styled, useTheme } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
@@ -175,7 +174,7 @@ export default function JwtLogin() {
                               onClick={handleClickShowPassword}
                               edge="end"
                             >
-                              {showPassword ? <VisibilityOff /> : <Visibility />}
+                             
                             </IconButton>
                           </InputAdornment>
                         )

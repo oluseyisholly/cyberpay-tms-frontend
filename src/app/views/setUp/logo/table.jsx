@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   TableRow,
@@ -8,6 +8,12 @@ import {
   IconButton,
   TablePagination,
   Icon,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Button,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -15,79 +21,46 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddLogo from "./addLogo";
+import apiCall2 from "app/utils/apiCall2";
+import apiCall from "app/utils/apiCall";
+import { GETLOGO, DELETELOGO } from "app/auth/Constants";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
-
-const logo = [
-  {
-    bankName: "FCMB",
-    forReciept: "YES",
-    version: "version",
-    download: "Download",
-  },
-  {
-    bankName: "FCMB",
-    forReciept: "YES",
-    version: "version",
-    download: "Download",
-  },
-  {
-    bankName: "FCMB",
-    forReciept: "YES",
-    version: "version",
-    download: "Download",
-  },
-  {
-    bankName: "FCMB",
-    forReciept: "YES",
-    version: "version",
-    download: "Download",
-  },
-  {
-    bankName: "FCMB",
-    forReciept: "YES",
-    version: "version",
-    download: "Download",
-  },
-  {
-    bankName: "FCMB",
-    forReciept: "YES",
-    version: "version",
-    download: "Download",
-  },
-];
+const downloadFile = async (url, filename) => {
+  try {
+    const response = await fetch(url, { method: 'GET' });
+    
+    if (!response.ok) {
+      throw new Error('Network response was not ok.');
+    }
+    
+    const blob = await response.blob();
+    const link = document.createElement('a');
+    const objectURL = URL.createObjectURL(blob);
+    
+    link.href = objectURL;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    
+    // Clean up
+    document.body.removeChild(link);
+    URL.revokeObjectURL(objectURL);
+  } catch (error) {
+    console.error('File download error:', error);
+    showToastError('Failed to download file');
+  }
+};
 
 export default function UpgradeTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [openAddLogo, setOpenAddLogo] = useState(false);
-  const [openEditLogo, setOpenEditLogo] = useState(false);
+  const [logos, setLogos] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [logoToDelete, setLogoToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [banks, setBanks] = useState([]);
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -96,6 +69,59 @@ export default function UpgradeTable() {
   const handleChangeRowsPerPage = (event) => {
     setRowsPerPage(+event.target.value);
     setPage(0);
+  };
+
+  const getLogos = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETLOGO);
+
+      const updatedLogos = response.data.data.map(logo => {
+        const logoIndex = logo.download.indexOf('/logo');
+        if (logoIndex !== -1) {
+          logo.download = logo.download.substring(logoIndex);
+        }
+        return logo;
+      });
+
+      setLogos(updatedLogos);
+      setBanks(response.data.data);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all logos";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+
+  useEffect(() => {
+    getLogos();
+  }, []);
+
+  const handleCloseModal = () => {
+    setOpenAddLogo(false);
+    getLogos();
+  };
+
+  const handleDeleteClick = (logoId) => {
+    setLogoToDelete(logoId);
+    setOpenConfirmDelete(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETELOGO}${logoToDelete}`);
+      showToastSuccess("Logo deleted successfully");
+      getLogos(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete logo";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setLogoToDelete(null);
+    }
   };
 
   return (
@@ -109,11 +135,11 @@ export default function UpgradeTable() {
               console.log(e.target.value);
             }}
           />
-          <CustomButton color={"primary"} text={"download csv"} />
+          <CustomButton color={"primary"} text={"Download CSV"} />
         </div>
         <CustomButton
           color={"primary"}
-          text={"Add Logo "}
+          text={"Add Logo"}
           onClick={() => setOpenAddLogo(true)}
         />
       </StyledTableSection1>
@@ -122,51 +148,53 @@ export default function UpgradeTable() {
           <TableHead>
             <TableRow>
               <TableCell align="left">Bank Name</TableCell>
-              <TableCell align="left">For Reciept</TableCell>
+              <TableCell align="left">For Receipt</TableCell>
               <TableCell align="left">Version</TableCell>
-              <TableCell align="left">Download </TableCell>
+              <TableCell align="left">Download</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {logo
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((logo, index) => (
-                <TableRow key={index}>
-                  <TableCell align="left">{logo.bankName}</TableCell>
-                  <TableCell align="left">{logo.forReciept}</TableCell>
-                  <TableCell align="left">{logo.version}</TableCell>
-                  <TableCell align="left">
-                    <IconButton>
-                      <Icon color="red" fontSize="medium">
-                        {"file_download"}
-                      </Icon>
-                    </IconButton>
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                    <IconButton onClick={() => setOpenEditLogo(true)}>
-                      <Icon color="red" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton>
-                      <Icon color="red" fontSize="medium">
-                        {"delete"}
-                      </Icon>
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={5} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : (
+              logos
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((logo, index) => (
+                  <TableRow key={index}>
+                    <TableCell align="left">{logo.bankname}</TableCell>
+                    <TableCell align="left">{logo.isreceipt ? 'Yes' : 'No'}</TableCell>
+                    <TableCell align="left">{logo.version}</TableCell>
+                    <TableCell align="left">
+                      <IconButton
+                        onClick={() => downloadFile(`${process.env.REACT_APP_BASE_URL}${logo.download}`, `${logo.filename}_logo.png`)}
+                      >
+                        <Icon color="red" fontSize="medium">
+                          {"file_download"}
+                        </Icon>
+                      </IconButton>
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        flexDirection: "row",
+                      }}
+                      align="right"
+                    >
+                      <IconButton onClick={() => handleDeleteClick(logo.id)}>
+                        <Icon color="error" fontSize="medium">
+                          {"delete"}
+                        </Icon>
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))
+            )}
           </TableBody>
         </StyledTable>
 
@@ -175,7 +203,7 @@ export default function UpgradeTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={logo.length}
+          count={logos.length}
           onPageChange={handleChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={handleChangeRowsPerPage}
@@ -186,21 +214,26 @@ export default function UpgradeTable() {
       <CustomModal
         isModalOpen={openAddLogo}
         onCancel={() => setOpenAddLogo(false)}
-        children={
-          <>
-            <AddLogo />
-          </>
-        }
+        children={<AddLogo onClose={handleCloseModal} allbanks={banks} />}
       />
-      <CustomModal
-        isModalOpen={openEditLogo}
-        onCancel={() => setOpenEditLogo(false)}
-        children={
-          <>
-            <AddLogo editable={true}/>
-          </>
-        }
-      />
+      <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this logo?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

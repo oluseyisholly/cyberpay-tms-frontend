@@ -1,12 +1,15 @@
-import { Icon, MenuItem, styled } from "@mui/material";
+import { MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import React from "react";
+import React, { useState } from "react";
 import ImageIcon from '@mui/icons-material/Image';
 import CustomFormInput from "app/components/CustomInput";
-import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
+import { CREATELOGO } from "app/auth/Constants"; 
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { LoadingButton } from "@mui/lab";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -21,83 +24,83 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 
 const validationSchema = Yup.object().shape({
-    version: Yup.string().required(" required"),
-    description: Yup.string().required(" required"),
-    brand:Yup.string().required("required"),
-    model: Yup.string().required("required"),
-    remarks: Yup.string().required("required"),
-    application: Yup.string().required("required"),
+  version: Yup.string().required(" required"),
+  description: Yup.string().required(" required"),
+  bankcode: Yup.string().required("required"),
+  bankname: Yup.string().required("required"),
+  isreceipt: Yup.string().required("required"),
+  remarks: Yup.string().required("required"),
+  logo: Yup.mixed().required("required"),
 });
 
+const isReceiptOptions = [
+  { label: "Yes", value: "true" },
+  { label: "No", value: "false" },
+];
 
-const brands = [
-    {
-        name: 'Background',
-        value: '1'
-    },{
-        name: 'Reciept',
-        value: '2'
-    },
-] 
+const AddLogo = ({ onClose, allbanks }) => {
+  const [loading, setLoading] = useState(false);
 
-const models= [
-    {
-        name: 'PAX-A920',
-        value: 1
-    },
-    {
-        name: 'PAX-A920',
-        value: 2
-    },
-]
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true);
+    const formData = new FormData();
+    formData.append("version", values.version);
+    formData.append("description", values.description);
+    formData.append("bankname", values.bankname);
+    formData.append("bankcode", values.bankcode);
+    formData.append("isreceipt", values.isreceipt);
+    formData.append("remarks", values.remarks);
+    formData.append("logo", values.logo);
 
+    try {
+      const instance = apiCall({ useFormData: true });
+      const response = await instance.post(CREATELOGO, formData);
+      showToastSuccess(response.data.message || "Logo created successfully");
+      onClose();
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+      setSubmitting(false);
+    }
+  };
 
-const banks = [
-    {
-      name: "Zenith",
-      code: "059",
-    },
-    {
-      name: "Access",
-      code: "050",
-    },
-    {
-      name: "WEMA",
-      code: "051",
-    },
-  ];
-
-const brandOptions = brands.map((item) => (
-  <MenuItem key={item?.code} value={item?.name}>
-    {item?.name}
-  </MenuItem>
-));
-
-const bankOptions = banks.map((item) => (
-    <MenuItem key={item?.code} value={item?.name}>
-      {item?.name}
-    </MenuItem>
-  ));
-
-const AddLogo = ({ editable = false }) => {
   const formik = useFormik({
     initialValues: {
       version: "",
       description: "",
-      brand: "",
-      specificTerminals: "",
+      bankname: "",
+      bankcode: "",
+      isreceipt: "",
       remarks: "",
-      application: "",
+      logo: null,
     },
-    onSubmit: (values) => {},
+    onSubmit: handleSubmit,
     validationSchema,
   });
+
+  const handleBankChange = (event) => {
+    const selectedBank = allbanks.find(bank => bank.bankname === event.target.value);
+    formik.setFieldValue("bankname", selectedBank.bankname);
+    formik.setFieldValue("bankcode", selectedBank.bankcode);
+  };
+
+  const handleFileChange = (event) => {
+    formik.setFieldValue("logo", event.currentTarget.files[0]);
+  };
+
+  const bankOptions = allbanks.map((item) => (
+    <MenuItem key={item.bankcode} value={item.bankname}>
+      {item.bankname}
+    </MenuItem>
+  ));
 
   return (
     <>
       <StyledModalHeader>
-        <ImageIcon/>
-        <h3>{editable ? "Edit Logo" : "Add Logo"}</h3>
+        <ImageIcon />
+        <h3>Add Logo</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>
@@ -109,18 +112,19 @@ const AddLogo = ({ editable = false }) => {
             label="Version"
           />
           <Field
-            name="bank"
+            name="bankname"
             type="text"
             as={CustomSelectInput}
             label="Bank"
             options={bankOptions}
+            onChange={handleBankChange}
           />
           <Field
-            name="brand"
+            name="bankcode"
             type="text"
-            as={CustomSelectInput}
-            label="Brand"
-            options={brandOptions}
+            as={CustomFormInput}
+            label="Bank Code"
+            readOnly
           />
           <Field
             name="description"
@@ -128,21 +132,48 @@ const AddLogo = ({ editable = false }) => {
             as={CustomFormInput}
             label="Description"
           />
-           <Field
+          <Field
             name="remarks"
             type="text"
             as={CustomFormInput}
             label="Remarks"
           />
-           <Field
-            name="application"
-            type="file"
-            as={CustomFormInput}
-            label="Logo File"
+          <Field
+            name="isreceipt"
+            type="text"
+            as={CustomSelectInput}
+            label="Is Receipt"
+            options={isReceiptOptions.map(option => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
           />
+          <label htmlFor="logo">
+           Logo
+          </label>
+          <input
+            id="logo"
+            name="logo"
+            type="file"
+            onChange={handleFileChange}
+            accept="image/*"
+            
+          />
+          
         </StyledFormBody>
         <StyledButtonWrapper>
-          <CustomButton color={"primary"} text={"Submit"} />
+          <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={() => formik.handleSubmit()}
+            disabled={loading}
+          >
+            Submit
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>
