@@ -124,10 +124,16 @@ export default function HostKeysTable() {
           <TableBody>
           {loading ? (
               <TableRow>
-                <TableCell colSpan={4} align="center">
-                  <CircularProgress />
-                </TableCell>
-              </TableRow>
+              <TableCell colSpan={4} align="center">
+                <CircularProgress />
+              </TableCell>
+            </TableRow>
+          ) : hostKeys.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={4} align="center">
+                No data to show
+              </TableCell>
+            </TableRow>
             ) : (
             hostKeys
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)

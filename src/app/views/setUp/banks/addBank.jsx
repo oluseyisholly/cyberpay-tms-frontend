@@ -83,7 +83,7 @@ const AddBank = ({ editable = false, bankData, onClose }) => {
         remarks: bankData.remarks,
       });
     }
-  }, [editable, bankData, formik]);
+  }, [editable, bankData]);
 
   return (
     <>

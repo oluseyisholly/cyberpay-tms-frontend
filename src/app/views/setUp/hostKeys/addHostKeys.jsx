@@ -76,7 +76,7 @@ const AddHostKeys = ({ editable = false, hostkeyData, onClose }) => {
         component2: hostkeyData.component2
       });
     }
-  }, [editable, hostkeyData, formik]);
+  }, [editable, hostkeyData]);
 
   return (
     <>
