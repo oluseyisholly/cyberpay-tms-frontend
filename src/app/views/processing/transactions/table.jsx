@@ -165,14 +165,14 @@ export default function TransactionTable() {
           <TableHead>
             <TableRow>
             <TableCell align="left">S/N</TableCell>
-              <TableCell align="left">Transaction Id</TableCell>
+              <TableCell align="left">Trans. Id</TableCell>
               <TableCell align="left">Date/Time</TableCell>
               <TableCell align="left">Mid</TableCell>
               <TableCell align="left">Tid</TableCell>
-              <TableCell align="left">Merchant Name</TableCell>
+              <TableCell align="left">Merchant</TableCell>
               <TableCell align="left">Pan</TableCell>
               <TableCell align="left">Amount</TableCell>
-              <TableCell align="left">Transaction Status</TableCell>
+              <TableCell align="left">Trans. Status</TableCell>
               <TableCell align="left">Response</TableCell>
               <TableCell align="left">RRN</TableCell>
               <TableCell align="left">AuthCode</TableCell>
@@ -180,7 +180,7 @@ export default function TransactionTable() {
               <TableCell align="left">Issuing Bank</TableCell>
               <TableCell align="left">Stan</TableCell>
               <TableCell align="left">Host</TableCell>
-              <TableCell align="left">Payment Method</TableCell>
+              <TableCell align="left">Payment Met.</TableCell>
               <TableCell align="left"></TableCell>
             </TableRow>
           </TableHead>

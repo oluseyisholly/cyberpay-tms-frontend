@@ -150,17 +150,17 @@ export default function RecieptTable() {
           <TableBody>
             {receipts
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((reciept, index) => (
+              .map((receipt, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{reciept.id}</TableCell>
-                  <TableCell align="left">{reciept.name}</TableCell>
+                  <TableCell align="left">{receipt.id}</TableCell>
+                  <TableCell align="left">{receipt.name}</TableCell>
                   <TableCell align="left">
-                    {reciept.printLogo?.toString()}
+                    {receipt.showlogo?.toString()}
                   </TableCell>
                   <TableCell align="left">
-                    {reciept.printBarCode?.toString()}
+                    {receipt.showbarcode?.toString()}
                   </TableCell>
-                  <TableCell align="left">{reciept.save?.toString()}</TableCell>
+                  <TableCell align="left">{receipt.saveforreceipt?.toString()}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
