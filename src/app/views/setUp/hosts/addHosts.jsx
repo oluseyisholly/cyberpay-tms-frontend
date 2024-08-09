@@ -96,7 +96,7 @@ const AddHosts = ({ editable = false, hostData, onClose }) => {
 
       });
     }
-  }, [editable, hostData, formik]);
+  }, [editable, hostData]);
 
 
   return (
