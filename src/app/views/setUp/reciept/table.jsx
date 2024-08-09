@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import {
   Box,
   TableRow,
@@ -15,6 +15,10 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import AddReciept from "./add";
 import CustomModal from "app/components/CustomModal";
+import apiCall2 from "app/utils/apiCall2";
+import apiCall from "app/utils/apiCall";
+import { GETRECEIPT, DELETERECEIPT } from "app/auth/Constants";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -44,35 +48,18 @@ import CustomModal from "app/components/CustomModal";
 //   },
 // }));
 
-const reciept = [
-  {
-    id: "1",
-    name: "RECIEPT",
-    printLogo: true,
-    printBarCode: false,
-    save: true,
-  },
-  {
-    id: "1",
-    name: "RECIEPT",
-    printLogo: true,
-    printBarCode: false,
-    save: true,
-  },
-  {
-    id: "1",
-    name: "RECIEPT",
-    printLogo: true,
-    printBarCode: false,
-    save: true,
-  },
-];
+
 
 export default function RecieptTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [openAddReciept, setOpenAddReciept] = useState(false);
-  const [openEditReciept, setOpenEditReciept] = useState(false);
+  const [openAddReceipt, setOpenAddReceipt] = useState(false);
+  const [openEditReceipt, setOpenEditReceipt] = useState(false);
+  const [receipts, setReceipts] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const [receiptToDelete, setReceiptToDelete] = useState(null)
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -81,6 +68,51 @@ export default function RecieptTable() {
   const handleChangeRowsPerPage = (event) => {
     setRowsPerPage(+event.target.value);
     setPage(0);
+  };
+  const getReceipts = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETRECEIPT);
+      setReceipts(response.data.data);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all Receipts";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    getReceipts();
+  }, []);
+  const handleCloseModal = () => {
+    setOpenAddReceipt(false);
+    setOpenEditReceipt(false);
+    getReceipts();
+  };
+
+  const handleEditReceipt = (receipt) => {
+    setSelectedReceipt(receipt);
+    setOpenEditReceipt(true);
+  };
+
+  const handleDeleteClick = (hostId) => {
+    setReceiptToDelete(hostId);
+    setOpenConfirmDelete(true);
+  };
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETERECEIPT}${receiptToDelete}`);
+      showToastSuccess("Host deleted successfully");
+      getReceipts(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete receipts";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setReceiptToDelete(null);
+    }
   };
 
   return (
@@ -100,7 +132,7 @@ export default function RecieptTable() {
         <CustomButton
           color={"primary"}
           text={"Add "}
-          onClick={() => setOpenAddReciept(true)}
+          onClick={() => setOpenAddReceipt(true)}
         />
       </StyledTableSection1>
       <Box overflow="auto">
@@ -116,7 +148,7 @@ export default function RecieptTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {reciept
+            {receipts
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((reciept, index) => (
                 <TableRow key={index}>
@@ -140,7 +172,7 @@ export default function RecieptTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton onClick={() => setOpenEditReciept(true)}>
+                    <IconButton onClick={() => setOpenEditReceipt(true)}>
                       <Icon color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
@@ -161,7 +193,7 @@ export default function RecieptTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={reciept.length}
+          count={receipts.length}
           onPageChange={handleChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={handleChangeRowsPerPage}
@@ -171,9 +203,9 @@ export default function RecieptTable() {
       </Box>
 
       <CustomModal
-        isModalOpen={openAddReciept}
+        isModalOpen={openAddReceipt}
         modalWidth={"700px"}
-        onCancel={() => setOpenAddReciept(false)}
+        onCancel={() => setOpenAddReceipt(false)}
         children={
           <>
             <AddReciept />
@@ -181,9 +213,9 @@ export default function RecieptTable() {
         }
       />
       <CustomModal
-        isModalOpen={openEditReciept}
+        isModalOpen={openEditReceipt}
         modalWidth={"700px"}
-        onCancel={() => setOpenEditReciept(false)}
+        onCancel={() => setOpenEditReceipt(false)}
         children={
           <>
             <AddReciept editable={true} />

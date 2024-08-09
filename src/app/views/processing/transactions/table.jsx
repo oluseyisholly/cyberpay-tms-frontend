@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Table,
@@ -9,6 +9,7 @@ import {
   TableHead,
   IconButton,
   TablePagination,
+  CircularProgress,
 } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -16,6 +17,10 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
+import { GETTRANSACTION } from "app/auth/Constants";
+import apiCall2 from "app/utils/apiCall2";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { saveAs } from 'file-saver'; // Import the file-saver package
 
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
@@ -44,105 +49,33 @@ const StyledTable = styled(Table)(() => ({
   },
 }));
 
-const transactions = [
-  {
-    txnId: "8c488711-cb79-40dc-9c85-d1a36a89b1b2",
-    dateTrans: "12/7/2023, 7:27:24 PM",
-    merchantId: "2214LA900595014",
-    terminalId: "2214W8LE",
-    merchantName: "RESTORE HEALTH HOSPITAL",
-    maskedPan: "507872******1972",
-    amount: "000000",
-    transactionSatus: "SUCCESSFUL",
-    responseCode: "00",
-    rrn: "000287765988",
-    authCode: "4,000.00",
-    cardExpiry: "2010",
-    issuingBank: "PAYCOM",
-    stan: "00046",
-    tap: "CyberPay",
-    paymentMethod: "CARD (Purchase)",
-  },
-  {
-    txnId: "8c488711-cb79-40dc-9c85-d1a36a89b1b2",
-    dateTrans: "12/7/2023, 7:27:24 PM",
-    merchantId: "2214LA900595014",
-    terminalId: "2214W8LE",
-    merchantName: "RESTORE HEALTH HOSPITAL",
-    maskedPan: "507872******1972",
-    amount: "000000",
-    transactionSatus: "SUCCESSFUL",
-    responseCode: "",
-    rrn: "000287765988",
-    authCode: "4,000.00",
-    cardExpiry: "2010",
-    issuingBank: "PAYCOM",
-    stan: "00046",
-    tap: "CyberPay",
-    paymentMethod: "CARD (Purchase)",
-  },
-  {
-    txnId: "8c488711-cb79-40dc-9c85-d1a36a89b1b2",
-    dateTrans: "12/7/2023, 7:27:24 PM",
-    merchantId: "2214LA900595014",
-    terminalId: "2214W8LE",
-    merchantName: "RESTORE HEALTH HOSPITAL",
-    maskedPan: "507872******1972",
-    amount: "000000",
-    transactionSatus: "SUCCESSFUL",
-    responseCode: "00",
-    rrn: "000287765988",
-    authCode: "4,000.00",
-    cardExpiry: "2010",
-    issuingBank: "PAYCOM",
-    stan: "00046",
-    tap: "CyberPay",
-    paymentMethod: "CARD (Purchase)",
-  },
-  {
-    txnId: "8c488711-cb79-40dc-9c85-d1a36a89b1b2",
-    dateTrans: "12/7/2023, 7:27:24 PM",
-    merchantId: "2214LA900595014",
-    terminalId: "2214W8LE",
-    merchantName: "RESTORE HEALTH HOSPITAL",
-    maskedPan: "507872******1972",
-    amount: "000000",
-    transactionSatus: "SUCCESSFUL",
-    responseCode: "00",
-    rrn: "000287765988",
-    authCode: "4,000.00",
-    cardExpiry: "2010",
-    issuingBank: "PAYCOM",
-    stan: "00046",
-    tap: "CyberPay",
-    paymentMethod: "CARD (Purchase)",
-  },
-  {
-    txnId: "8c488711-cb79-40dc-9c85-d1a36a89b1b2",
-    dateTrans: "12/7/2023, 7:27:24 PM",
-    merchantId: "2214LA900595014",
-    terminalId: "2214W8LE",
-    merchantName: "RESTORE HEALTH HOSPITAL",
-    maskedPan: "507872******1972",
-    amount: "000000",
-    transactionSatus: "SUCCESSFUL",
-    responseCode: "01",
-    rrn: "000287765988",
-    authCode: "4,000.00",
-    cardExpiry: "2010",
-    issuingBank: "PAYCOM",
-    stan: "00046",
-    tap: "CyberPay",
-    paymentMethod: "CARD (Purchase)",
-  },
-];
+
 
 export default function TransactionTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [openViewTransactions, setOpenViewTransactions] = useState(false);
   const [transactionData, setTransactionData] = useState('')
+  const [transactions, setTransactions] = useState([])
+  const [loading, setLoading] = useState(false)
 
+  const getTransactions = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETTRANSACTION);
+      setTransactions(response.data.data);
+      console.log(response.data)
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all hosts";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    getTransactions();
+  }, []);
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
@@ -157,7 +90,53 @@ export default function TransactionTable() {
       setOpenViewTransactions(true);
   }
 
+  const generateCSV = (transactions) => {
+    const headers = [
+      "Transaction Id",
+      "Date/Time",
+      "Mid",
+      "Tid",
+      "Merchant Name",
+      "Pan",
+      "Amount",
+      "Transaction Status",
+      "Response",
+      "RRN",
+      "AuthCode",
+      "Card Expiry",
+      "Issuing Bank",
+      "Stan",
+      "Host",
+      "Payment Method"
+    ];
 
+    const rows = transactions.map(transaction => [
+      transaction.txn_id,
+      transaction.date_trans,
+      transaction.merchant_id,
+      transaction.terminal_id,
+      transaction.merchantname,
+      transaction.masked_pan,
+      transaction.amount,
+      transaction.transactionstatus,
+      transaction.response_code,
+      transaction.rrn,
+      transaction.auth_code,
+      transaction.card_expiry,
+      transaction.issuingbank,
+      transaction.stan,
+      transaction.tap,
+      transaction.paymentmethod
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map(row => row.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    saveAs(blob, 'transactions.csv');
+  };
 
   return (
     <>
@@ -179,13 +158,14 @@ export default function TransactionTable() {
             console.log(e.target.value);
           }}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
+        <CustomButton color={"primary"} text={"download csv"} onClick={() => generateCSV(transactions)} />
       </Box>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">Transactio Id</TableCell>
+            <TableCell align="left">S/N</TableCell>
+              <TableCell align="left">Transaction Id</TableCell>
               <TableCell align="left">Date/Time</TableCell>
               <TableCell align="left">Mid</TableCell>
               <TableCell align="left">Tid</TableCell>
@@ -205,30 +185,38 @@ export default function TransactionTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {transactions
+          {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : (
+            transactions
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((transaction, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{transaction.txnId}</TableCell>
-                  <TableCell align="left">{transaction.dateTrans}</TableCell>
-                  <TableCell align="left">{transaction.merchantId}</TableCell>
-                  <TableCell align="left">{transaction.terminalId}</TableCell>
-                  <TableCell align="left">{transaction.merchantName}</TableCell>
-                  <TableCell align="left">{transaction.maskedPan}</TableCell>
+                  <TableCell align="left">{index +1}</TableCell>
+                  <TableCell align="left">{transaction.txn_id}</TableCell>
+                  <TableCell align="left">{transaction.date_trans}</TableCell>
+                  <TableCell align="left">{transaction.merchant_id}</TableCell>
+                  <TableCell align="left">{transaction.terminal_id}</TableCell>
+                  <TableCell align="left">{transaction.merchantname}</TableCell>
+                  <TableCell align="left">{transaction.masked_pan}</TableCell>
                   <TableCell align="left">{transaction.amount}</TableCell>
                   <TableCell align="left">
-                    {transaction.transactionSatus}
+                    {transaction.transactionstatus}
                   </TableCell>
                   <TableCell align="center">
                     {
                       <CustomButton
                         height={"22px"}
-                        text={transaction?.responseCode}
+                        text={transaction?.response_code}
                         minWidth="50px"
                         color={
-                          transaction?.responseCode == "00"
+                          transaction?.response_code == "00"
                             ? "success"
-                            : transaction?.responseCode == ""
+                            : transaction?.response_code == ""
                             ? "secondary"
                             : "error"
                         }
@@ -236,13 +224,13 @@ export default function TransactionTable() {
                     }
                   </TableCell>
                   <TableCell align="left">{transaction.rrn}</TableCell>
-                  <TableCell align="left">{transaction.authCode}</TableCell>
-                  <TableCell align="left">{transaction.cardExpiry}</TableCell>
-                  <TableCell align="left">{transaction.issuingBank}</TableCell>
+                  <TableCell align="left">{transaction.auth_code}</TableCell>
+                  <TableCell align="left">{transaction.card_expiry}</TableCell>
+                  <TableCell align="left">{transaction.issuingbank}</TableCell>
                   <TableCell align="left">{transaction.stan}</TableCell>
                   <TableCell align="left">{transaction.tap}</TableCell>
                   <TableCell align="left">
-                    {transaction.paymentMethod}
+                    {transaction.paymentmethod}
                   </TableCell>
                   <TableCell align="right">
                     <IconButton onClick={()=> openViewModal(transaction)}>
@@ -250,7 +238,9 @@ export default function TransactionTable() {
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+            ) 
+            }
           </TableBody>
         </StyledTable>
 
