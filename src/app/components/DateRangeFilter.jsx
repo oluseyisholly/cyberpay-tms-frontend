@@ -17,8 +17,6 @@ const DateRangeFilter = ({
   maxWidth,
 }) => {
   const onDateChange = (dates, dateStrings) => {
-    console.log("Selected Dates:", dates); // Logs the moment objects
-    console.log("Formatted Dates:", dateStrings); // Logs the formatted date strings
     if (handleChange) {
       handleChange(dates);
     }

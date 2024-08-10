@@ -95,18 +95,24 @@ export default function TransactionTable() {
   useEffect(() => {
     getTransactions();
   }, []);
-
-  const handleSearch = async (term) => {
-    setSearchTerm(term);
-  
-    const instance = apiCall2({ useFormData: false });
+  const handleAllFilter = async (pageSize, searchQuery, dateRange) => {
     setLoading(true);
+    const instance = apiCall2({ useFormData: false });
   
     try {
       const response = await instance.get(GETTRANSACTION, {
-        params: { searchQuery: term},
+        params: {
+          pageSize,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+        },
       });
-      const sortedTransactions = response.data.data.sort((a, b) => new Date(b.date_trans) - new Date(a.date_trans));
+  
+      const sortedTransactions = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+  
       setTransactions(sortedTransactions);
       setFilteredTransactions(sortedTransactions);
     } catch (e) {
@@ -117,44 +123,20 @@ export default function TransactionTable() {
     }
   };
   
+  
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  }, [rowsPerPage, searchTerm, dateRange]);
 
-  const handleDateRangeFilter = async (range) => {
-    setDateRange(range);
-    console.log("Selected Range:", range); // Debug: Log the range
-  
-    if (range[0] && range[1]) {
-      const instance = apiCall2({ useFormData: false });
-      setLoading(true);
-  
-      try {
-        // Format the dates to YYYY-MM-DD or as required by the API
-        const startDate = range[0].format("YYYY-MM-DD");
-        const endDate = range[1].format("YYYY-MM-DD");
-  
-        const response = await instance.get(GETTRANSACTION, {
-          params: { startDate, endDate }, // Pass the formatted dates
-        });
-  
-        const sortedTransactions = response.data.data.sort(
-          (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-        );
-        setTransactions(sortedTransactions);
-        setFilteredTransactions(sortedTransactions);
-      } catch (e) {
-        const errorMessage = e?.response?.data?.message || "Failed to get transactions";
-        showToastError(errorMessage);
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      console.log("Please select both start and end dates.");
-    }
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
   };
-  
-  
-  
 
- 
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -165,22 +147,8 @@ export default function TransactionTable() {
     setRowsPerPage(newRowsPerPage);
     setPage(0);
 
-    // Fetch data for the new page size
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETTRANSACTION, {
-        params: { pageSize: newRowsPerPage },
-      });
-      const sortedTransactions = response.data.data.sort((a, b) => new Date(b.date_trans) - new Date(a.date_trans));
-      setTransactions(sortedTransactions);
-      setFilteredTransactions(sortedTransactions);
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get transactions";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
+    // Fetch data with updated rowsPerPage
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
 
   const openViewModal = (data) => {
@@ -350,7 +318,7 @@ export default function TransactionTable() {
           rowsPerPage={rowsPerPage}
           count={filteredTransactions.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25, 50]}
+          rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}
