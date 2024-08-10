@@ -8,13 +8,13 @@ export const CREATERECEIPT = '/Receipt'
 
 
 // GET
-export const GETBANK = '/banks/all'
-export const GETHOST = '/Host/all' 
-export const GETKEYS = '/Keys/all'
-export const GETLOGO = '/logos/all'
-export const GETRECEIPT = '/Receipt/all' 
-export const GETTRANSACTION = '/transactions/all'
-
+export const GETBANK = '/banks/all';
+export const GETHOST = '/Host/all';
+export const GETKEYS = '/Keys/all';
+export const GETLOGO = '/logos/all';
+export const GETRECEIPT = '/Receipt/all'; 
+export const GETTRANSACTION = '/transactions/all'; 
+export const GETMERCHANTS = '/merchants/all';
 // PATCH
 export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`

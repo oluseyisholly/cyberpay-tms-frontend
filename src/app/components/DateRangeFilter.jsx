@@ -13,7 +13,7 @@ const DateRangeFilter = ({
   handleChange,
   options,
   label,
-  value,
+  value, // This should be an array of moment objects or null
   maxWidth,
 }) => {
   return (
@@ -28,7 +28,7 @@ const DateRangeFilter = ({
         placeholder={placeholder}
         onChange={handleChange}
         options={options}
-        value={value}
+        value={value} // Pass the value prop to set initial date range
       />
     </>
   );
