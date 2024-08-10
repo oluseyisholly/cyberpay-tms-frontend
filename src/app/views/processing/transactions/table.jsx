@@ -127,9 +127,14 @@ export default function TransactionTable() {
       setLoading(true);
   
       try {
+        // Format the dates to YYYY-MM-DD or as required by the API
+        const startDate = range[0].format("YYYY-MM-DD");
+        const endDate = range[1].format("YYYY-MM-DD");
+  
         const response = await instance.get(GETTRANSACTION, {
-          params: { startDate: range[0].toISOString(), endDate: range[1].toISOString() },
+          params: { startDate, endDate }, // Pass the formatted dates
         });
+  
         const sortedTransactions = response.data.data.sort(
           (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
         );
@@ -145,6 +150,7 @@ export default function TransactionTable() {
       console.log("Please select both start and end dates.");
     }
   };
+  
   
   
 
@@ -245,7 +251,8 @@ export default function TransactionTable() {
       >
         <DateRangeFilter
           maxWidth={"250px"}
-          onChange={handleDateRangeFilter} // Handle date range change
+          value={dateRange}
+          handleChange={handleDateRangeFilter}
         />
         <CustomSearchInput
           maxWidth={"300px"}
