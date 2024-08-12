@@ -88,14 +88,14 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   useEffect(() => {
     getHosts();
   }, []);
-  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+  const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
   
     try {
       const response = await instance.get(GETHOST, {
         params: {
-          page_size,
+          per_page,
           searchQuery,
           startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
           endDate: dateRange[1]?.format("YYYY-MM-DD"),
@@ -252,10 +252,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
                 </TableCell>
               </TableRow>
               ): (
-              filteredHost.slice(
-                page * rowsPerPage,
-                page * rowsPerPage + rowsPerPage
-              ).map((Host, index) => (
+              filteredHost.map((Host, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1}</TableCell>
                   <TableCell align="left">{Host.id}</TableCell>

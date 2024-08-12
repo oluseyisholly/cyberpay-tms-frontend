@@ -61,14 +61,14 @@ export default function BankTable() {
   useEffect(() => {
     getBanks();
   }, []);
-  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+  const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
       const response = await instance.get(GETBANK, {
         params: {
-          page_size,
+          per_page,
           searchQuery,
           startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
           endDate: dateRange[1]?.format("YYYY-MM-DD"),
@@ -228,7 +228,7 @@ export default function BankTable() {
               ) :
              (
               filteredBanks
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((bank, index) => (
+              .map((bank, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{bank.id}</TableCell>
                   <TableCell align="left">{bank.name}</TableCell>

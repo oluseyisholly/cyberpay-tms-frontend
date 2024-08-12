@@ -20,7 +20,7 @@ import View from "./view";
 import { GETTRANSACTION } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import {
-  showToastError,
+  showToastError
 } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
 
@@ -78,85 +78,72 @@ export default function TransactionTable() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
+  const [totalrecords, setTotalRecords] = useState(0);
 
-  const getTransactions = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETTRANSACTION);
+ 
 
-      const sortedTransactions = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-      setTransactions(sortedTransactions);
-      setFilteredTransactions(sortedTransactions);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all transactions";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    getTransactions();
-  }, []);
-  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+ 
+  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-      const response = await instance.get(GETTRANSACTION, {
-        params: {
-          page_size,
-          searchQuery,
-          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
-        },
-      });
+        const response = await instance.get(GETTRANSACTION, {
+            params: {
+              per_page,
+                searchQuery,
+                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+                endDate: dateRange[1]?.format("YYYY-MM-DD"),
+                page: page + 1, // API might expect a 1-based index for pages
+            },
+        });
 
-      const sortedTransactions = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
+        const sortedTransactions = response.data.data.sort(
+            (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+        );
 
-      setTransactions(sortedTransactions);
-      setFilteredTransactions(sortedTransactions);
+        setTransactions(sortedTransactions);
+        setFilteredTransactions(sortedTransactions);
+        setTotalRecords(response.data.pageInfo.total)
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get transactions";
-      showToastError(errorMessage);
+        const errorMessage =
+            e?.response?.data?.message || "Failed to get transactions";
+        showToastError(errorMessage);
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+};
+useEffect(() => {
+  handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+}, [page, rowsPerPage, searchTerm, dateRange]);
 
-  useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange);
-  }, [rowsPerPage, searchTerm, dateRange]);
 
-  const handleSearch = (term) => {
-    setSearchTerm(term);
-    handleAllFilter(rowsPerPage, term, dateRange);
-  };
-
-  const handleDateRangeFilter = (range) => {
-    setDateRange(range);
-    handleAllFilter(rowsPerPage, searchTerm, range);
-  };
-
-  const handleChangePage = (_, newPage) => {
+const handleChangePage = async (_, newPage) => {
     setPage(newPage);
-  };
+   
+};
 
-  const handleChangeRowsPerPage = async (event) => {
-    const newRowsPerPage = +event.target.value;
-    setRowsPerPage(newRowsPerPage);
-    setPage(0);
+const handleChangeRowsPerPage = async (event) => {
+  const newRowsPerPage = +event.target.value;
+  setRowsPerPage(newRowsPerPage);
+  setPage(0);
+};
+const handleSearch = (term) => {
+  setSearchTerm(term);
+  handleAllFilter(rowsPerPage, term, dateRange, page);
+};
 
-    // Fetch data with updated rowsPerPage
-    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
-  };
+const handleDateRangeFilter = (range) => {
+  setDateRange(range);
+  handleAllFilter(rowsPerPage, searchTerm, range, page);
+};
+  
+  
+
+ 
+
+ 
 
   const openViewModal = (data) => {
     setTransactionData(data);
@@ -278,9 +265,7 @@ export default function TransactionTable() {
                 </TableCell>
               </TableRow>
             ) : (
-              filteredTransactions
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                .map((transaction, index) => (
+              filteredTransactions.map((transaction, index) => (
                   <TableRow key={index}>
                     <TableCell align="left">
                       {index + 1 + page * rowsPerPage}
@@ -355,17 +340,18 @@ export default function TransactionTable() {
           </TableBody>
         </StyledTable>
         <TablePagination
-          sx={{ px: 2 }}
-          page={page}
-          component="div"
-          rowsPerPage={rowsPerPage}
-          count={filteredTransactions.length}
-          onPageChange={handleChangePage}
-          rowsPerPageOptions={[25, 50, 100]}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          nextIconButtonProps={{ "aria-label": "Next Page" }}
-          backIconButtonProps={{ "aria-label": "Previous Page" }}
-        />
+    sx={{ px: 2 }}
+    page={page}
+    component="div"
+    rowsPerPage={rowsPerPage}
+    count={totalrecords} // Use the total number of records
+    onPageChange={handleChangePage}
+    rowsPerPageOptions={[25, 50, 100]}
+    onRowsPerPageChange={handleChangeRowsPerPage}
+    nextIconButtonProps={{ "aria-label": "Next Page" }}
+    backIconButtonProps={{ "aria-label": "Previous Page" }}
+/>
+
       </Box>
 
       <CustomModal

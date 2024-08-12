@@ -82,14 +82,14 @@ export default function RecieptTable() {
   useEffect(() => {
     getReceipts();
   }, []);
-  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+  const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
       const response = await instance.get(GETRECEIPT, {
         params: {
-          page_size,
+          per_page,
           searchQuery,
           startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
           endDate: dateRange[1]?.format("YYYY-MM-DD"),

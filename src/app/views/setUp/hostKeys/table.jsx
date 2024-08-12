@@ -64,14 +64,14 @@ export default function HostKeysTable() {
     getHostKeys();
   }, []);
 
-  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+  const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
   
     try {
       const response = await instance.get(GETKEYS, {
         params: {
-          page_size,
+          per_page,
           searchQuery,
           startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
           endDate: dateRange[1]?.format("YYYY-MM-DD"),
@@ -226,9 +226,7 @@ export default function HostKeysTable() {
               </TableCell>
             </TableRow>
             ) : (
-            filteredHostKeys
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((hostKey, index) => (
+            filteredHostKeys.map((hostKey, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1}</TableCell>
                   <TableCell align="left">{hostKey.id}</TableCell>

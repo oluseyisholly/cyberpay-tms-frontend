@@ -95,14 +95,14 @@ export default function UpgradeTable() {
   useEffect(() => {
     getLogos();
   }, []);
-  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+  const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
       const response = await instance.get(GETLOGO, {
         params: {
-          page_size,
+          per_page,
           searchQuery,
           startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
           endDate: dateRange[1]?.format("YYYY-MM-DD"),
@@ -224,9 +224,7 @@ export default function UpgradeTable() {
                 </TableCell>
               </TableRow>
             ): (
-              filteredLogos
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                .map((logo, index) => (
+              filteredLogos.map((logo, index) => (
                   <TableRow key={index}>
                     <TableCell align="left">{logo.bankname}</TableCell>
                     <TableCell align="left">{logo.isreceipt ? 'Yes' : 'No'}</TableCell>
