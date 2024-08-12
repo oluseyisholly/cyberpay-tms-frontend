@@ -15,10 +15,9 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddMerchant from "./add";
-import apiCall from "app/utils/apiCall";
 import apiCall2 from "app/utils/apiCall2";
 import { GETMERCHANTS } from "app/auth/Constants";
-import { showToastError,showToastSuccess } from "app/components/Toast/ToastNotification";
+import { showToastError} from "app/components/Toast/ToastNotification";
 
 const merchant = [
   {

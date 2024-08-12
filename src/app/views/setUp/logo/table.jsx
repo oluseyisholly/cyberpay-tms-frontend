@@ -61,15 +61,12 @@ export default function UpgradeTable() {
   const [logoToDelete, setLogoToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [banks, setBanks] = useState([]);
+  const [filteredLogos, setFilteredLogos] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState([null, null]);
 
-  const handleChangePage = (_, newPage) => {
-    setPage(newPage);
-  };
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
+
 
   const getLogos = async () => {
     setLoading(true); // Start loading
@@ -98,6 +95,61 @@ export default function UpgradeTable() {
   useEffect(() => {
     getLogos();
   }, []);
+  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETLOGO, {
+        params: {
+          page_size,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+        },
+      });
+
+      const sortedLogos = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+
+      setLogos(sortedLogos);
+      setFilteredLogos(sortedLogos);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get Logos";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  }, [rowsPerPage, searchTerm, dateRange]);
+
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
+
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
+
+  const handleChangePage = (_, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+
+    // Fetch data with updated rowsPerPage
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
+  };
 
   const handleCloseModal = () => {
     setOpenAddLogo(false);
@@ -128,13 +180,17 @@ export default function UpgradeTable() {
     <>
       <StyledTableSection1>
         <div>
-          <DateRangeFilter maxWidth={"250px"} />
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              console.log(e.target.value);
-            }}
-          />
+         
+        <DateRangeFilter
+          maxWidth={"250px"}
+          value={dateRange}
+          handleChange={handleDateRangeFilter}
+        />
+        <CustomSearchInput
+          maxWidth={"300px"}
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
           <CustomButton color={"primary"} text={"Download CSV"} />
         </div>
         <CustomButton
@@ -161,8 +217,14 @@ export default function UpgradeTable() {
                   <CircularProgress />
                 </TableCell>
               </TableRow>
-            ) : (
-              logos
+            )  : logos.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={18} align="center">
+                  Record not found
+                </TableCell>
+              </TableRow>
+            ): (
+              filteredLogos
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((logo, index) => (
                   <TableRow key={index}>

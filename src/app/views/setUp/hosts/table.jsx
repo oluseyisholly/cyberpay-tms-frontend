@@ -25,6 +25,7 @@ import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { GETHOST, DELETEHOST } from "app/auth/Constants";
+import { saveAs } from "file-saver";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -58,7 +59,7 @@ import { GETHOST, DELETEHOST } from "app/auth/Constants";
 
 export default function HostsTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddHosts, setOpenAddHosts] = useState(false);
   const [openEditHosts, setOpenEditHosts] = useState(false);
   const [hosts, setHosts]= useState([])
@@ -66,14 +67,11 @@ export default function HostsTable() {
 const [hostToDelete, setHostToDelete] = useState(null)
 const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [loading, setLoading] = useState(false)
-  const handleChangePage = (_, newPage) => {
-    setPage(newPage);
-  };
+  const [filteredHost, setFilteredHost]= useState([])
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState([null, null]);
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
+  
   const getHosts = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -90,6 +88,89 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   useEffect(() => {
     getHosts();
   }, []);
+  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+  
+    try {
+      const response = await instance.get(GETHOST, {
+        params: {
+          page_size,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+        },
+      });
+  
+      const sortedHost =response.data.data.sort(
+        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
+      );
+  
+      setHosts(sortedHost);
+      setFilteredHost(sortedHost);
+
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get HostKeys";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  }, [rowsPerPage, searchTerm, dateRange]);
+
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
+
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
+
+  const handleChangePage = (_, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+
+    // Fetch data with updated rowsPerPage
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
+  };
+  const generateCSV = (hosts) => {
+    const headers = [
+     "S/N",
+      "Id",
+      "Name",
+      "IP",
+      "SSL",
+      "Port",
+    ];
+
+    const rows = hosts.map((host,index) => [
+      index + 1,
+      host.id,
+      host.name,
+      host.ip,
+      host.ssl,
+      host.port,
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) => row.join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, "Host.csv");
+  };
   const handleCloseModal = () => {
     setOpenAddHosts(false);
     setOpenEditHosts(false);
@@ -123,14 +204,21 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
     <>
       <StyledTableSection1>
         <div>
-          <DateRangeFilter maxWidth={"250px"} />
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              console.log(e.target.value);
-            }}
-          />
-          <CustomButton color={"primary"} text={"download csv"} />
+        <DateRangeFilter
+          maxWidth={"250px"}
+          value={dateRange}
+          handleChange={handleDateRangeFilter}
+        />
+        <CustomSearchInput
+          maxWidth={"300px"}
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
+        <CustomButton
+          color={"primary"}
+          text={"download csv"}
+          onClick={() => generateCSV(filteredHost)}
+        />
         </div>
         <CustomButton
           color={"primary"}
@@ -157,8 +245,14 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
                   <CircularProgress />
                 </TableCell>
               </TableRow>
-            ) : (
-              hosts.slice(
+            ) : hosts.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
+              ): (
+              filteredHost.slice(
                 page * rowsPerPage,
                 page * rowsPerPage + rowsPerPage
               ).map((Host, index) => (
@@ -205,7 +299,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
           rowsPerPage={rowsPerPage}
           count={hosts.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
+          rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}

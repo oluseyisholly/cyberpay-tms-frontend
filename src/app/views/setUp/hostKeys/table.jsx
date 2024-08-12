@@ -25,12 +25,12 @@ import { GETKEYS, DELETEKEY } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-
+import { saveAs } from "file-saver";
 
 
 export default function HostKeysTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddHostKeys, setOpenAddHostKeys] = useState(false);
   const [openEditHostKeys, setOpenEditHostKeys] = useState(false);
   const [hostKeys, setHostKeys] = useState([])
@@ -38,20 +38,21 @@ export default function HostKeysTable() {
   const [selectedHostKeys, setSelectedHostKeys] = useState(null); // State to store selected keys data
   const [hostKeysToDelete, setHostKeysToDelete] = useState(null)
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
-  const handleChangePage = (_, newPage) => {
-    setPage(newPage);
-  };
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState([null, null]);
+  const [filteredHostKeys, setFilteredHostKeys] = useState([]);
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
   const getHostKeys = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
     try {
       const response = await instance.get(GETKEYS);
-      setHostKeys(response.data.data);
+      const sortedhostkeys = response.data.data.sort(
+        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
+      );
+      setHostKeys(sortedhostkeys);
+      setFilteredHostKeys(sortedhostkeys);
+
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get all keyss";
       showToastError(errorMessage);
@@ -62,6 +63,87 @@ export default function HostKeysTable() {
   useEffect(() => {
     getHostKeys();
   }, []);
+
+  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+  
+    try {
+      const response = await instance.get(GETKEYS, {
+        params: {
+          page_size,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+        },
+      });
+  
+      const sortedHost =response.data.data.sort(
+        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
+      );
+  
+      setHostKeys(sortedHost);
+      setFilteredHostKeys(sortedHost);
+
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get Host";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  
+  
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  }, [rowsPerPage, searchTerm, dateRange]);
+
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
+
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
+
+  const handleChangePage = (_, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+
+    // Fetch data with updated rowsPerPage
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
+  };
+  const generateCSV = (hostkeys) => {
+    const headers = [
+     "S/N",
+      "Id",
+      "Name",
+      "Key",
+    ];
+
+    const rows = hostkeys.map((transaction,index) => [
+      index + 1,
+      transaction.id,
+      transaction.name,
+      transaction.component1,
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) => row.join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, "hostkeys.csv");
+  };
   const handleCloseModal = () => {
     setOpenAddHostKeys(false);
     setOpenEditHostKeys(false);
@@ -91,19 +173,27 @@ export default function HostKeysTable() {
       setHostKeysToDelete(null);
     }
   };
-
+ 
   return (
     <>
       <StyledTableSection1>
         <div>
-          <DateRangeFilter maxWidth={"250px"} />
+            <DateRangeFilter
+              maxWidth={"250px"}
+              value={dateRange}
+              onChange={handleDateRangeFilter}
+            />
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
-              console.log(e.target.value);
+              handleSearch(e.target.value);
             }}
           />
-          <CustomButton color={"primary"} text={"download csv"} />
+          <CustomButton
+          color={"primary"}
+          text={"download csv"}
+          onClick={() => generateCSV(filteredHostKeys)}
+        />
         </div>
         <CustomButton
           color={"primary"}
@@ -115,6 +205,7 @@ export default function HostKeysTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
+            <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">key</TableCell>
@@ -135,13 +226,14 @@ export default function HostKeysTable() {
               </TableCell>
             </TableRow>
             ) : (
-            hostKeys
+            filteredHostKeys
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((hostKey, index) => (
                 <TableRow key={index}>
+                  <TableCell align="left">{index + 1}</TableCell>
                   <TableCell align="left">{hostKey.id}</TableCell>
                   <TableCell align="left">{hostKey.name}</TableCell>
-                  <TableCell align="left">{hostKey.key}</TableCell>
+                  <TableCell align="left">{hostKey.component1}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -178,7 +270,7 @@ export default function HostKeysTable() {
           rowsPerPage={rowsPerPage}
           count={hostKeys.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
+          rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}

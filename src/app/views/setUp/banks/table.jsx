@@ -25,26 +25,24 @@ import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETBANK, DELETEBANK } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { saveAs } from "file-saver";
+
 
 export default function BankTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddBank, setOpenAddBank] = useState(false);
   const [openEditBank, setOpenEditBank] = useState(false);
   const [bank, setBank] = useState([]);
-  const [selectedBank, setSelectedBank] = useState(null); // State to store selected bank data
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false); // State for delete confirmation modal
-  const [bankToDelete, setBankToDelete] = useState(null); // State for the bank being deleted
-  const [loading, setLoading] = useState(false); // State to handle loading
+  const [selectedBank, setSelectedBank] = useState(null); // 
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false); 
+  const [bankToDelete, setBankToDelete] = useState(null); // 
+  const [loading, setLoading] = useState(false); 
+  const [filteredBanks, setFilteredBanks] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState([null, null]);
 
-  const handleChangePage = (_, newPage) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
+ 
 
   const getBanks = async () => {
     setLoading(true); // Start loading
@@ -63,6 +61,88 @@ export default function BankTable() {
   useEffect(() => {
     getBanks();
   }, []);
+  const handleAllFilter = async (page_size, searchQuery, dateRange) => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETBANK, {
+        params: {
+          page_size,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+        },
+      });
+
+      const sortedBanks = response.data.data.sort(
+        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
+      );
+
+      setBank(sortedBanks);
+      setFilteredBanks(sortedBanks);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get banks";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  }, [rowsPerPage, searchTerm, dateRange]);
+
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
+
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
+
+  const handleChangePage = (_, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+
+    // Fetch data with updated rowsPerPage
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
+  };
+
+ 
+
+  const generateCSV = (banks) => {
+    const headers = [
+      "S/N",
+      "Id",
+      "Name",
+      "Code",
+    ];
+
+    const rows = banks.map((bank, index) => [
+      index + 1,
+      bank.id,
+      bank.name,
+      bank.code,
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) => row.join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, "banks.csv");
+  };
+
 
   const handleEditBank = (bank) => {
     setSelectedBank(bank);
@@ -99,14 +179,21 @@ export default function BankTable() {
     <>
       <StyledTableSection1>
         <div>
-          <DateRangeFilter maxWidth={"250px"} />
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              console.log(e.target.value);
-            }}
-          />
-          <CustomButton color={"primary"} text={"download csv"} />
+        <DateRangeFilter
+          maxWidth={"250px"}
+          value={dateRange}
+          handleChange={handleDateRangeFilter}
+        />
+        <CustomSearchInput
+          maxWidth={"300px"}
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
+        <CustomButton
+          color={"primary"}
+          text={"download csv"}
+          onClick={() => generateCSV(filteredBanks)}
+        />
         </div>
 
         <CustomButton
@@ -132,8 +219,16 @@ export default function BankTable() {
                   <CircularProgress />
                 </TableCell>
               </TableRow>
-            ) : (
-              bank.map((bank, index) => (
+            ) : bank.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
+              ) :
+             (
+              filteredBanks
+              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((bank, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{bank.id}</TableCell>
                   <TableCell align="left">{bank.name}</TableCell>
@@ -170,7 +265,7 @@ export default function BankTable() {
           rowsPerPage={rowsPerPage}
           count={bank.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
+          rowsPerPageOptions={[25,50,100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}
