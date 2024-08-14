@@ -5,25 +5,16 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  IconButton,
   TablePagination,
-  Icon,
   CircularProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
-import CustomModal from "app/components/CustomModal";
 import apiCall2 from "app/utils/apiCall2";
-import apiCall from "app/utils/apiCall";
 import { GETBANKTRANSFER} from "app/auth/Constants";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { showToastError} from "app/components/Toast/ToastNotification";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -175,8 +166,11 @@ const handleDateRangeFilter = (range) => {
               <TableCell align="left">Payer Acc.Name</TableCell>
               <TableCell align="left">Details</TableCell>
               <TableCell align="left">Reference</TableCell>
-              <TableCell align="left">Created At</TableCell>
-              <TableCell align="left">Paid At</TableCell>
+              <TableCell align="left">Created Date</TableCell>
+              <TableCell align="left">Created Time</TableCell>
+              <TableCell align="left">Paid Date</TableCell>
+              <TableCell align="left">Paid Time</TableCell>
+
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
@@ -207,8 +201,10 @@ const handleDateRangeFilter = (range) => {
                   <TableCell align="left">{receipt.payer_account_name}</TableCell>
                   <TableCell align="left">{receipt.details}</TableCell>
                   <TableCell align="left">{receipt.reference}</TableCell>
-                  <TableCell align="left">{receipt.created_at}</TableCell>
-                  <TableCell align="left">{receipt.paid_at}</TableCell>
+                  <TableCell align="left">{receipt.created_at.slice(0,10)}</TableCell>
+                  <TableCell align="left">{receipt.created_at.slice(11,19)}</TableCell>
+                  <TableCell align="left">{receipt.paid_at.slice(0,10)}</TableCell>
+                  <TableCell align="left">{receipt.paid_at.slice(11,19)}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",

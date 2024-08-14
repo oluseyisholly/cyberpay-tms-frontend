@@ -16,7 +16,8 @@ export const GETRECEIPT = '/Receipt/all';
 export const GETTRANSACTION = '/transactions/all'; 
 export const GETMERCHANTS = '/merchants/all'; 
 export const GETUSERS = 'users/all' 
-export const GETBANKTRANSFER = 'bank-transactions/all'
+export const GETBANKTRANSFER = 'bank-transactions/all' 
+export const GETCALLHOME = 'call-home/all' 
 // PATCH
 export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`
