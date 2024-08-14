@@ -8,6 +8,12 @@ import {
   IconButton,
   TablePagination,
   Icon,
+  CircularProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -204,7 +210,20 @@ export default function RecieptTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {receipts
+          {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : receipts.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
+              ):
+            (receipts
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((receipt, index) => (
                 <TableRow key={index}>
@@ -228,19 +247,19 @@ export default function RecieptTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton onClick={() => setOpenEditReceipt(true)}>
+                    <IconButton onClick={() => handleEditReceipt(receipt)}>
                       <Icon color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
-                    <IconButton>
+                    <IconButton onClick={() => handleDeleteClick(receipt.id)}>
                       <Icon color="red" fontSize="medium">
                         {"delete"}
                       </Icon>
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              ))}
+              )))}
           </TableBody>
         </StyledTable>
 
@@ -258,26 +277,35 @@ export default function RecieptTable() {
         />
       </Box>
 
-      <CustomModal
+       <CustomModal
         isModalOpen={openAddReceipt}
-        modalWidth={"700px"}
-        onCancel={() => setOpenAddReceipt(false)}
-        children={
-          <>
-            <AddReciept />
-          </>
-        }
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddReciept onClose={handleCloseModal} />}
       />
+
       <CustomModal
         isModalOpen={openEditReceipt}
-        modalWidth={"700px"}
-        onCancel={() => setOpenEditReceipt(false)}
-        children={
-          <>
-            <AddReciept editable={true} />
-          </>
-        }
-      />
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddReciept editable={true} receiptData={selectedReceipt} onClose={handleCloseModal} />}
+        />
+       <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this host?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
