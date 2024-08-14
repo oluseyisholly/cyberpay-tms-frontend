@@ -10,7 +10,7 @@ export const navigations = [
         path: "/processing/transactions",
       },
       { name: "Call Home", iconText: "SI", path: "/processing/callhome" },
-      { name: "Bank Transfer", iconText: "SI", path: "/processing/callhome" },
+      { name: "Bank Transfer", iconText: "SI", path: "/processing/banktransfer" },
     ],
   },
   {
