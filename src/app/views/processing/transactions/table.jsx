@@ -138,14 +138,7 @@ const handleDateRangeFilter = (range) => {
   setDateRange(range);
   handleAllFilter(rowsPerPage, searchTerm, range, page);
 };
-  
-  
-
- 
-
- 
-
-  const openViewModal = (data) => {
+ const openViewModal = (data) => {
     setTransactionData(data);
     setOpenViewTransactions(true);
   };
