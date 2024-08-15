@@ -4,7 +4,8 @@ export const CREATEHOST= '/Host'
 export const CREATEKEY= '/Keys' 
 export const CREATELOGO= '/Logo' 
 export const CREATERECEIPT = '/Receipt'
-
+export const CREATEUSER = '/users/tms-users'
+export const CREATEADMIN = '/users/admin'
 
 
 // GET
@@ -32,4 +33,6 @@ export const DELETEHOST = `/Host/`
 export const DELETEKEY= `/Keys/`
 export const DELETELOGO= `/Logo/`
 export const DELETERECEIPT = `/Receipt/`
+export const DELETEUSER = `/users/`
+
 

@@ -1,12 +1,13 @@
-import { Icon, styled } from "@mui/material";
+import { styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import React from "react";
-import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CustomFormInput from "app/components/CustomInput";
-import CustomButton from "app/components/Button";
-import { StyledModalHeader } from "app/views/styles";
-
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { CREATEADMIN } from "app/auth/Constants";
+import { useState } from "react";
+import { LoadingButton } from "@mui/lab";
 
 
 const StyledFormBody = styled("div")(() => ({
@@ -22,19 +23,45 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 
 const validationSchema = Yup.object().shape({
-  fullName: Yup.string().required(" required"),
+  fullname: Yup.string().required(" required"),
   email: Yup.string().required("required"),
-  userName: Yup.string().required("required"),
+  username: Yup.string().required("required"),
+  phonenumber: Yup.string().required("required"),
+
 });
 
-const Form = ({ editable = false }) => {
+const Form = () => {
+  const [loading, setLoading]= useState(false)
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true);
+    try {
+      const instance = apiCall({ useFormData: false });
+  
+    
+       const response = await instance.post(CREATEADMIN, values);
+        showToastSuccess(
+          response.data.message || "Receipt created successfully"
+        );
+        window.location.reload();
+
+      
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // Reset loading state
+      setSubmitting(false); // Reset form submitting state
+    }
+  };
   const formik = useFormik({
     initialValues: {
-      fullName: "",
-      email: "",
-      userName: "",
+        fullname: "",
+        username: "",
+        email: "",
+        phonenumber: ""
+      
     },
-    onSubmit: (values) => {},
+    onSubmit: handleSubmit,
     validationSchema,
   });
 
@@ -59,14 +86,30 @@ const Form = ({ editable = false }) => {
           />
           <Field name="email" type="text" as={CustomFormInput} label="Email" />
           <Field
-            name="userName"
+            name="username"
             type="text"
             as={CustomFormInput}
             label="User Name"
           />
+          <Field
+            name="phonenumber"
+            type="text"
+            as={CustomFormInput}
+            label="Phone Number"
+          />
         </StyledFormBody>
         <StyledButtonWrapper>
-          <CustomButton color={"primary"} text={"Submit"} />
+        <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={() => formik.handleSubmit()} 
+            disabled={loading}
+          >
+            Submit
+          </LoadingButton> 
         </StyledButtonWrapper>
       </FormikProvider>
     </>
