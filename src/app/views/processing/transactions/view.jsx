@@ -108,7 +108,7 @@ const View = ({ transactionData }) => {
         </div>
 
         <div>
-          <h4>ID</h4>
+          <h4>RESPONSE CODE</h4>
           <span>
             {
               <CustomButton
