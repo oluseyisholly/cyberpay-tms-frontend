@@ -8,15 +8,21 @@ import {
   IconButton,
   TablePagination,
   Icon,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  CircularProgress,
+  Button
 } from "@mui/material";
-import VisibilityIcon from "@mui/icons-material/Visibility";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETUSERS } from "app/auth/Constants";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall from "app/utils/apiCall";
+import { GETUSERS, DELETEUSER } from "app/auth/Constants";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -56,7 +62,8 @@ export default function AllUsersTable() {
   const [loading, setLoading] = useState(false)
   const [users, setUsers] = useState([])
   const [filteredUsers, setFilteredUsers] = useState([])
-
+  const [usersToDelete, setUsersToDelete] = useState(null)
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const getUsers = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -96,7 +103,7 @@ export default function AllUsersTable() {
       setFilteredUsers(sortedUsers);
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to get Receipt";
+        e?.response?.data?.message || "Failed to get all users";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -129,7 +136,24 @@ export default function AllUsersTable() {
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
-
+  const handleDeleteClick = (hostId) => {
+    setUsersToDelete(hostId);
+    setOpenConfirmDelete(true);
+  };
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETEUSER}${usersToDelete}`);
+      showToastSuccess("Host deleted successfully");
+      getUsers(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete Userss";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setUsersToDelete(null);
+    }
+  };
   return (
     <>
       <Box
@@ -159,24 +183,43 @@ export default function AllUsersTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">Name</TableCell>
-              <TableCell align="left">Email</TableCell>
+            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">Id</TableCell>
               <TableCell align="left">User Name</TableCell>
+              <TableCell align="left">Full Name</TableCell>
+              <TableCell align="left">Email</TableCell>
               <TableCell align="left">Role </TableCell>
+              <TableCell align="left">User Type </TableCell>
               <TableCell align="left">Bank</TableCell>
+              <TableCell align="left">Date Created</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {users
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((user, index) => (
+          {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : users.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
+              ):
+            (users.map((user, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{user.name}</TableCell>
+                  <TableCell align="left">{index+ 1}</TableCell>
+                  <TableCell align="left">{user.id}</TableCell>
+                  <TableCell align="left">{user.username}</TableCell>
+                  <TableCell align="left">{user.fullname}</TableCell>
                   <TableCell align="left">{user.email}</TableCell>
-                  <TableCell align="left">{user.userName}</TableCell>
                   <TableCell align="left">{user.role}</TableCell>
-                  <TableCell align="left">{user.bank}</TableCell>
+                  <TableCell align="left">{user.usertype}</TableCell>
+                  <TableCell align="left">{user.bankname}</TableCell>
+                  <TableCell align="left">{user.datecreated}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -185,17 +228,15 @@ export default function AllUsersTable() {
                     }}
                     align="right"
                   >
-                    <IconButton>
-                      <VisibilityIcon />
-                    </IconButton>
-                    <IconButton>
+                    
+                    <IconButton onClick={() => handleDeleteClick(user.id)}>
                       <Icon color="red" fontSize="medium">
                         {"delete"}
                       </Icon>
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              ))}
+              )))}
           </TableBody>
         </StyledTable>
 
@@ -206,12 +247,30 @@ export default function AllUsersTable() {
           rowsPerPage={rowsPerPage}
           count={users.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
+          rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+      <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this host?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

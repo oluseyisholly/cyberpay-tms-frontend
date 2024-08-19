@@ -54,13 +54,28 @@ export default function Sidenav({ children }) {
    const userRole = sessionStorage.getItem("userRole");
    const userType = sessionStorage.getItem("userType");
  
-   // Filter navigation items based on userRole and userType
-   const filteredNavigations = navigations.filter(navItem => {
+     // Filter navigation items based on userRole and userType
+  const filteredNavigations = navigations.map(navItem => {
+   
     if (navItem.name === "SetUp") {
-      return userRole === "user" && userType === "maker";
+      return userRole === "user" && userType === "maker" ? navItem : null;
     }
-    return true;
-  });
+
+    // New logic for "Management" module
+    if (navItem.name === "Management" && navItem.children) {
+      console.log(navItem.children)
+      navItem.children = navItem.children.filter(childItem => {
+        if (
+          ["All Users", "New User", "Admin User"].includes(childItem.name)
+        ) {
+          return userRole === "admin"; // Show these pages only to admins
+        }
+        return true; // Show other pages to everyone
+      });
+    }
+
+    return navItem;
+  }).filter(Boolean); // Remove null values from the array
 
 
   return (
