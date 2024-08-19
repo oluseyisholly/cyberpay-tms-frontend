@@ -6,25 +6,17 @@ import {
   TableCell,
   TableHead,
   TablePagination,
-  Icon,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  CircularProgress,
-  Button,
+  CircularProgress
+  
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import apiCall from "app/utils/apiCall";
 import { GETAUDITTRAIL } from "app/auth/Constants";
 import {
   showToastError,
-  showToastSuccess,
 } from "app/components/Toast/ToastNotification";
 
 // STYLED COMPONENT
@@ -62,12 +54,7 @@ export default function AuditTrailsTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [loading, setLoading] = useState(false);
   const [audits, setAudits] = useState([]);
-  const [filteredAudit, setFilteredAudit] = useState([]);
-  const [AuditToDelete, setAuditToDelete] = useState(null);
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
-  const [openAddAudit, setOpenAddAudit] = useState(false);
-  const [openEditAudit, setOpenEditAudit] = useState(false);
-  const [selectedAudit, setSelectedAudit] = useState(null);
+  const [filteredAudit, setFilteredAudit] = useState([]);  
   const [totalrecords, setTotalRecords] = useState(0);
 
   const getAudit = async () => {
