@@ -2,8 +2,6 @@ import React from "react";
 import { StyledModalHeader } from "app/views/styles";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import { styled } from "@mui/material";
-import CustomButton from "app/components/Button";
-import { BorderBottom } from "@mui/icons-material";
 
 const StyledViewBody = styled("div")(() => ({
   paddingBlock: "20px",
