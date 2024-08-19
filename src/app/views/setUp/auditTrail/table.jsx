@@ -204,7 +204,7 @@ useEffect(() => {
             ):
           (audits.map((audit, index) => (
               <TableRow key={index}>
-                <TableCell align="left">{index+ 1}</TableCell>
+                <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
                 <TableCell align="left">{audit.time}</TableCell>
                 <TableCell align="left">{audit.message}</TableCell>
                 <TableCell
