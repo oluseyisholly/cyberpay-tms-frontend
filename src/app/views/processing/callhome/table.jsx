@@ -13,7 +13,7 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETCALLHOME} from "app/auth/Constants";
+import { GETTERMINALSTATE} from "app/auth/Constants";
 import { showToastError} from "app/components/Toast/ToastNotification";
 
 export default function CallHomeTable() {
@@ -35,7 +35,7 @@ export default function CallHomeTable() {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
     try {
-      const response = await instance.get(GETCALLHOME);
+      const response = await instance.get(GETTERMINALSTATE);
       setCallHome(response.data.data);
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get all CallHome";
@@ -52,7 +52,7 @@ export default function CallHomeTable() {
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETCALLHOME, {
+        const response = await instance.get(GETTERMINALSTATE, {
             params: {
               per_page,
                 searchQuery,
@@ -62,16 +62,16 @@ export default function CallHomeTable() {
             },
         });
 
-        const sortedTransactions = response.data.data.sort(
+        const sortedCallhome = response.data.data.sort(
             (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
         );
 
-        setCallHome(sortedTransactions);
-        setFilteredCallHome(sortedTransactions);
+        setCallHome(sortedCallhome);
+        setFilteredCallHome(sortedCallhome);
         setTotalRecords(response.data.pageInfo.total)
     } catch (e) {
         const errorMessage =
-            e?.response?.data?.message || "Failed to get transactions";
+            e?.response?.data?.message || "Failed to get Terminal States";
         showToastError(errorMessage);
     } finally {
         setLoading(false);
@@ -158,7 +158,7 @@ const handleDateRangeFilter = (range) => {
               </TableRow>
               ):
             (filteredCallHome.map((receipt, index) => (
-                <TableRow key={index}>                  <TableCell align="left">{index + 1}</TableCell>
+                <TableRow key={index}>                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
                   <TableCell align="left">{receipt.id}</TableCell>
                   <TableCell align="left">
                     {receipt.name}

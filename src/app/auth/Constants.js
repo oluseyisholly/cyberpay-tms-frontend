@@ -19,8 +19,12 @@ export const GETMERCHANTS = '/merchants/all';
 export const GETUSERS = 'users/all' 
 export const GETBANKTRANSFER = 'bank-transactions/all' 
 export const GETCALLHOME = 'call-home/all'
+export const GETTERMINALSTATE = 'terminal-state/all'
 export const GETPROFILE = '/profile/all'  
-export const GETAUDITTRAIL = '/audit-trails/all' 
+export const GETAUDITTRAIL = '/audit-trails/all'
+export const GETBROADCAST = '/broadcasts/all' 
+export const GETUPGRADE = '/Upgrade/all'
+export const GETTERMINAL = '/terminal/all' 
 // PATCH
 export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`

@@ -64,26 +64,35 @@ export default function HostKeysTable() {
     getHostKeys();
   }, []);
 
-  const handleAllFilter = async (per_page, searchQuery, dateRange) => {
+  const [totalrecords, setTotalRecords] = useState(0);
+
+ 
+
+
+ 
+  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
-  
+
     try {
-      const response = await instance.get(GETKEYS, {
-        params: {
-          per_page,
-          searchQuery,
-          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
-        },
-      });
-  
+        const response = await instance.get(GETKEYS, {
+            params: {
+              per_page,
+                searchQuery,
+                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+                endDate: dateRange[1]?.format("YYYY-MM-DD"),
+                page: page + 1, // API might expect a 1-based index for pages
+            },
+        });
+
       const sortedHost =response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
   
       setHostKeys(sortedHost);
       setFilteredHostKeys(sortedHost);
+      setTotalRecords(response.data.pageInfo.total)
+
 
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get Host";
@@ -228,7 +237,7 @@ export default function HostKeysTable() {
             ) : (
             filteredHostKeys.map((hostKey, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{index + 1}</TableCell>
+                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
                   <TableCell align="left">{hostKey.id}</TableCell>
                   <TableCell align="left">{hostKey.name}</TableCell>
                   <TableCell align="left">{hostKey.component1}</TableCell>
@@ -262,17 +271,17 @@ export default function HostKeysTable() {
         </StyledTable>
 
         <TablePagination
-          sx={{ px: 2 }}
-          page={page}
-          component="div"
-          rowsPerPage={rowsPerPage}
-          count={hostKeys.length}
-          onPageChange={handleChangePage}
-          rowsPerPageOptions={[25, 50, 100]}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          nextIconButtonProps={{ "aria-label": "Next Page" }}
-          backIconButtonProps={{ "aria-label": "Previous Page" }}
-        />
+    sx={{ px: 2 }}
+    page={page}
+    component="div"
+    rowsPerPage={rowsPerPage}
+    count={totalrecords} // Use the total number of records
+    onPageChange={handleChangePage}
+    rowsPerPageOptions={[25, 50, 100]}
+    onRowsPerPageChange={handleChangeRowsPerPage}
+    nextIconButtonProps={{ "aria-label": "Next Page" }}
+    backIconButtonProps={{ "aria-label": "Previous Page" }}
+/>
       </Box>
       <CustomModal
         isModalOpen={openAddHostKeys}

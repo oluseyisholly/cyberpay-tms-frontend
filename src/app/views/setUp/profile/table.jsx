@@ -58,7 +58,7 @@ import AddProfile from "./add";
 
 export default function ProfileTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
   const [loading, setLoading] = useState(false)
@@ -88,19 +88,20 @@ export default function ProfileTable() {
   useEffect(() => {
     getProfile();
   }, []);
-  const handleAllFilter = async (per_page, searchQuery, dateRange) => {
+  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-      const response = await instance.get(GETPROFILE, {
-        params: {
-          per_page,
-          searchQuery,
-          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
-        },
-      });
+        const response = await instance.get(GETPROFILE, {
+            params: {
+              per_page,
+                searchQuery,
+                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+                endDate: dateRange[1]?.format("YYYY-MM-DD"),
+                page: page + 1, // API might expect a 1-based index for pages
+            },
+        });
 
       const sortedProfile = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -119,30 +120,28 @@ export default function ProfileTable() {
   };
 
   useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange);
-  }, [rowsPerPage, searchTerm, dateRange]);
-
-  const handleSearch = (term) => {
-    setSearchTerm(term);
-    handleAllFilter(rowsPerPage, term, dateRange);
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  }, [page, rowsPerPage, searchTerm, dateRange]);
+  
+  
+  const handleChangePage = async (_, newPage) => {
+      setPage(newPage);
+     
   };
-
-  const handleDateRangeFilter = (range) => {
-    setDateRange(range);
-    handleAllFilter(rowsPerPage, searchTerm, range);
-  };
-
-  const handleChangePage = (_, newPage) => {
-    setPage(newPage);
-  };
-
+  
   const handleChangeRowsPerPage = async (event) => {
     const newRowsPerPage = +event.target.value;
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-
-    // Fetch data with updated rowsPerPage
-    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
+  };
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange, page);
+  };
+  
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range, page);
   };
   const handleDeleteClick = (hostId) => {
     setProfileToDelete(hostId);
@@ -219,7 +218,7 @@ export default function ProfileTable() {
               ):
             (Profile.map((user, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{index+ 1}</TableCell>
+                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
                   <TableCell align="left">{user.id}</TableCell>
                   <TableCell align="left">{user.name}</TableCell>
                   <TableCell align="left">{user.addedby}</TableCell>
@@ -248,17 +247,17 @@ export default function ProfileTable() {
         </StyledTable>
 
         <TablePagination
-          sx={{ px: 2 }}
-          page={page}
-          component="div"
-          rowsPerPage={rowsPerPage}
-          count={totalrecords} // Use the total number of records
-          onPageChange={handleChangePage}
-          rowsPerPageOptions={[25, 50, 100]}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          nextIconButtonProps={{ "aria-label": "Next Page" }}
-          backIconButtonProps={{ "aria-label": "Previous Page" }}
-        />
+    sx={{ px: 2 }}
+    page={page}
+    component="div"
+    rowsPerPage={rowsPerPage}
+    count={totalrecords} // Use the total number of records
+    onPageChange={handleChangePage}
+    rowsPerPageOptions={[5, 10,25]}
+    onRowsPerPageChange={handleChangeRowsPerPage}
+    nextIconButtonProps={{ "aria-label": "Next Page" }}
+    backIconButtonProps={{ "aria-label": "Previous Page" }}
+/>
       </Box>
       <CustomModal
         isModalOpen={openAddProfile}
