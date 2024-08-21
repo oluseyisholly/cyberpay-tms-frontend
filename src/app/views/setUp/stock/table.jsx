@@ -21,7 +21,7 @@ import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETTERMINAL } from "app/auth/Constants";
+import { GETSTOCK } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
@@ -88,40 +88,40 @@ const stock = [
 ];
 
 export default function StockTable() {
-  const [openAddTerminal, setOpenAddTerminal] = useState(false);
-  const [openEditTerminal, setOpenEditTerminal] = useState(false);
+  const [openAddStock, setOpenAddStock] = useState(false);
+  const [openEditStock, setOpenEditStock] = useState(false);
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const [Terminal, setTerminal] = useState([])
+  const [Stock, setStock] = useState([])
   const [loading, setLoading] = useState(false);
-  const [selectedTerminal, setSelectedTerminal] = useState(null); // State to store selected Terminal data
-  const [TerminalToDelete, setTerminalToDelete] = useState(null)
+  const [selectedStock, setSelectedStock] = useState(null); // State to store selected Stock data
+  const [StockToDelete, setStockToDelete] = useState(null)
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
-  const [filteredTerminal, setFilteredTerminal] = useState([]);
+  const [filteredStock, setFilteredStock] = useState([]);
 
-  const getTerminal = async () => {
+  const getStock = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
     try {
-      const response = await instance.get(GETTERMINAL);
-      const sortedTerminal = response.data.data.sort(
+      const response = await instance.get(GETSTOCK);
+      const sortedStock = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
-      setTerminal(sortedTerminal);
-      setFilteredTerminal(sortedTerminal);
+      setStock(sortedStock);
+      setFilteredStock(sortedStock);
 
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all Terminals";
+      const errorMessage = e?.response?.data?.message || "Failed to get all Stocks";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
     }
   };
   useEffect(() => {
-    getTerminal();
+    getStock();
   }, []);
 
   const [totalrecords, setTotalRecords] = useState(0);
@@ -135,7 +135,7 @@ export default function StockTable() {
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETTERMINAL, {
+        const response = await instance.get(GETSTOCK, {
             params: {
               per_page,
                 searchQuery,
@@ -145,17 +145,17 @@ export default function StockTable() {
             },
         });
 
-      const sortedTerminal =response.data.data.sort(
+      const sortedStock =response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
   
-      setTerminal(sortedTerminal);
-      setFilteredTerminal(sortedTerminal);
+      setStock(sortedStock);
+      setFilteredStock(sortedStock);
       setTotalRecords(response.data.pageInfo.total)
 
 
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get Terminal";
+      const errorMessage = e?.response?.data?.message || "Failed to get Stock";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -190,7 +190,7 @@ export default function StockTable() {
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
-  const generateCSV = (Terminal) => {
+  const generateCSV = (Stock) => {
     const headers = [
      "S/N",
       "Id",
@@ -198,11 +198,11 @@ export default function StockTable() {
       "Key",
     ];
 
-    const rows = Terminal.map((Terminal,index) => [
+    const rows = Stock.map((Stock,index) => [
       index + 1,
-      Terminal.id,
-      Terminal.name,
-      Terminal.component1,
+      Stock.id,
+      Stock.name,
+      Stock.component1,
     ]);
 
     const csvContent = [
@@ -211,36 +211,33 @@ export default function StockTable() {
     ].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, "Terminal.csv");
+    saveAs(blob, "Stock.csv");
   };
   const handleCloseModal = () => {
-    setOpenAddTerminal(false);
-    setOpenEditTerminal(false);
-    getTerminal();
+    setOpenAddStock(false);
+    setOpenEditStock(false);
+    getStock();
   };
 
-  const handleEditTerminal = (key) => {
-    setSelectedTerminal(key);
-    setOpenEditTerminal(true);
-  };
+  
 
-  const handleDeleteClick = (TerminalId) => {
-    setTerminalToDelete(TerminalId);
+  const handleDeleteClick = (StockId) => {
+    setStockToDelete(StockId);
     setOpenConfirmDelete(true);
   };
   const handleConfirmDelete = async () => {
     console.log('hello')
     // const instance = apiCall({ useFormData: false });
     // try {
-    //   await instance.delete(`${DELETEKEY}${TerminalToDelete}`);
-    //   showToastSuccess( Terminal deleted successfully");
-    //   getTerminal(); // Refresh data after deletion
+    //   await instance.delete(`${DELETEKEY}${StockToDelete}`);
+    //   showToastSuccess( Stock deleted successfully");
+    //   getStock(); // Refresh data after deletion
     // } catch (e) {
-    //   const errorMessage = e?.response?.data?.message || "Failed to delete Terminal";
+    //   const errorMessage = e?.response?.data?.message || "Failed to delete Stock";
     //   showToastError(errorMessage);
     // } finally {
     //   setOpenConfirmDelete(false);
-    //   setTerminalToDelete(null);
+    //   setStockToDelete(null);
     // }
   };
  
@@ -262,25 +259,30 @@ export default function StockTable() {
           <CustomButton
           color={"primary"}
           text={"download csv"}
-          onClick={() => generateCSV(filteredTerminal)}
+          onClick={() => generateCSV(filteredStock)}
         />
         </div>
         <CustomButton
           color={"primary"}
-          text={"ADD Terminal"}
-          onClick={() => setOpenAddTerminal(true)}
+          text={"ADD Stock"}
+          onClick={() => setOpenAddStock(true)}
         />
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
-              <TableCell align="left">Brand</TableCell>
+            <TableCell align="left">N</TableCell>
+              <TableCell align="left">Terminal Name</TableCell>
+              <TableCell align="left">Serial Number</TableCell>
+              <TableCell align="left">Terminal Id</TableCell>
+              <TableCell align="left">Type of terminal</TableCell>
+              <TableCell align="left">Manufacturer</TableCell>
               <TableCell align="left">Model</TableCell>
-              <TableCell align="left">Version</TableCell>
-              <TableCell align="left">Download</TableCell>
-
+              <TableCell align="left">Specs</TableCell>
+              <TableCell align="left">Remarks</TableCell>
+              <TableCell align="left">Created at</TableCell>
+              <TableCell align="left">Added by</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
@@ -291,20 +293,27 @@ export default function StockTable() {
                 <CircularProgress />
               </TableCell>
             </TableRow>
-          ) : Terminal.length === 0 ? (
+          ) : Stock.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} align="center">
                 No data to show
               </TableCell>
             </TableRow>
             ) : (
-            filteredTerminal.map((Terminal, index) => (
+            filteredStock.map((Stock, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Terminal.id}</TableCell>
-                  <TableCell align="left">{Terminal.name}</TableCell>
-                  <TableCell align="left">{Terminal.component1}</TableCell>
-                  <TableCell align="left">{Terminal.component1}</TableCell>
+                  <TableCell align="left">{Stock.terminalname}</TableCell>
+                  <TableCell align="left">{Stock.serialnumber}</TableCell>
+                  <TableCell align="left">{Stock.terminalid}</TableCell>
+                  <TableCell align="left">{Stock.typeofterminal}</TableCell>
+                  <TableCell align="left">{Stock.manufacturer}</TableCell>
+              <TableCell align="left">{Stock.model}</TableCell>
+              <TableCell align="left">{Stock.specs}</TableCell>
+              <TableCell align="left">{Stock.remarks}</TableCell>
+              <TableCell align="left">{Stock.datecreated}</TableCell>
+              <TableCell align="left">{Stock.addedby}</TableCell>
+             
                   <TableCell
                     sx={{
                       display: "flex",
@@ -313,15 +322,8 @@ export default function StockTable() {
                     }}
                     align="right"
                   >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                    <IconButton onClick={() => handleEditTerminal(Terminal)}>
-                    <Icon color="primary" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton onClick={()=> handleDeleteClick(Terminal.id)}>
+                    
+                    <IconButton onClick={()=> handleDeleteClick(Stock.id)}>
                       <Icon color="error" fontSize="medium">
                         {"delete"}
                       </Icon>
@@ -348,15 +350,15 @@ export default function StockTable() {
 />
       </Box>
       {/* <CustomModal
-        isModalOpen={openAddTerminal}
+        isModalOpen={openAddStock}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={< AddTerminal onClose={handleCloseModal} />}
+        children={< AddStock onClose={handleCloseModal} />}
       />
 
       <CustomModal
-        isModalOpen={openEditTerminal}
+        isModalOpen={openEditStock}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={< AddTerminal editable={true} TerminalData={selectedTerminal} onClose={handleCloseModal} />}
+        children={< AddStock editable={true} StockData={selectedStock} onClose={handleCloseModal} />}
         /> */}
        <Dialog
         open={openConfirmDelete}
@@ -365,7 +367,7 @@ export default function StockTable() {
       >
         <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
         <DialogContent>
-          Are you sure you want to delete this Terminal?
+          Are you sure you want to delete this Stock?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmDelete(false)} color="primary">

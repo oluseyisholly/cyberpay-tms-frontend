@@ -278,14 +278,12 @@ export default function StockTable() {
             <TableCell align="left">S/N</TableCell>
               <TableCell align="left">ID</TableCell>
               <TableCell align="left">Serial</TableCell>
+              <TableCell align="left">TID</TableCell>
               <TableCell align="left">MID</TableCell>
               <TableCell align="left">Merchant Name</TableCell>
               <TableCell align="left">Profile ID</TableCell>
               <TableCell align="left">Model</TableCell>
               <TableCell align="left">Merchant Address</TableCell>
-              <TableCell align="left">MID</TableCell>
-              <TableCell align="left">Serial</TableCell>
-              <TableCell align="left">Profile ID</TableCell>
 
 
               <TableCell width={"20px"}></TableCell>
@@ -310,13 +308,12 @@ export default function StockTable() {
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
                   <TableCell align="left">{Terminal.id}</TableCell>
                   <TableCell align="left">{Terminal.serialnumber}</TableCell>
+                  <TableCell align="left">{Terminal.tid}</TableCell>
                   <TableCell align="left">{Terminal.mid}</TableCell>
                   <TableCell align="left">{Terminal.merchantname}</TableCell>
                   <TableCell align="left">{Terminal.profileid}</TableCell>
                   <TableCell align="left">{Terminal.terminalmodel}</TableCell>
                   <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-                  <TableCell align="left">{Terminal.serialnumber}</TableCell>
-                  <TableCell align="left">{Terminal.profileid}</TableCell>
                   
                   <TableCell 
                     sx={{
