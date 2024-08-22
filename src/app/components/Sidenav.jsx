@@ -57,8 +57,19 @@ export default function Sidenav({ children }) {
      // Filter navigation items based on userRole and userType
   const filteredNavigations = navigations.map(navItem => {
    
-    if (navItem.name === "SetUp") {
-      return userRole === "user" && userType === "maker" ? navItem : null;
+    if (navItem.name === "SetUp" && navItem.children) {
+      // If userType is "checker", only show the "Bank Users" page
+      if (userType === "checker") {
+        navItem.children = navItem.children.filter((childItem) =>
+          childItem.name === "Bank Users" ? childItem : null
+        );
+        return navItem; // Return the filtered SetUp module
+      }
+      // If userType is "maker", return the entire SetUp module
+      if (userType === "maker") {
+        return navItem;
+      }
+      return null; // Other userTypes won't see the SetUp module
     }
 
     // New logic for "Management" module

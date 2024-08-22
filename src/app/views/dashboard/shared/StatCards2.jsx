@@ -1,5 +1,9 @@
+import { useEffect, useState } from "react";
 import { ExpandLess, StarOutline, TrendingUp, CheckCircle } from "@mui/icons-material";
 import { Card, Fab, Grid, lighten, styled, useTheme } from "@mui/material";
+import { GETALLTRANSACTIONS } from "app/auth/Constants";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall2 from "app/utils/apiCall2";
 
 // STYLED COMPONENTS
 const ContentBox = styled("div")(() => ({
@@ -45,77 +49,112 @@ const IconBox = styled("div")(() => ({
 export default function StatCards2() {
   const { palette } = useTheme();
   const bgError = lighten(palette.error.main, 0.85);
+  const [loading, setLoading] = useState(false); 
+
+  // State for the fetched data
+  const [stats, setStats] = useState({
+    totalTransactions: 0,
+    totalAmount: 0,
+    totalPercentageDiff: 0,
+    successfulTransactions: 0,
+    successfulAmount: 0,
+    successfulPercentageDiff: 0,
+    failedTransactions: 0,
+    failedAmount: 0,
+    failedPercentageDiff: 0,
+
+  });
+  const getTransactionData = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETALLTRANSACTIONS);
+     
+      setStats({
+        totalTransactions: response.data.total.count,
+        totalAmount: response.data.total.amount,
+        totalPercentageDiff: response.data.total.percentageDiff,
+        successfulPercentageDiff: response.data.success.percentageDiff,
+        successfulTransactions: response.data.success.count,
+        successfulAmount: response.data.success.amount,
+        failedTransactions: response.data.failed.count,
+        failedAmount: response.data.failed.amount,
+        failedPercentageDiff: response.data.failed.percentageDiff,
+      });
+
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all TransactionData";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    getTransactionData();
+  }, []);
+
 
   return (
     <Grid container spacing={3} sx={{ mb: 3 }}>
+      {/* Total Transactions */}
       <Grid item xs={12} md={6}>
         <Card elevation={3} sx={{ p: 2 }}>
           <ContentBox>
             <FabIcon size="medium" sx={{ background: "rgba(9, 182, 109, 0.15)", zIndex: '1' }}>
               <TrendingUp color="success" />
             </FabIcon>
-
             <H3 color="#08ad6c">Total Transactions</H3>
-
-            <Span color="#08ad6c">(10.8k)</Span>
+            <Span color="#08ad6c">({stats.totalTransactions})</Span>
           </ContentBox>
 
           <ContentBox sx={{ pt: 2 }}>
-            <H1>$2.8M</H1>
-
+            <H1>${stats.totalAmount}</H1>
             <IconBox sx={{ backgroundColor: "success.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
-
-            <Span color="#08ad6c">(+21%)</Span>
+            <Span color="#08ad6c">+{stats.totalPercentageDiff}</Span>
           </ContentBox>
         </Card>
       </Grid>
 
-     <Grid item xs={12} md={6}>
+      {/* Successful Transactions */}
+      <Grid item xs={12} md={6}>
         <Card elevation={3} sx={{ p: 2 }}>
           <ContentBox>
             <FabIcon size="medium" sx={{ background: "rgba(9, 182, 109, 0.15)" , zIndex: '1' }}>
               <CheckCircle  color="success" />
             </FabIcon>
-
             <H3 color="#08ad6c">Successful Transactions</H3>
-
-            <Span color="#08ad6c">(11.8k)</Span>
+            <Span color="#08ad6c">({stats.successfulTransactions})</Span>
           </ContentBox>
 
           <ContentBox sx={{ pt: 2 }}>
-            <H1>$2M</H1>
-
+            <H1>${stats.successfulAmount}</H1>
             <IconBox sx={{ backgroundColor: "success.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
-
-            <Span color="#08ad6c">(+21%)</Span>
+            <Span color="#08ad6c">+{stats.successfulPercentageDiff}</Span>
           </ContentBox>
         </Card>
       </Grid>
 
+      {/* Failed Transactions */}
       <Grid item xs={12} md={6}>
         <Card elevation={3} sx={{ p: 2 }}>
           <ContentBox>
             <FabIcon size="medium" sx={{ backgroundColor: bgError, overflow: "hidden", zIndex: '1' }}>
               <StarOutline color="error" />
             </FabIcon>
-
             <H3 color="error.main">Failed Transactions</H3>
-
-            <Span color="#08ad6c">(800)</Span>
+            <Span color="error.main">({stats.failedTransactions})</Span>
           </ContentBox>
 
           <ContentBox sx={{ pt: 2 }}>
-            <H1>$800K</H1>
-
+            <H1>${stats.failedAmount}</H1>
             <IconBox sx={{ backgroundColor: "error.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
-
-            <Span color="error.main">(+21%)</Span>
+            <Span color="error.main">+{stats.failedPercentageDiff}</Span>
           </ContentBox>
         </Card>
       </Grid>

@@ -27,6 +27,7 @@ export const GETUPGRADE = '/Upgrade/all'
 export const GETTERMINAL = '/terminal/all' 
 export const GETSTOCK = '/stocks/all'
 export const GETCOMMS = '/comms/all' 
+export const GETALLTRANSACTIONS = '/dashboard/transactions'
 
 // PATCH
 export const EDITBANK = `/banks/`
