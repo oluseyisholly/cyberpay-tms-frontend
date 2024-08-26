@@ -10,6 +10,7 @@ import MatxLayout from "./components/MatxLayout/MatxLayout";
 import materialRoutes from "app/views/material-kit/MaterialRoutes";
 
 
+
 // SESSION PAGES
 const NotFound = Loadable(lazy(() => import("app/views/sessions/NotFound")));
 const JwtLogin = Loadable(lazy(() => import("app/views/sessions/JwtLogin")));
@@ -54,6 +55,15 @@ const Merchant = Loadable(lazy(() => import("app/views/setUp/merchant")));
 
 const Terminal = Loadable(
   lazy(() => import("app/views/setUp/terminals"))
+);
+const PendingTerminal = Loadable(
+  lazy(() => import("app/views/pending/terminal"))
+);
+const PendingMerchant = Loadable(
+  lazy(() => import("app/views/pending/merchants"))
+);
+const PendingBankUsers = Loadable(
+  lazy(() => import("app/views/pending/bankusers"))
 );
 const Stock = Loadable(
   lazy(() => import("app/views/setUp/stock"))
@@ -126,6 +136,9 @@ const routes = [
       { path: "/setUp/audit-trials", element: <AuditTrail/> },
       { path: "/setUp/merchants", element: <Merchant /> },
       { path: "/setUp/terminals" , element: <Terminal /> },
+      { path: "/pending/terminal" , element: <PendingTerminal /> },
+      { path: "/pending/merchants" , element: <PendingMerchant /> },
+      { path: "/pending/bankusers" , element: <PendingBankUsers /> },
       { path: "/setUp/stock" , element: <Stock /> },
       { path: "/setUp/bank" , element: <Bank /> },
       { path: "/setUp/logo" , element: <Logo /> },
