@@ -5,7 +5,7 @@ export const CREATEKEY= '/Keys'
 export const CREATELOGO= '/Logo' 
 export const CREATERECEIPT = '/Receipt'
 export const CREATEUSER = '/users/tms-users'
-export const CREATEADMIN = '/users/admin'
+export const CREATEADMIN = '/users/admin' 
 
 
 // GET
@@ -18,7 +18,17 @@ export const GETTRANSACTION = '/transactions/all';
 export const GETMERCHANTS = '/merchants/all'; 
 export const GETUSERS = 'users/all' 
 export const GETBANKTRANSFER = 'bank-transactions/all' 
-export const GETCALLHOME = 'call-home/all' 
+export const GETCALLHOME = 'call-home/all'
+export const GETTERMINALSTATE = 'terminal-state/all'
+export const GETPROFILE = '/profile/all'  
+export const GETAUDITTRAIL = '/audit-trails/all'
+export const GETBROADCAST = '/broadcasts/all' 
+export const GETUPGRADE = '/Upgrade/all'
+export const GETTERMINAL = '/terminal/all' 
+export const GETSTOCK = '/stocks/all'
+export const GETCOMMS = '/comms/all' 
+export const GETALLTRANSACTIONS = '/dashboard/transactions'
+
 // PATCH
 export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`

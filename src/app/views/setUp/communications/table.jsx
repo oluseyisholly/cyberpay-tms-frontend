@@ -1,129 +1,226 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   TableRow,
   TableBody,
   TableCell,
   TableHead,
-  IconButton,
   TablePagination,
-  Icon,
+  CircularProgress,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
+import { StyledTableSection1 } from "app/views/styles";
+import { GETCOMMS } from "app/auth/Constants";
+import apiCall2 from "app/utils/apiCall2";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import { saveAs } from "file-saver";
 
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
 
-const communications = [
-  {
-    id: "1",
-    name: "MTN",
-    type: "GPRS",
-    apn: 'web.gprs.mtnnigeria.net',
-    port: '5043'
-  },
-  {
-    id: "1",
-    name: "MTN",
-    type: "GPRS",
-    apn: 'web.gprs.mtnnigeria.net',
-    port: '5043'
-  },
-  {
-    id: "1",
-    name: "MTN",
-    type: "GPRS",
-    apn: 'web.gprs.mtnnigeria.net',
-    port: '5043'
-  },
-  
-];
 
 export default function CommunicationsTable() {
+  const [openAddCommunications, setOpenAddCommunications] = useState(false);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [Communications, setCommunications] = useState([])
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState([null, null]);
+  const [filteredCommunications, setFilteredCommunications] = useState([]);
+
+  const getCommunications = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETCOMMS);
+      const sortedCommunications = response.data.data.sort(
+        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
+      );
+      setCommunications(sortedCommunications);
+      setFilteredCommunications(sortedCommunications);
+
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all Communicationss";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    getCommunications();
+  }, []);
+
+  const [totalrecords, setTotalRecords] = useState(0);
+
+ 
+
+
+ 
+  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+        const response = await instance.get(GETCOMMS, {
+            params: {
+              per_page,
+                searchQuery,
+                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+                endDate: dateRange[1]?.format("YYYY-MM-DD"),
+                page: page + 1, // API might expect a 1-based index for pages
+            },
+        });
+
+      const sortedCommunications =response.data.data.sort(
+        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
+      );
+  
+      setCommunications(sortedCommunications);
+      setFilteredCommunications(sortedCommunications);
+      setTotalRecords(response.data.pageInfo.total)
+
+
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get Communications";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  
+  
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  }, [rowsPerPage, searchTerm, dateRange]);
+
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
+
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
     setPage(0);
-  };
 
+    // Fetch data with updated rowsPerPage
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
+  };
+  const generateCSV = (Communications) => {
+    const headers = [
+     "S/N",
+      "Id",
+      "Name",
+      "Key",
+    ];
+
+    const rows = Communications.map((Communications,index) => [
+      index + 1,
+      Communications.id,
+      Communications.name,
+      Communications.component1,
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) => row.join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, "Communications.csv");
+  };
+ 
+
+ 
+ 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
-        <DateRangeFilter maxWidth={"250px"} />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          handleOnChange={(e) => {
-            console.log(e.target.value);
-          }}
+      <StyledTableSection1>
+        <div>
+            <DateRangeFilter
+              maxWidth={"250px"}
+              value={dateRange}
+              onChange={handleDateRangeFilter}
+            />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              handleSearch(e.target.value);
+            }}
+          />
+          <CustomButton
+          color={"primary"}
+          text={"download csv"}
+          onClick={() => generateCSV(filteredCommunications)}
         />
-        <CustomButton color={"primary"} text={"download csv"} />
-      </Box>
+        </div>
+        <CustomButton
+          color={"primary"}
+          text={"ADD Communications"}
+          onClick={() => setOpenAddCommunications(true)}
+        />
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">Id</TableCell>
+            <TableCell align="left">S/N</TableCell>
+              <TableCell align="left">Comms. Type</TableCell>
               <TableCell align="left">Name</TableCell>
-              <TableCell align="left">Type</TableCell>
-              <TableCell align="left">Apn</TableCell>
+              <TableCell align="left">UserName</TableCell>
+              <TableCell align="left">Gateway</TableCell>
+              <TableCell align="left">IP</TableCell>
               <TableCell align="left">Port</TableCell>
+              <TableCell align="left">IP Mode</TableCell>
+              <TableCell align="left">APN</TableCell>
+              <TableCell align="left">Remarks</TableCell>
+              <TableCell align="left">Created at</TableCell>
+              <TableCell align="left">Added by</TableCell>
               <TableCell width={"20px"}></TableCell>
+              
             </TableRow>
           </TableHead>
           <TableBody>
-            {communications
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((communications, index) => (
+          {loading ? (
+              <TableRow>
+              <TableCell colSpan={4} align="center">
+                <CircularProgress />
+              </TableCell>
+            </TableRow>
+          ) : Communications.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={4} align="center">
+                No data to show
+              </TableCell>
+            </TableRow>
+            ) : (
+            filteredCommunications.map((Communication, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{communications.id}</TableCell>
-                  <TableCell align="left">{communications.name}</TableCell>
-                  <TableCell align="left">{communications.type}</TableCell>
-                  <TableCell align="left">{communications.apn}</TableCell>
-                  <TableCell align="left">{communications.port}</TableCell>
+                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+                  <TableCell align="left">{Communication.commstype}</TableCell>
+                  <TableCell align="left">{Communication.name}</TableCell>
+                  <TableCell align="left">{Communication.username}</TableCell>
+                  <TableCell align="left">{Communication.gateway}</TableCell>
+                  <TableCell align="left">{Communication.ip}</TableCell>
+                  <TableCell align="left">{Communication.port}</TableCell>
+                  <TableCell align="left">{Communication.ipmode}</TableCell>
+              <TableCell align="left">{Communication.apn}</TableCell>
+              <TableCell align="left">{Communication.remarks}</TableCell>
+              <TableCell align="left">{Communication.datecreated}</TableCell>
+              <TableCell align="left">{Communication.addedby}</TableCell>
+             
                   <TableCell
                     sx={{
                       display: "flex",
@@ -132,38 +229,29 @@ export default function CommunicationsTable() {
                     }}
                     align="right"
                   >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                    <IconButton>
-                      <Icon color="red" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton>
-                      <Icon color="red" fontSize="medium">
-                        {"delete"}
-                      </Icon>
-                    </IconButton>
+                   
                   </TableCell>
                 </TableRow>
-              ))}
+             ))
+            ) 
+            }
           </TableBody>
         </StyledTable>
 
         <TablePagination
-          sx={{ px: 2 }}
-          page={page}
-          component="div"
-          rowsPerPage={rowsPerPage}
-          count={communications.length}
-          onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          nextIconButtonProps={{ "aria-label": "Next Page" }}
-          backIconButtonProps={{ "aria-label": "Previous Page" }}
-        />
+    sx={{ px: 2 }}
+    page={page}
+    component="div"
+    rowsPerPage={rowsPerPage}
+    count={totalrecords} // Use the total number of records
+    onPageChange={handleChangePage}
+    rowsPerPageOptions={[25, 50, 100]}
+    onRowsPerPageChange={handleChangeRowsPerPage}
+    nextIconButtonProps={{ "aria-label": "Next Page" }}
+    backIconButtonProps={{ "aria-label": "Previous Page" }}
+/>
       </Box>
+   
     </>
   );
 }

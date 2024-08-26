@@ -55,16 +55,7 @@ const brands = [
   },
 ];
 
-const models = [
-  {
-    name: "PAX-A920",
-    value: 1,
-  },
-  {
-    name: "PAX-A920",
-    value: 2,
-  },
-];
+
 
 const banks = [
   {

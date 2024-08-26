@@ -92,16 +92,16 @@ export default function RecieptTable() {
             },
         });
 
-        const sortedTransactions = response.data.data.sort(
+        const sortedBankTransfer = response.data.data.sort(
             (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
         );
 
-        setBankTransfer(sortedTransactions);
-        setFilteredBankTransfer(sortedTransactions);
+        setBankTransfer(sortedBankTransfer);
+        setFilteredBankTransfer(sortedBankTransfer);
         setTotalRecords(response.data.pageInfo.total)
     } catch (e) {
         const errorMessage =
-            e?.response?.data?.message || "Failed to get transactions";
+            e?.response?.data?.message || "Failed to get Bank Transfers";
         showToastError(errorMessage);
     } finally {
         setLoading(false);
