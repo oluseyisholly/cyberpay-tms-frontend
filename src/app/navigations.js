@@ -11,6 +11,8 @@ export const navigations = [
       },
       { name: "Call Home", iconText: "SI", path: "/processing/callhome" },
       { name: "Bank Transfer", iconText: "SI", path: "/processing/banktransfer" },
+      { name: "Virtual Account", iconText: "SI", path: "/processing/virtualaccount" },
+
     ],
   },
   {

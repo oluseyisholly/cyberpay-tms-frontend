@@ -36,6 +36,9 @@ const CallHome = Loadable(
 const BankTransfer = Loadable(
   lazy(() => import("app/views/processing/banktransfer"))
 );
+const VirtualAccount = Loadable(
+  lazy(() => import("app/views/processing/virtualaccount"))
+);
 const AllUsers = Loadable(
   lazy(() => import("app/views/management/allUsers"))
 );
@@ -147,6 +150,7 @@ const routes = [
       { path: "/processing/transactions", element: <Transaction /> },
       { path: "/processing/callhome" , element: <CallHome /> },
       { path: "/processing/banktransfer" , element: <BankTransfer /> },
+      { path: "/processing/virtualaccount" , element: <VirtualAccount /> },
       { path: "/management/users/all" , element: <AllUsers /> },
       { path: "/setUp/upgrade" , element: <Upgrade /> },
       { path: "/setUp/host-keys" , element: <HostKeys /> },
