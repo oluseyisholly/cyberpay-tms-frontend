@@ -1,49 +1,79 @@
 import { useTheme } from "@mui/material/styles";
-import ReactEcharts from "echarts-for-react";
+import { useState, useEffect } from "react";
+import apiCall2 from "app/utils/apiCall2";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import { GETGRAPH } from "app/auth/Constants";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
 
+} from "recharts";
+
+// Updated component
 export default function ComparisonChart({ height, color = [] }) {
   const theme = useTheme();
+  const [stats, setStats] = useState([]);
 
-  const option = {
-    grid: { top: "20%", bottom: "10%", right: "5%" },
-    legend: { show: false },
-    color: ["#223388", "rgba(34, 51, 136, 0.8)"],
-    barGap: 0,
-    barMaxWidth: "64px",
-    dataset: {
-      source: [
-        ["Month", "Approved", "Failed"],
-        ["Jan", 2200, 1200],
-        ["Feb", 800, 500],
-        ["Mar", 700, 1350],
-        ["Apr", 1500, 1250],
-        ["May", 2450, 450],
-        ["June", 1700, 1250],
-        ["Jul", 2200, 1200],
-        ["Aug", 800, 500],
-        ["Sept", 700, 1350],
-        ["Oct", 1500, 1250],
-        ["Nov", 2450, 450],
-        ["Dev", 1700, 1250]
-      ]
-    },
-    xAxis: {
-      type: "category",
-      axisLine: { show: false },
-      splitLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { fontSize: 13, fontFamily: "roboto", color: theme.palette.text.secondary }
-    },
-    yAxis: {
-      axisLine: { show: false },
-      axisTick: { show: false },
-      splitLine: { lineStyle: { color: theme.palette.text.secondary, opacity: 0.15 } },
-      axisLabel: { fontSize: 13, fontFamily: "roboto", color: theme.palette.text.secondary }
-    },
-    // Declare several bar series, each will be mapped
-    // to a column of dataset.source by default.
-    series: [{ type: "bar" }, { type: "bar" }]
+  // Fetch data from API
+  const getTerminalSummary = async () => {
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETGRAPH);
+      const responseData = response.data.data;
+      console.log(responseData);
+      setStats(responseData);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all Terminal";
+      showToastError(errorMessage);
+    }
   };
 
-  return <ReactEcharts style={{ height: height }} option={{ ...option }} />;
+  useEffect(() => {
+    getTerminalSummary();
+  }, []);
+
+  // Process API data for recharts
+  const processData = (data) => {
+    if (!data || !data.length) return [];
+
+    return data.map(item => ({
+      name: item.monthName.slice(0,3), 
+      transactionCount: item.transactioncount || 0, 
+      successfulTransactions: item.successfulTransactionCount || 0,
+      amount: item.transactioncount
+    }));
+  };
+
+  const chartData = processData(stats);
+
+  return (
+  
+    <BarChart
+  width={600} // Or make it responsive if needed
+  height={300}
+  data={chartData} // Data dynamically processed from API
+  margin={{
+    top: 5,
+    right: 30,
+    left: 20,
+    bottom: 5,
+  }}
+>
+  <CartesianGrid strokeDasharray="3 3" />
+  <XAxis dataKey="name" />
+  <YAxis />
+  <Tooltip />
+  <Legend />
+  <Bar dataKey="transactionCount" fill="#223388" />
+  <Bar dataKey="successfulTransactions" fill="#223388cc" />
+</BarChart>
+
+
+  );
 }
+

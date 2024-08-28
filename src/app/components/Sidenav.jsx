@@ -75,7 +75,6 @@ export default function Sidenav({ children }) {
     }
     // New logic for "Management" module
     if (navItem.name === "Management" && navItem.children) {
-      console.log(navItem.children)
       navItem.children = navItem.children.filter(childItem => {
         if (
           ["All Users", "New User", "Admin User"].includes(childItem.name)
