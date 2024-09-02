@@ -1,112 +1,135 @@
 import { useTheme } from "@mui/material/styles";
-import { useState, useEffect, useCallback } from "react";
+import ReactEcharts from "echarts-for-react";
+import { useState, useEffect } from "react";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
+import dayjs from "dayjs";
 import { GETCARDTYPE } from "app/auth/Constants";
-import { PieChart, Pie, Cell } from 'recharts';
 import DateRangeFilter from "app/components/DateRangeFilter";
+import { Box } from "@mui/material";
+import { Small } from "app/components/Typography";
+import { MatxProgressBar, SimpleCard } from "app/components";
 
-export default function DoughnutChart({ height, color = [] }) {
+
+export default function DoughnutChart({ height,  }) {
   const theme = useTheme();
-  const [stats, setStats] = useState([]);
+  const [chartData, setChartData] = useState([]);
+  const [loading, setLoading] = useState(true);  // Loading state to handle API call
   const [dateRange, setDateRange] = useState([null, null]);
+  const processData = (data) => {
+    if (!data || !data.length) return [];
 
-  // Fetch data from API
-  const getTerminalSummary = useCallback(async (dateRange) => {
+    return data.map(item => ({
+     name: item.cardtype || '',
+      value: Number(item.transactioncount) || 0,
+      successfultransactioncount: Number(item.successfultransactioncount) || 0,
+      failedtransactioncount: Number(item.failedtransactioncount) || 0,
+      
+    }));
+  };
+  const getCardType = async (dateRange) => {
     const instance = apiCall2({ useFormData: false });
-    try {
+    const startDate = dateRange[0] ? dayjs(dateRange[0]).format("YYYY-MM-DD") : null;
+      const endDate = dateRange[1] ? dayjs(dateRange[1]).format("YYYY-MM-DD") : null;
+      setLoading(true)
+      try {
       const response = await instance.get(GETCARDTYPE, {
         params: {
-          startDate: dateRange[0]?.format("YYYY-MM-DD"),
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          startDate,
+          endDate,
         },
       });
-      const responseData = response.data.data; // Adjust if your response is different
-      console.log(responseData);
-      setStats(processChartData(responseData)); // Process the API data
+      const responseData = response.data.data; // Adjust based on actual response structure
+      setLoading(false)
+      setChartData(()=>processData(responseData) ); 
+      // Ensure stats is set correctly
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get card types";
       showToastError(errorMessage);
+      setLoading(false)
     }
-  }, []);
+  };
 
   useEffect(() => {
-    if (dateRange[0] && dateRange[1]) {
-      getTerminalSummary(dateRange);
-    }
+    
+      getCardType(dateRange);
+    
   }, [dateRange]);
 
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
+    getCardType(range);
   };
-
-  // Process API data into a format suitable for recharts
-  const processChartData = (data) => {
-    if (!data || !data.length) return [];
-    
-    // Assuming each item has `cardTypeName` and `transactionCount`
-    return data.map(item => ({
-      value: item.transactionCount || 0, // Replace with correct value field
-      name: item.cardTypeName || "Unknown"  // Replace with correct name field
-    }));
-  };
-
-  const COLORS = ["#223388cc", "#00C49F", "#FFBB28", "#FF8042"];
-
-  const RADIAN = Math.PI / 180;
-  const renderCustomizedLabel = ({
-    cx,
-    cy,
-    midAngle,
-    innerRadius,
-    outerRadius,
-    percent,
-    index
-  }) => {
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-    return (
-      <text
-        x={x}
-        y={y}
-        fill="white"
-        textAnchor={x > cx ? "start" : "end"}
-        dominantBaseline="central"
-      >
-        {`${(percent * 100).toFixed(0)}%`}
-      </text>
-    );
+  const COLORS = ["#223388", "#223388cc", "#0542bd", "#6d778c"];
+  
+  // Chart configuration with data from the API
+  const option = {
+    legend: {
+      show: true,
+      itemGap: 20,
+      icon: "circle",
+      bottom: 0,
+      textStyle: { color: theme.palette.text.secondary, fontSize: 13, fontFamily: "roboto" }
+    },
+    tooltip: { show: true, trigger: "item", formatter: "{a} <br/>{b}: {c} ({d}%)" },
+    xAxis: [{ axisLine: { show: false }, splitLine: { show: false } }],
+    yAxis: [{ axisLine: { show: false }, splitLine: { show: false } }],
+    series: [
+      {
+        name: "Acquire Performance",
+        type: "pie",
+        radius: ["45%", "72.55%"],
+        center: ["50%", "50%"],
+        avoidLabelOverlap: false,
+        hoverOffset: 5,
+        stillShowZeroSum: false,
+        label: {
+          normal: {
+            show: false,
+            position: "center",
+            textStyle: { color: theme.palette.text.secondary, fontSize: 13, fontFamily: "roboto" },
+            formatter: "{a}"
+          },
+          emphasis: {
+            show: true,
+            textStyle: { fontSize: "14", fontWeight: "normal" },
+            formatter: "{b} \n{c} ({d}%)"
+          }
+        },
+        labelLine: { normal: { show: false } },
+        // Use fetched chart data here
+        data: chartData,
+        itemStyle: {
+          emphasis: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: "rgba(0, 0, 0, 0.5)" }
+        }
+      }
+    ]
   };
 
   return (
-    <div>
-      <DateRangeFilter
+    <>
+    <DateRangeFilter
         maxWidth={"250px"}
         value={dateRange}
-        onChange={handleDateRangeFilter}
+        handleChange={handleDateRangeFilter}
       />
-      {stats.length > 0 ? (  // Ensure stats is populated
-        <PieChart width={400} height={400}>
-          <Pie
-            data={stats}
-            cx={200}
-            cy={200}
-            labelLine={false}
-            label={renderCustomizedLabel}
-            outerRadius={80}
-            fill="#8884d8"
-            dataKey="value"
-          >
-            {stats.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-            ))}
-          </Pie>
-        </PieChart>
-      ) : (
-        <p>No data available</p>
+      {loading ? (
+        <div>No data</div> // Display loading state
+      ) : ( <div>
+        <ReactEcharts style={{ height: height }} option={{ ...option, color: COLORS}} />
+        <Box>
+      {chartData.map((item, index)=>(
+        <SimpleCard title="" key={index}>
+        <Small color="text.secondary">{item.cardtype}</Small>
+        <MatxProgressBar value={item.successfultransactioncount} color="primary" text={`Sucessful ${item.successfultransactioncount}`} />
+        <MatxProgressBar value={item.failedtransactioncount} color="secondary" text={`Failed ${item.failedtransactioncount}`} />
+      </SimpleCard>
+      ))}
+    </Box>
+      </div>
+        
+        
       )}
-    </div>
+    </>
   );
 }

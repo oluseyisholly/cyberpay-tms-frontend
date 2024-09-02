@@ -141,7 +141,7 @@ export default function StockTable() {
                 searchQuery,
                 startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
                 endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
+                page: page + 1,
             },
         });
 
