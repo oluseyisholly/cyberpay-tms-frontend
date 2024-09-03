@@ -42,7 +42,7 @@ const Form = ({ editable = false }) => {
     
        const response = await instance.post(CHANGEPASSWORD, values);
         showToastSuccess(
-          response.data.message || "Receipt created successfully"
+          response.data.message || "password changed successfully"
         );
         window.location.reload();
 
