@@ -34,6 +34,7 @@ export const GETVIRTUALACCOUNT = '/virtual-account/all'
 export const GETTERMINALSUMMARY = '/dashboard/terminal'
 export const GETGRAPH = '/dashboard/graph'
 export const GETCARDTYPE = '/dashboard/cardtype-transactions'
+export const TOPTENERRORS = '/dashboard/top-10-errors'
 
 // PATCH
 export const EDITBANK = `/banks/`

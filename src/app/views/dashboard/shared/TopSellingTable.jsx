@@ -3,18 +3,21 @@ import {
   Box,
   Card,
   Table,
-  Select,
-  // Avatar,
   styled,
   TableRow,
   useTheme,
-  MenuItem,
   TableBody,
   TableCell,
   // TableHead,
   // IconButton,
 } from "@mui/material";
 import { Paragraph } from "app/components/Typography";
+import { TOPTENERRORS } from "app/auth/Constants";
+import { useState, useEffect } from "react";
+import apiCall2 from "app/utils/apiCall2";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import dayjs from "dayjs";
+import { UseDateRange } from "app/contexts/DateRangeContext";
 
 // STYLED COMPONENTS
 const CardHeader = styled(Box)(() => ({
@@ -58,18 +61,44 @@ const Small = styled("small")(({ bgcolor }) => ({
 
 export default function TopSellingTable() {
   const { palette } = useTheme();
+  const {dateRange} = UseDateRange()
+  const [chartData, setChartData] = useState([]);
   const bgError = palette.error.main;
   // const bgPrimary = palette.primary.main;
   const bgSecondary = palette.secondary.main;
+  
+  const getCardType = async (dateRange) => {
+    const instance = apiCall2({ useFormData: false });
+    const startDate = dateRange[0] ? dayjs(dateRange[0]).format("YYYY-MM-DD") : null;
+      const endDate = dateRange[1] ? dayjs(dateRange[1]).format("YYYY-MM-DD") : null;
+      try {
+      const response = await instance.get(TOPTENERRORS, {
+        params: {
+          startDate,
+          endDate,
+        },
+      });
+      const responseData = response.data.data; // Adjust based on actual response structure
+      setChartData(responseData ); 
+      // Ensure stats is set correctly
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get card types";
+      showToastError(errorMessage);
+    }
+  };
+
+  useEffect(() => {
+    
+      getCardType(dateRange);
+    
+  }, [dateRange]);
+
 
   return (
     <Card elevation={3} sx={{ pt: "20px", mb: 3 }}>
       <CardHeader>
         <Title>top 10 errors</Title>
-        <Select size="small" defaultValue="this_month">
-          <MenuItem value="this_month">Today</MenuItem>
-          <MenuItem value="last_month">Yesterday</MenuItem>
-        </Select>
+        
       </CardHeader>
 
       <Box overflow="auto">
@@ -95,13 +124,13 @@ export default function TopSellingTable() {
           </TableHead> */}
 
           <TableBody>
-            {errorList.map((product, index) => (
+            {chartData.map((product, index) => (
               <TableRow key={index} hover>
                 <TableCell sx={{ px: 0 }} align="left" colSpan={2}>
-                  {["91", "06"].includes(product.code) ? (
-                    <Small bgcolor={bgError}>{product.code}</Small>
+                  {["91", "06"].includes(product.response_code) ? (
+                    <Small bgcolor={bgError}>{product.response_code}</Small>
                   ) : (
-                    <Small bgcolor={bgSecondary}>{product.code}</Small>
+                    <Small bgcolor={bgSecondary}>{product.transactioncount}</Small>
                   )}
                 </TableCell>
 
@@ -112,7 +141,7 @@ export default function TopSellingTable() {
                 >
                   <Box display="flex" alignItems="center" gap={4}>
                     {/* <Avatar src={product.imgUrl} /> */}
-                    <Paragraph>{product.name}</Paragraph>
+                    <Paragraph>{product.responseMessage}</Paragraph>
                   </Box>
                 </TableCell>
 
@@ -121,9 +150,9 @@ export default function TopSellingTable() {
                   colSpan={2}
                   sx={{ px: 0, textTransform: "capitalize" }}
                 >
-                  {product.count > 999
-                    ? (product.count / 1000).toFixed(1) + "k"
-                    : product.count}
+                  {product.transactioncount > 999
+                    ? (product.transactioncount / 1000).toFixed(1) + "k"
+                    : product.transactioncount}
                 </TableCell>
 
                 {/* <TableCell sx={{ px: 0 }} colSpan={1}>
@@ -140,40 +169,3 @@ export default function TopSellingTable() {
   );
 }
 
-const errorList = [
-  {
-    imgUrl: "/assets/images/products/headphone-2.jpg",
-    name: "Issuer or Switch Inoperative",
-    count: 100,
-    available: 15,
-    code: "91",
-  },
-  {
-    imgUrl: "/assets/images/products/headphone-3.jpg",
-    name: "Insufficient Funds",
-    count: 1500,
-    available: 30,
-    code: "51",
-  },
-  {
-    imgUrl: "/assets/images/products/iphone-2.jpg",
-    name: "Incorrect Pin",
-    count: 1900,
-    available: 35,
-    code: "55",
-  },
-  {
-    imgUrl: "/assets/images/products/iphone-1.jpg",
-    name: "Error",
-    count: 100,
-    available: 0,
-    code: "06",
-  },
-  {
-    imgUrl: "/assets/images/products/headphone-3.jpg",
-    name: "Format Error",
-    count: 1190,
-    available: 5,
-    code: "30",
-  },
-];

@@ -36,7 +36,6 @@ const SubTitle = styled("span")(({ theme }) => ({
 // }));
 
 export default function Analytics() {
-  const { palette } = useTheme();
   const theme = useTheme();
 
   return (
@@ -66,7 +65,7 @@ export default function Analytics() {
                 height="300px"
               />
 
-              {/* <Campaigns /> */}
+              <Campaigns />
             </Card>
 
             {/* <UpgradeCard /> */}

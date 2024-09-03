@@ -6,16 +6,14 @@ import { showToastError } from "app/components/Toast/ToastNotification";
 import dayjs from "dayjs";
 import { GETCARDTYPE } from "app/auth/Constants";
 import DateRangeFilter from "app/components/DateRangeFilter";
-import { Box } from "@mui/material";
-import { Small } from "app/components/Typography";
-import { MatxProgressBar, SimpleCard } from "app/components";
+import { UseDateRange } from "app/contexts/DateRangeContext";
 
 
 export default function DoughnutChart({ height,  }) {
   const theme = useTheme();
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true);  // Loading state to handle API call
-  const [dateRange, setDateRange] = useState([null, null]);
+  const {dateRange, setDateRange} = UseDateRange()
   const processData = (data) => {
     if (!data || !data.length) return [];
 
@@ -117,15 +115,7 @@ export default function DoughnutChart({ height,  }) {
         <div>No data</div> // Display loading state
       ) : ( <div>
         <ReactEcharts style={{ height: height }} option={{ ...option, color: COLORS}} />
-        <Box>
-      {chartData.map((item, index)=>(
-        <SimpleCard title="" key={index}>
-        <Small color="text.secondary">{item.cardtype}</Small>
-        <MatxProgressBar value={item.successfultransactioncount} color="primary" text={`Sucessful ${item.successfultransactioncount}`} />
-        <MatxProgressBar value={item.failedtransactioncount} color="secondary" text={`Failed ${item.failedtransactioncount}`} />
-      </SimpleCard>
-      ))}
-    </Box>
+      
       </div>
         
         

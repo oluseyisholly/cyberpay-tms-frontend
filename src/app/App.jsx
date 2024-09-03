@@ -5,6 +5,7 @@ import { MatxTheme } from "./components";
 // ALL CONTEXTS
 import { AuthProvider } from "./contexts/JWTAuthContext";
 import SettingsProvider from "./contexts/SettingsContext";
+import { DateProvider } from "./contexts/DateRangeContext";
 // ROUTES
 import routes from "./routes";
 // FAKE SERVER
@@ -19,11 +20,13 @@ export default function App() {
     <SnackbarProvider maxSnack={3}>
       <SettingsProvider>
         <AuthProvider>
+          <DateProvider>
           <MatxTheme>
             <CssBaseline />
             {content}
             <ToastNotification/>
           </MatxTheme>
+          </DateProvider>
         </AuthProvider>
       </SettingsProvider>
     </SnackbarProvider>
