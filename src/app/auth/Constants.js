@@ -8,6 +8,8 @@ export const CREATEUSER = '/users/tms-users'
 export const CREATEADMIN = '/users/admin' 
 export const CHANGEPASSWORD = '/users/change-password' 
 export const FORGOTPASSWORD = '/users/forgot-password'
+export const LOGIN = '/users/login' 
+export const MERCHANTLOGIN = '/merchants/login' 
 
 
 // GET
@@ -16,7 +18,8 @@ export const GETHOST = '/Host/all';
 export const GETKEYS = '/Keys/all';
 export const GETLOGO = '/logos/all';
 export const GETRECEIPT = '/Receipt/all'; 
-export const GETTRANSACTION = '/transactions/all'; 
+export const GETTRANSACTION = '/transactions/all';
+export const GETMERCHANTTRANSACTION = '/transactions/merchant/all'; 
 export const GETMERCHANTS = '/merchants/all'; 
 export const GETUSERS = 'users/all' 
 export const GETBANKTRANSFER = 'bank-transactions/all' 
@@ -28,13 +31,18 @@ export const GETBROADCAST = '/broadcasts/all'
 export const GETUPGRADE = '/Upgrade/all'
 export const GETTERMINAL = '/terminal/all' 
 export const GETSTOCK = '/stocks/all'
-export const GETCOMMS = '/comms/all' 
+export const GETCOMMS = '/comms/all'
 export const GETALLTRANSACTIONS = '/dashboard/transactions'
+export const GETMERCHANTTRANSACTIONS = '/dashboard/merchant/transactions'
 export const GETVIRTUALACCOUNT = '/virtual-account/all'
 export const GETTERMINALSUMMARY = '/dashboard/terminal'
+export const GETMERCHANTTERMINALSUMMARY = 'dashboard/merchant/terminal'
 export const GETGRAPH = '/dashboard/graph'
-export const GETCARDTYPE = '/dashboard/cardtype-transactions'
+export const GETMERCHANTGRAPH = '/dashboard/merchant/graph'
+export const GETCARDTYPE = '/dashboard/cardtype-transactions';
+export const GETMERCHANTCARDTYPE = '/dashboard/merchant/cardtype-transactions'
 export const TOPTENERRORS = '/dashboard/top-10-errors'
+export const MERCHANTTOPTENERRORS = '/dashboard/merchant/top-10-errors'
 
 // PATCH
 export const EDITBANK = `/banks/`

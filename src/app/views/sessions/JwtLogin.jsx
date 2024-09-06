@@ -90,11 +90,8 @@ export default function JwtLogin() {
   
         if (role === "admin" || role === "user" || role === "bank") {
           navigate("/dashboard/default");
-        } else if (role === "merchant") {
-          navigate("/merchant-dashboard");
-        } else {
-          navigate("/dashboard/default");
-        }
+
+        } 
       } else {
         showToastError(response.success);
       }

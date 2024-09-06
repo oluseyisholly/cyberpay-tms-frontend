@@ -15,6 +15,7 @@ import materialRoutes from "app/views/material-kit/MaterialRoutes";
 const NotFound = Loadable(lazy(() => import("app/views/sessions/NotFound")));
 const JwtLogin = Loadable(lazy(() => import("app/views/sessions/JwtLogin")));
 const MerchantLogin = Loadable(lazy(() => import("app/views/sessions/MerchantLogin")));
+
 const JwtRegister = Loadable(
   lazy(() => import("app/views/sessions/JwtRegister"))
 );
@@ -27,6 +28,7 @@ const AppEchart = Loadable(
 );
 // DASHBOARD PAGE
 const Analytics = Loadable(lazy(() => import("app/views/dashboard/Analytics")));
+const MerchantAnalytics = Loadable(lazy(() => import("app/views/dashboard/merchantDashboard/merchantAnalytics")));
 const Transaction = Loadable(
   lazy(() => import("app/views/processing/transactions"))
 );
@@ -125,6 +127,11 @@ const routes = [
         path: "/dashboard/default",
         element: <Analytics />,
         auth: authRoles.admin,
+      },
+      {
+        path: "/merchant-dashboard",
+        element: <MerchantAnalytics />,
+        auth: authRoles.merchant,
       },
       // e-chart route
       {

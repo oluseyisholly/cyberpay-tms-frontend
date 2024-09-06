@@ -91,7 +91,7 @@ const Layout1Topbar = () => {
   const { settings, updateSettings } = useSettings();
   const { logout } = useAuth();
   const isMdScreen = useMediaQuery(theme.breakpoints.down("md"));
-  const FullName = sessionStorage.getItem("fullName");
+  const FullName = sessionStorage.getItem("fullName") || sessionStorage.getItem("merchantfullName");
 
   const updateSidebarMode = (sidebarSettings) => {
     updateSettings({ layout1Settings: { leftSidebar: { ...sidebarSettings } } });
