@@ -30,6 +30,7 @@ export const GETTERMINAL = '/terminal/all'
 export const GETSTOCK = '/stocks/all'
 export const GETCOMMS = '/comms/all' 
 export const GETALLTRANSACTIONS = '/dashboard/transactions'
+export const GETVIRTUALACCOUNT = '/virtual-account/all'
 
 // PATCH
 export const EDITBANK = `/banks/`
