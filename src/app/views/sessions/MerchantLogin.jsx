@@ -57,10 +57,12 @@ const validationSchema = Yup.object().shape({
 export default function MerchantLogin() {
   const theme = useTheme();
   const navigate = useNavigate();
+  const [loginAttempts, setLoginAttempts] = useState(1); // Track login attempts
+
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const { login } = useAuth();
+  const { merchantLogin } = useAuth();
 
   const initialValues = {
     username: '',
@@ -72,17 +74,17 @@ export default function MerchantLogin() {
     setLoading(true);
 
     try {
-      const response = await login(values.username, values.password);
-
+      const response = await merchantLogin(values.username, values.password, loginAttempts);
+      console.log()
       if (response.success) {
-        const role = sessionStorage.getItem("userRole");
+        const role = sessionStorage.getItem("merchantuserRole");
         if (role === "merchant") {
           navigate("/merchant-dashboard");
         } else {
           showToastError("Unauthorized access!");
         }
       } else {
-        showToastError(response.message || "Login failed");
+        showToastError(response.message || "merchant Login failed");
       }
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "An error occurred during login";

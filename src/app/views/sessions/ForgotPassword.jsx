@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Card, Grid, styled, TextField } from "@mui/material";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { LoadingButton } from "@mui/lab";
+import { FORGOTPASSWORD } from "app/auth/Constants";
+import { Field, FormikProvider, useFormik } from "formik";
+import * as Yup from "yup";
+import CustomFormInput from "app/components/CustomInput";
 
 // STYLED COMPONENTS
 const StyledRoot = styled("div")(() => ({
@@ -28,16 +35,47 @@ const ContentBox = styled("div")(({ theme }) => ({
   padding: 32,
   background: theme.palette.background.default
 }));
+const validationSchema = Yup.object().shape({
+  email: Yup.string().required(" required"),
 
+});
 export default function ForgotPassword() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("admin@example.com");
+  const [loading, setLoading]= useState(false)
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true);
+    try {
+      const instance = apiCall({ useFormData: false });
+  
+    
+       const response = await instance.post(FORGOTPASSWORD, values);
+        showToastSuccess(
+          response.data.message || "Password reset successfully"
+        );
 
-  const handleFormSubmit = () => {
-    console.log(email);
+      
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // Reset loading state
+      setSubmitting(false); // Reset form submitting state
+    }
   };
 
+  const formik = useFormik({
+    initialValues: {
+      email: "",
+    },
+    onSubmit: handleSubmit,
+    validationSchema,
+  });
+
+
+
   return (
+    <FormikProvider value={formik}>
+
     <StyledRoot>
       <Card className="card">
         <Grid container>
@@ -47,21 +85,20 @@ export default function ForgotPassword() {
             </div>
 
             <ContentBox>
-              <form onSubmit={handleFormSubmit}>
-                <TextField
-                  type="email"
-                  name="email"
-                  size="small"
-                  label="Email"
-                  value={email}
-                  variant="outlined"
-                  onChange={(e) => setEmail(e.target.value)}
-                  sx={{ mb: 3, width: "100%" }}
-                />
+              <form onSubmit={handleSubmit}>
+              <Field name="email" type="text" as={CustomFormInput} label="Email Address" />
 
-                <Button fullWidth variant="contained" color="primary" type="submit">
-                  Reset Password
-                </Button>
+              <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={() => formik.handleSubmit()} 
+            disabled={loading}
+          >
+            Reset Password
+          </LoadingButton>  
 
                 <Button
                   fullWidth
@@ -77,5 +114,6 @@ export default function ForgotPassword() {
         </Grid>
       </Card>
     </StyledRoot>
+    </FormikProvider>
   );
 }

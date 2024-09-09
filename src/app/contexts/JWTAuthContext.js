@@ -5,6 +5,8 @@ import { MatxLoading } from "app/components";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { useNavigate } from "react-router-dom";
 import apiCall from "app/utils/apiCall";
+import apiCallForMerchant from "app/utils/merchantapiCall";
+import { LOGIN, MERCHANTLOGIN } from "app/auth/Constants";
 
 const initialState = {
   user: null,
@@ -20,6 +22,9 @@ const reducer = (state, action) => {
     }
 
     case "LOGIN": {
+      return { ...state, isAuthenticated: true, user: action.payload.user };
+    }
+    case "MERCHANTLOGIN": {
       return { ...state, isAuthenticated: true, user: action.payload.user };
     }
 
@@ -40,6 +45,7 @@ const reducer = (state, action) => {
 const AuthContext = createContext({
   ...initialState,
   method: "JWT",
+  merchantLogin: ()=>{},
   login: () => {},
   logout: () => {},
   register: () => {}
@@ -52,7 +58,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password, count) => {
     const instance = apiCall({ useFormData: false }); // Adjust useFormData as needed
     try {
-      const response = await instance.post('/users/login', { username, password, count });
+      const response = await instance.post(LOGIN, { username, password, count });
       const { token, role, usertype, message, fullname } = response.data;
   
       // Save token and user info to session storage
@@ -77,6 +83,35 @@ export const AuthProvider = ({ children }) => {
        // Return the error for handling in JwtLogin
     }
   };
+  const merchantLogin = async (username, password, count) => {
+    const instance = apiCallForMerchant({ useFormData: false }); // Adjust useFormData as needed
+    try {
+      const response = await instance.post(MERCHANTLOGIN, { username, password, count });
+      const { token, role, usertype, message, fullname } = response.data;
+  
+      // Save token and user info to session storage
+      sessionStorage.setItem("merchanttoken", token);
+      sessionStorage.setItem("merchantuserRole", role);
+      sessionStorage.setItem("merchantuserType", usertype);
+      sessionStorage.setItem("merchantuserName", username); 
+      sessionStorage.setItem("merchantfullName", fullname); 
+
+      // Store the username
+      
+  
+      dispatch({ type: "MERCHANTLOGIN", payload: { role, usertype, username } });
+      showToastSuccess(message || "Login successful");
+  
+      return { success: true, role }; // Return the role for further navigation handling
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Login failed";
+      console.log('err', error);
+      showToastError(errorMessage);
+      return { success: false, error: errorMessage };
+       // Return the error for handling in JwtLogin
+    }
+  };
+  
   
 
   const register = async (username, password) => {
@@ -87,11 +122,35 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = (message = "Your session has expired. Please log in again.") => {
-    sessionStorage.clear();
+  
+    // Dispatch the logout action to reset the authentication state
     dispatch({ type: "LOGOUT" });
-    showToastError(message);  // Add this line to show a notification
-    navigate("/");
+  
+    // Show a notification
+    showToastError(message);
+  
+    // Navigate based on user role
+    const userRole = sessionStorage.getItem("userRole") || sessionStorage.getItem("merchantuserRole");
+    
+    if (userRole === "merchant") {
+    sessionStorage.removeItem("merchanttoken");
+    sessionStorage.removeItem("merchantuserRole");
+    sessionStorage.removeItem("merchantuserType");
+    sessionStorage.removeItem("merchantuserName");
+    sessionStorage.removeItem("merchantfullName");
+  
+      navigate("/merchant/login");
+    } else {
+         // Clear all session storage items related to both users and merchants
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("userRole");
+    sessionStorage.removeItem("userType");
+    sessionStorage.removeItem("userName");
+    sessionStorage.removeItem("fullName");
+      navigate("/");
+    }
   };
+  
   useEffect(() => {
     const interceptor = axios.interceptors.response.use(
       (response) => response,
@@ -102,27 +161,26 @@ export const AuthProvider = ({ children }) => {
         return Promise.reject(error);
       }
     );
-
+  
     return () => {
       axios.interceptors.response.eject(interceptor);
     };
   }, []);
-
+  
   useEffect(() => {
     const initializeAuth = () => {
-      const token = sessionStorage.getItem("token");
+      const token = sessionStorage.getItem("token") || sessionStorage.getItem("merchanttoken");
       if (token) {
-        const userRole = sessionStorage.getItem("userRole");
-        const userType = sessionStorage.getItem("userType");
-        const username = sessionStorage.getItem("userName");
+        const userRole = sessionStorage.getItem("userRole") || sessionStorage.getItem("merchantuserRole");
+        const userType = sessionStorage.getItem("userType") || sessionStorage.getItem("merchantuserType");
+        const username = sessionStorage.getItem("userName") || sessionStorage.getItem("merchantuserName");
         dispatch({
           type: "INIT",
           payload: {
             isAuthenticated: true,
-            user: { role: userRole, usertype: userType, username  }
+            user: { role: userRole, usertype: userType, username }
           }
         });
-        
       } else {
         dispatch({
           type: "INIT",
@@ -130,16 +188,17 @@ export const AuthProvider = ({ children }) => {
         });
       }
     };
-
+  
     initializeAuth();
   }, []);
+  
 
 
   // SHOW LOADER
   if (!state.isInitialized) return <MatxLoading />;
 
   return (
-    <AuthContext.Provider value={{ ...state, method: "JWT", login, logout, register }}>
+    <AuthContext.Provider value={{ ...state, method: "JWT", login, merchantLogin, logout, register }}>
       {children}
     </AuthContext.Provider>
   );

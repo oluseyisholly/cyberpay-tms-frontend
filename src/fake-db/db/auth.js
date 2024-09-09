@@ -35,6 +35,7 @@ Mock.onPost("/api/auth/login").reply(async (config) => {
   }
 });
 
+
 Mock.onPost("/api/auth/register").reply((config) => {
   try {
     const { email, username } = JSON.parse(config.data);

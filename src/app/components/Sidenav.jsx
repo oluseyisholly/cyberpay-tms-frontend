@@ -6,6 +6,7 @@ import { MatxVerticalNav } from "app/components";
 import useSettings from "app/hooks/useSettings";
 import { navigations } from "app/navigations";
 import useAuth from "app/hooks/useAuth";
+import { merchantNavigations } from "app/merchantNavigation";
 
 // STYLED COMPONENTS
 const StyledScrollBar = styled(Scrollbar)(() => ({
@@ -53,7 +54,7 @@ export default function Sidenav({ children }) {
    // Retrieve user role and user type from session storage
    const userRole = sessionStorage.getItem("userRole");
    const userType = sessionStorage.getItem("userType");
- 
+   const merchantuser = sessionStorage.getItem("merchantuserRole");
      // Filter navigation items based on userRole and userType
   const filteredNavigations = navigations.map(navItem => {
    
@@ -89,14 +90,16 @@ export default function Sidenav({ children }) {
     }
 
     return navItem;
-  }).filter(Boolean); // Remove null values from the array
+  }).filter(Boolean); 
+  // Remove null values from the array
+  const navData = merchantuser === "merchant" ? merchantNavigations : filteredNavigations;
 
 
   return (
     <Fragment>
       <StyledScrollBar options={{ suppressScrollX: true }}>
         {children}
-        <MatxVerticalNav items={filteredNavigations} />
+        <MatxVerticalNav items={navData} />
       </StyledScrollBar>
 
       <LogoutButtonWrapper>

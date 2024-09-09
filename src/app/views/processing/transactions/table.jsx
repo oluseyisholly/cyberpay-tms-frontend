@@ -17,7 +17,8 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
-import { GETTRANSACTION } from "app/auth/Constants";
+import { GETTRANSACTION, GETMERCHANTTRANSACTION } from "app/auth/Constants";
+import apiCallForMerchant2 from "app/utils/merchantapicall2";
 import apiCall2 from "app/utils/apiCall2";
 import {
   showToastError
