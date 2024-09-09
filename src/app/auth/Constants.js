@@ -41,6 +41,7 @@ export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`
 export const EDITKEY= `/Keys/` 
 export const EDITRECEIPT = `/Receipt/`
+export const MODIFYUSER = `/users/`
 
 
 
