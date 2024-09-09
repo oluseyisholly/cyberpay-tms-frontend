@@ -25,7 +25,6 @@ export default function ComparisonChart({ height, color = [] }) {
     try {
       const response = await instance.get(GETGRAPH);
       const responseData = response.data.data;
-      console.log(responseData);
       setStats(responseData);
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get all Terminal";
