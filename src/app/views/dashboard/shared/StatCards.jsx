@@ -11,6 +11,10 @@ import {
   SyncDisabled,
 } from "@mui/icons-material";
 import { Small } from "app/components/Typography";
+import apiCall2 from "app/utils/apiCall2";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import { GETTERMINALSUMMARY } from "app/auth/Constants";
+import { useState, useEffect } from "react";
 
 // STYLED COMPONENTS
 const StyledCard = styled(Card)(({ theme }) => ({
@@ -44,15 +48,47 @@ const Heading = styled("h6")(({ theme }) => ({
 }));
 
 export default function StatCards() {
+ 
+  const [loading, setLoading] = useState(false); 
+
+  const [stats, setStats] = useState({
+    all: 0,
+    blocked: 0,
+    active: 0,
+    inactive: 0,
+  });
+  const getTerminalSummary = async () => {
+    setLoading(true); // Start loading
+    const instance = apiCall2({ useFormData: false });
+    try {
+      const response = await instance.get(GETTERMINALSUMMARY);
+      const responseData = response.data.data
+      setStats({
+        all: responseData.all,
+        active: responseData.active,
+        blocked: responseData.blocked,
+        inactive: responseData.inactive,
+      });
+
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to get all Terminal";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    getTerminalSummary();
+  }, []);
   const cardList = [
-    { name: "Terminals", amount: "3k", Icon: SettingsCell },
-    { name: "Active Terminals", amount: "2k", Icon: SpeakerPhone },
+    { name: "Terminals", amount: stats.all, Icon: SettingsCell },
+    { name: "Active Terminals", amount: stats.active, Icon: SpeakerPhone },
     {
       name: "Inactive Terminals",
-      amount: "8k",
+      amount: stats.inactive,
       Icon: Vibration,
     },
-    { name: "Blocked Terminals", amount: "3k", Icon: SyncDisabled },
+    { name: "Blocked Terminals", amount: stats.blocked, Icon: SyncDisabled },
     // { name: "New Leads", amount: 3050, Icon: Group },
     // { name: "This week Sales", amount: "$80,500", Icon: AttachMoney },
     // { name: "Inventory Status", amount: "8.5% Stock Surplus", Icon: Store },

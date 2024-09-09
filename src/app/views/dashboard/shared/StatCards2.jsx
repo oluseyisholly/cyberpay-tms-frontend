@@ -69,17 +69,17 @@ export default function StatCards2() {
     const instance = apiCall2({ useFormData: false });
     try {
       const response = await instance.get(GETALLTRANSACTIONS);
-     
+      const responseData = response.data.data
       setStats({
-        totalTransactions: response.data.total.count,
-        totalAmount: response.data.total.amount,
-        totalPercentageDiff: response.data.total.percentageDiff,
-        successfulPercentageDiff: response.data.success.percentageDiff,
-        successfulTransactions: response.data.success.count,
-        successfulAmount: response.data.success.amount,
-        failedTransactions: response.data.failed.count,
-        failedAmount: response.data.failed.amount,
-        failedPercentageDiff: response.data.failed.percentageDiff,
+        totalTransactions: responseData.total.count,
+        totalAmount: responseData.total.amount,
+        totalPercentageDiff: responseData.total.percentageDiff,
+        successfulPercentageDiff: responseData.success.percentageDiff,
+        successfulTransactions: responseData.success.count,
+        successfulAmount: responseData.success.amount,
+        failedTransactions: responseData.failed.count,
+        failedAmount: responseData.failed.amount,
+        failedPercentageDiff: responseData.failed.percentageDiff,
       });
 
     } catch (e) {

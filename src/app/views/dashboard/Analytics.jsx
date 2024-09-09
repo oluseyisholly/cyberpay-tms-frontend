@@ -1,14 +1,13 @@
-import { Fragment } from "react";
+import React, { useState, useCallback } from "react";
 import { Card, Grid, styled, useTheme } from "@mui/material";
-// import RowCards from "./shared/RowCards";
 import StatCards from "./shared/StatCards";
 import Campaigns from "./shared/Campaigns";
 import StatCards2 from "./shared/StatCards2";
 import DoughnutChart from "./shared/Doughnut";
-// import UpgradeCard from "./shared/UpgradeCard";
 import TopSellingTable from "./shared/TopSellingTable";
 import ComparisonChart from "../charts/echarts/ComparisonChart";
-
+import DateRangeFilter from "app/components/DateRangeFilter";
+import { Fragment } from "react";
 // STYLED COMPONENTS
 const ContentBox = styled("div")(({ theme }) => ({
   margin: "30px",
@@ -27,33 +26,37 @@ const SubTitle = styled("span")(({ theme }) => ({
   color: theme.palette.text.secondary,
 }));
 
-// const H4 = styled("h4")(({ theme }) => ({
-//   fontSize: "1rem",
-//   fontWeight: "500",
-//   marginBottom: "16px",
-//   textTransform: "capitalize",
-//   color: theme.palette.text.secondary,
-// }));
-
 export default function Analytics() {
-  const { palette } = useTheme();
   const theme = useTheme();
+
+  // State for the selected date range
+  const [dateRange, setDateRange] = useState([]);
+
+  // Handle date range change
+  const handleDateRangeChange = useCallback((dates) => {
+    setDateRange(dates);
+  }, []);
 
   return (
     <Fragment>
       <ContentBox className="analytics">
+        <DateRangeFilter
+          placeholder={["Start Date", "End Date"]}
+          handleChange={handleDateRangeChange}
+          value={dateRange}
+          maxWidth="400px"
+          label="Filter by Date Range"
+        />
+
         <Grid container spacing={3}>
           <Grid item lg={8} md={8} sm={12} xs={12}>
             <StatCards2 />
             <StatCards />
-            {/* <TopSellingTable /> */}
-
-            {/* <H4>Ongoing Projects</H4>
-            <RowCards /> */}
 
             <ComparisonChart
               height="350px"
               color={[theme.palette.primary.dark, theme.palette.primary.light]}
+              dateRange={dateRange} // Pass dateRange to ComparisonChart if needed
             />
           </Grid>
 
@@ -65,28 +68,19 @@ export default function Analytics() {
               <DoughnutChart
                 height="300px"
                 color={[
-                  palette.primary.dark,
-                  palette.primary.main,
-                  palette.primary.light,
+                  theme.palette.primary.dark,
+                  theme.palette.primary.main,
+                  theme.palette.primary.light,
                 ]}
+                dateRange={dateRange} // Pass dateRange to DoughnutChart
               />
 
               <Campaigns />
             </Card>
 
-            {/* <UpgradeCard /> */}
-
-            <TopSellingTable />
+            <TopSellingTable dateRange={dateRange} /> {/* Pass dateRange to TopSellingTable */}
           </Grid>
         </Grid>
-        {/* <Grid container spacing={3}>
-          <Grid item lg={12} md={12} sm={12} xs={12}>
-            <ComparisonChart
-              height="350px"
-              color={[theme.palette.primary.dark, theme.palette.primary.light]}
-            />
-          </Grid>
-        </Grid> */}
       </ContentBox>
     </Fragment>
   );

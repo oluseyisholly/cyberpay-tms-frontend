@@ -31,6 +31,9 @@ export const GETSTOCK = '/stocks/all'
 export const GETCOMMS = '/comms/all' 
 export const GETALLTRANSACTIONS = '/dashboard/transactions'
 export const GETVIRTUALACCOUNT = '/virtual-account/all'
+export const GETTERMINALSUMMARY = '/dashboard/terminal'
+export const GETGRAPH = '/dashboard/graph'
+export const GETCARDTYPE = '/dashboard/cardtype-transactions'
 
 // PATCH
 export const EDITBANK = `/banks/`
