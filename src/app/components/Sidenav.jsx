@@ -58,20 +58,21 @@ export default function Sidenav({ children }) {
   const filteredNavigations = navigations.map(navItem => {
    
     if (navItem.name === "SetUp" && navItem.children) {
-      // If userType is "checker", only show the "Bank Users" page
-      if (userType === "checker") {
-        navItem.children = navItem.children.filter((childItem) =>
-          childItem.name === "Bank Users" ? childItem : null
-        );
-        return navItem; // Return the filtered SetUp module
-      }
+    
       // If userType is "maker", return the entire SetUp module
       if (userType === "maker") {
         return navItem;
       }
       return null; // Other userTypes won't see the SetUp module
     }
-
+    if (navItem.name === "Host Management" && navItem.children) {
+    
+      // If userType is "maker", return the entire SetUp module
+      if (userType === "maker") {
+        return navItem;
+      }
+      return null; // Other userTypes won't see the SetUp module
+    }
     // New logic for "Management" module
     if (navItem.name === "Management" && navItem.children) {
       console.log(navItem.children)
@@ -83,6 +84,9 @@ export default function Sidenav({ children }) {
         }
         return true; // Show other pages to everyone
       });
+    }
+    if (navItem.name === "Pending" && userType !== "checker") {
+      return null; // Hide "Pending" module for non-checkers
     }
 
     return navItem;

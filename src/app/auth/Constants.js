@@ -6,6 +6,8 @@ export const CREATELOGO= '/Logo'
 export const CREATERECEIPT = '/Receipt'
 export const CREATEUSER = '/users/tms-users'
 export const CREATEADMIN = '/users/admin' 
+export const CHANGEPASSWORD = '/users/change-password' 
+
 
 
 // GET

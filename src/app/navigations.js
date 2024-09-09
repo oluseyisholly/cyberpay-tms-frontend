@@ -33,6 +33,15 @@ export const navigations = [
       { name: "Communications", iconText: "SI", path: "/setUp/communications" },
     ],
   },
+  {
+    name: "Pending",
+    icon: "lock",
+    children: [
+      { name: "Terminal", iconText: "SI", path: "/pending/terminal" },
+      { name: "Merchants", iconText: "SI", path: "/pending/merchants" },
+      { name: "Bank Users", iconText: "SI", path: "/pending/bankusers" },
+    ],
+  },
 
   {
     name: "Host Management",
