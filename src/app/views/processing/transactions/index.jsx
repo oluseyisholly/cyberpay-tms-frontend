@@ -1,5 +1,4 @@
 import React from "react";
-// import { Stack } from "@mui/material";
 import { Box, styled } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import TransactionTable from "./table";
@@ -14,6 +13,8 @@ const Container = styled("div")(({ theme }) => ({
 }));
 
 const CallHome = () => {
+  // Determine if the user is a merchant from localStorage
+
   return (
     <Container>
       <Box className="breadcrumb">
@@ -22,17 +23,9 @@ const CallHome = () => {
         />
       </Box>
 
+      {/* Pass isMerchant prop to TransactionTable */}
       <TransactionTable />
 
-      {/* <Stack spacing={3}>
-      <SimpleCard title="Simple Form">
-        <SimpleForm />
-      </SimpleCard>
-
-      <SimpleCard title="stepper form">
-        <StepperForm />
-      </SimpleCard>
-    </Stack> */}
     </Container>
   );
 };

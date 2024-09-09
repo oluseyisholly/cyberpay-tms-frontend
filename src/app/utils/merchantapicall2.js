@@ -56,7 +56,7 @@ export const apiCallForMerchant2 = ({useFormData}) => {
       }
 
       if (error?.response?.status === 401) {
-        localStorage.removeItem("merchanttoken");
+        sessionStorage.removeItem("merchanttoken");
         window.location.replace("/merchant/login");
       }
 

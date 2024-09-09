@@ -50,7 +50,7 @@ export const apiCallForMerchant = ({ useFormData }) => {
       // Handle 401 Unauthorized status for merchant token
       if (error?.response?.status === 401) {
         sessionStorage.removeItem("merchanttoken");  // Remove merchant token on unauthorized access
-        window.location.replace("/merchant-login");  // Redirect merchant to login page
+        window.location.replace("/merchant/login");  // Redirect merchant to login page
       }
 
       // Handle other status codes (e.g., 403, 500) and show a meaningful message
