@@ -28,25 +28,6 @@ export default function CallHomeTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [totalrecords, setTotalRecords] = useState(0);
 
-
-
- 
-  const getCallHome = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCallForMerchant2({ useFormData: false });
-    try {
-      const response = await instance.get(GETMERCHANTTERMINALSTATE);
-      setCallHome(response.data.data);
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all CallHome";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getCallHome();
-  }, []);
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCallForMerchant2({ useFormData: false });

@@ -13,76 +13,28 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCallForMerchant2 from "app/utils/merchantapicall2";
-import { GETMERCHANTBANKTRANSFER} from "app/auth/Constants";
+import { GETMERCHANTTERMINALSTATE, GETMERCHANTTERMINALSTATEREPORT} from "app/auth/Constants";
 import { showToastError} from "app/components/Toast/ToastNotification";
-
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
-
-
-
-export default function RecieptTable() {
+import { saveAs } from "file-saver";
+export default function CallHomeTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
  
-  const [BankTransfer, setBankTransfer] = useState([])
+  const [CallHome, setCallHome] = useState([])
   const [loading, setLoading] = useState(false)
  
-  const [filteredBankTransfer, setFilteredBankTransfer] = useState([]);
+  const [filteredCallHome, setFilteredCallHome] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
   const [totalrecords, setTotalRecords] = useState(0);
 
 
-
- 
-  const getBankTransfer = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCallForMerchant2({ useFormData: false });
-    try {
-      const response = await instance.get(GETMERCHANTBANKTRANSFER);
-      setBankTransfer(response.data.data);
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all BankTransfer";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getBankTransfer();
-  }, []);
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCallForMerchant2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETMERCHANTBANKTRANSFER, {
+        const response = await instance.get(GETMERCHANTTERMINALSTATE, {
             params: {
               per_page,
                 searchQuery,
@@ -92,16 +44,16 @@ export default function RecieptTable() {
             },
         });
 
-        const sortedBankTransfer = response.data.data.sort(
+        const sortedCallhome = response.data.data.sort(
             (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
         );
 
-        setBankTransfer(sortedBankTransfer);
-        setFilteredBankTransfer(sortedBankTransfer);
+        setCallHome(sortedCallhome);
+        setFilteredCallHome(sortedCallhome);
         setTotalRecords(response.data.pageInfo.total)
     } catch (e) {
         const errorMessage =
-            e?.response?.data?.message || "Failed to get Bank Transfers";
+            e?.response?.data?.message || "Failed to get Terminal States";
         showToastError(errorMessage);
     } finally {
         setLoading(false);
@@ -131,7 +83,69 @@ const handleDateRangeFilter = (range) => {
   setDateRange(range);
   handleAllFilter(rowsPerPage, searchTerm, range, page);
 };
-  
+const HandleDownloadCSV = async () => {
+  const instance = apiCallForMerchant2({ useFormData: false });
+  try {
+    const response = await instance.get(GETMERCHANTTERMINALSTATEREPORT, {
+      responseType: 'blob', // This is important for binary data
+    });
+
+    const blob = new Blob([response.data], { type: response.headers['content-type'] });
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'report.xlsx'); 
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } catch (error) {
+    showToastError('Failed to download the file');
+  }
+};
+
+
+// Function to generate CSV content
+const generateCSV = (data) => {
+  const headers = [
+    "S/N",
+    "Id",
+    "Name",
+    "Interval",
+    "IP",
+    "Port",
+    "Download Time",
+    "Available",
+    "Added By",
+    "Date Created",
+    "Name Created",
+    "Date Modified",
+    "Name Modified",
+  ];
+
+  const csvRows = data.map((row, index) => [
+    index + 1,
+    row.id,
+    row.name,
+    row.interval,
+    row.ip,
+    row.port,
+    row.remotedownloadtime,
+    row.ifavailable,
+    row.addedby,
+    row.datecreated,
+    row.namecreated,
+    row.datemodified,
+    row.namemodified,
+  ]);
+
+  // Join headers and data with newlines
+  const csvString = [headers.join(","), ...csvRows.map((row) => row.join(","))].join("\n");
+
+  return csvString;
+};
+
  
 
   return (
@@ -148,8 +162,8 @@ const handleDateRangeFilter = (range) => {
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-          <CustomButton color={"primary"} text={"download csv"} />
-        </div>
+          <CustomButton color={"primary"} text={"Download CSV"} onClick={HandleDownloadCSV} /> {/* CSV Button */}
+          </div>
 
       </StyledTableSection1>
       <Box overflow="auto">
@@ -158,18 +172,17 @@ const handleDateRangeFilter = (range) => {
             <TableRow>
             <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Id</TableCell>
-              <TableCell align="left">Merchant Name</TableCell>
-              <TableCell align="left">Amount</TableCell>
-              <TableCell align="left">Account</TableCell>
-              <TableCell align="left">Bank MerchantId</TableCell>
-              <TableCell align="left">Transfer Client</TableCell>
-              <TableCell align="left">Payer Acc.Name</TableCell>
-              <TableCell align="left">Details</TableCell>
-              <TableCell align="left">Reference</TableCell>
-              <TableCell align="left">Created Date</TableCell>
-              <TableCell align="left">Created Time</TableCell>
-              <TableCell align="left">Paid Date</TableCell>
-              <TableCell align="left">Paid Time</TableCell>
+              <TableCell align="left">Name</TableCell>
+              <TableCell align="left">Interval</TableCell>
+              <TableCell align="left">IP</TableCell>
+              <TableCell align="left">Port</TableCell>
+              <TableCell align="left">Download Time</TableCell>
+              <TableCell align="left">Available</TableCell>
+              <TableCell align="left">Added By</TableCell>
+              <TableCell align="left">Date Created</TableCell>
+              <TableCell align="left">Name Created</TableCell>
+              <TableCell align="left">Date Modified</TableCell>
+              <TableCell align="left">Name Modified</TableCell>
 
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -181,30 +194,29 @@ const handleDateRangeFilter = (range) => {
                   <CircularProgress />
                 </TableCell>
               </TableRow>
-            ) : BankTransfer.length === 0 ? (
+            ) : CallHome.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
               ):
-            (filteredBankTransfer.map((receipt, index) => (
-                <TableRow key={index}>                  <TableCell align="left">{index + 1}</TableCell>
+            (filteredCallHome.map((receipt, index) => (
+                <TableRow key={index}>                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
                   <TableCell align="left">{receipt.id}</TableCell>
                   <TableCell align="left">
-                    {receipt.merchant_name}
+                    {receipt.name}
                   </TableCell>
-                  <TableCell align="left">{receipt.amount}</TableCell>
-                  <TableCell align="left">{receipt.account}</TableCell> 
-                  <TableCell align="left">{receipt.bank_merchant_id}</TableCell>
-                  <TableCell align="left">{receipt.bank_transfer_client}</TableCell>
-                  <TableCell align="left">{receipt.payer_account_name}</TableCell>
-                  <TableCell align="left">{receipt.details}</TableCell>
-                  <TableCell align="left">{receipt.reference}</TableCell>
-                  <TableCell align="left">{receipt.created_at.slice(0,10)}</TableCell>
-                  <TableCell align="left">{receipt.created_at.slice(11,19)}</TableCell>
-                  <TableCell align="left">{receipt.paid_at.slice(0,10)}</TableCell>
-                  <TableCell align="left">{receipt.paid_at.slice(11,19)}</TableCell>
+                  <TableCell align="left">{receipt.interval}</TableCell>
+                  <TableCell align="left">{receipt.ip}</TableCell> 
+                  <TableCell align="left">{receipt.port}</TableCell>
+                  <TableCell align="left">{receipt.remotedownloadtime}</TableCell>
+                  <TableCell align="left">{receipt.ifavailable}</TableCell>
+                  <TableCell align="left">{receipt.addedby}</TableCell>
+                  <TableCell align="left">{receipt.datecreated}</TableCell>
+                  <TableCell align="left">{receipt.namecreated}</TableCell>
+                  <TableCell align="left">{receipt.datemodified}</TableCell>
+                  <TableCell align="left">{receipt.namemodified}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",

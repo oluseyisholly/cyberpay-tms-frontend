@@ -212,12 +212,12 @@ export default function JwtLogin() {
 
                     <Paragraph>
                       Don't have an account?
-                      <NavLink
+                      {/* <NavLink
                         to="/session/signup"
                         style={{ color: theme.palette.primary.main, marginLeft: 5 }}
                       >
                         Register
-                      </NavLink>
+                      </NavLink> */}
                     </Paragraph>
                   </form>
                 )}

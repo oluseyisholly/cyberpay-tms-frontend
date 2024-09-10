@@ -14,8 +14,8 @@ export const merchantNavigations = [
     name: "Management",
     icon: "people",
     children: [
-      { name: "Notification", iconText: "NT", path: "/management/notification" },
-      { name: "Change Password", iconText: "CP", path: "/management/change-password " },
+      // { name: "Notification", iconText: "NT", path: "/management/notification" },
+      { name: "Change Password", iconText: "CP", path: "/merchant/change-password" },
     ],
   },
 ];

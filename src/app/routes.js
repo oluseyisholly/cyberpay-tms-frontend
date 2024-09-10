@@ -22,6 +22,9 @@ const JwtRegister = Loadable(
 const ForgotPassword = Loadable(
   lazy(() => import("app/views/sessions/ForgotPassword"))
 );
+const ForgotMerchantPassword = Loadable(
+  lazy(() => import("app/views/sessions/ForgotMerchantPassword"))
+);
 // E-CHART PAGE
 const AppEchart = Loadable(
   lazy(() => import("app/views/charts/echarts/AppEchart"))
@@ -33,17 +36,17 @@ const Transaction = Loadable(
   lazy(() => import("app/views/processing/transactions"))
 );
 const MerchantTransaction = Loadable(
-  lazy(() => import("app/views/dashboard/merchantDashboard/Merchanttransactions/index"))
+  lazy(() => import("app/views/dashboard/merchantDashboard/processing/Merchanttransactions/index"))
 );
 const CallHome = Loadable(
   lazy(() => import("app/views/processing/callhome"))
 );
-const MerchantCallHome= Loadable(lazy(()=>import ("app/views/dashboard/merchantDashboard/Merchantcallhome/index")))
+const MerchantCallHome= Loadable(lazy(()=>import ("app/views/dashboard/merchantDashboard/processing/Merchantcallhome/index")))
 const BankTransfer = Loadable(
   lazy(() => import("app/views/processing/banktransfer"))
 );
 const MerchantBankTransfer = Loadable(
-  lazy(() => import("app/views/dashboard/merchantDashboard/MerchantBanktransfer/index"))
+  lazy(() => import("app/views/dashboard/merchantDashboard/processing/MerchantBanktransfer/index"))
 );
 const VirtualAccount = Loadable(
   lazy(() => import("app/views/processing/virtualaccount"))
@@ -120,6 +123,9 @@ const AdminUser = Loadable(
 const ChangePassword = Loadable(
   lazy(() => import("app/views/management/changePassword"))
 );
+const ChangemerchantPassword = Loadable(
+  lazy(() => import("app/views/dashboard/merchantDashboard/changePassword"))
+);
 const routes = [
   {
     element: (
@@ -179,6 +185,7 @@ const routes = [
       { path: "/management/users/new" , element: <NewUser /> },
       { path: "/management/admin-users/new" , element: <AdminUser /> },
       { path: "/management/change-password" , element: <ChangePassword /> },
+      { path: "/merchant/change-password" , element: <ChangemerchantPassword/> }
       
 
     ],
@@ -191,6 +198,7 @@ const routes = [
 
   { path: "/session/signup", element: <JwtRegister /> },
   { path: "/session/forgot-password", element: <ForgotPassword /> },
+  { path: "/session/forgot-merchant-password", element: <ForgotMerchantPassword /> },
 
   { path: "/dashboard/default", element: <Navigate to="dashboard/default" /> },
   { path: "*", element: <NotFound /> },
