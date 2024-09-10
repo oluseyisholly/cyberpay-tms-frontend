@@ -38,8 +38,12 @@ const MerchantTransaction = Loadable(
 const CallHome = Loadable(
   lazy(() => import("app/views/processing/callhome"))
 );
+const MerchantCallHome= Loadable(lazy(()=>import ("app/views/dashboard/merchantDashboard/Merchantcallhome/index")))
 const BankTransfer = Loadable(
   lazy(() => import("app/views/processing/banktransfer"))
+);
+const MerchantBankTransfer = Loadable(
+  lazy(() => import("app/views/dashboard/merchantDashboard/MerchantBanktransfer/index"))
 );
 const VirtualAccount = Loadable(
   lazy(() => import("app/views/processing/virtualaccount"))
@@ -158,9 +162,11 @@ const routes = [
       { path: "/setUp/broadcast" , element: <Broadcast /> },
       { path: "/setUp/call-home" , element: <CallHomeSetup /> },
       { path: "/processing/transactions", element: <Transaction /> }, 
-      { path: "/processing/merchanttransactions", element: <MerchantTransaction /> },
+      { path: "processing/merchantTransactions", element: <MerchantTransaction /> },
       { path: "/processing/callhome" , element: <CallHome /> },
+      { path: "processing/merchantCallhome" , element: <MerchantCallHome/> },
       { path: "/processing/banktransfer" , element: <BankTransfer /> },
+      { path: "processing/merchantBankTransfer" , element: <MerchantBankTransfer/> },
       { path: "/processing/virtualaccount" , element: <VirtualAccount /> },
       { path: "/management/users/all" , element: <AllUsers /> },
       { path: "/setUp/upgrade" , element: <Upgrade /> },

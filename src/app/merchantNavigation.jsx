@@ -1,37 +1,21 @@
 export const merchantNavigations = [
   { name: "Dashboard", path: "/merchant-dashboard", icon: "dashboard" },
   {
-    name: "Transactions",
+    name: "Processing",
     icon: "receipt_long",
     children: [
-      { name: "All Transactions", path: "processing/merchanttransactions", iconText: "AT" },
-      { name: "Pending Transactions", path: "/merchant/transactions/pending", iconText: "PT" },
-      { name: "Completed Transactions", path: "/merchant/transactions/completed", iconText: "CT" },
+      { name: "All Transactions", path: "processing/merchantTransactions", iconText: "AT" },
+      { name: "Call Home", path: "processing/merchantCallhome", iconText: "PT" },
+      { name: "Bank Transfer", path: "processing/merchantBankTransfer", iconText: "CT" },
     ],
   },
+ 
   {
-    name: "Inventory",
-    icon: "inventory_2",
+    name: "Management",
+    icon: "people",
     children: [
-      { name: "Products", path: "/merchant/inventory/products", iconText: "P" },
-      { name: "Stock Levels", path: "/merchant/inventory/stock-levels", iconText: "SL" },
-    ],
-  },
-  {
-    name: "Orders",
-    icon: "shopping_cart",
-    children: [
-      { name: "All Orders", path: "/merchant/orders", iconText: "AO" },
-      { name: "Pending Orders", path: "/merchant/orders/pending", iconText: "PO" },
-      { name: "Completed Orders", path: "/merchant/orders/completed", iconText: "CO" },
-    ],
-  },
-  {
-    name: "Settings",
-    icon: "settings",
-    children: [
-      { name: "Profile Settings", path: "/merchant/settings/profile", iconText: "PS" },
-      { name: "Security Settings", path: "/merchant/settings/security", iconText: "SS" },
+      { name: "Notification", iconText: "NT", path: "/management/notification" },
+      { name: "Change Password", iconText: "CP", path: "/management/change-password " },
     ],
   },
 ];
