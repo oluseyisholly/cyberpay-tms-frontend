@@ -132,7 +132,6 @@ export default function BankUsersTable() {
   };
 
 
-  const userType = sessionStorage.getItem("userType");
  
   return (
     <>
@@ -204,12 +203,7 @@ export default function BankUsersTable() {
                     }}
                     align="right"
                   >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                     {userType === "checker" && (
-                        <Button>Verify</Button>
-                     )}
+                  
                   </TableCell>
                 </TableRow>
              ))
@@ -236,11 +230,7 @@ export default function BankUsersTable() {
         onCancel={handleCloseModal} // Close modal on cancel
         children={<AddBankUser onClose={handleCloseModal} />}
       />
-      <CustomModal
-        isModalOpen={openAddBankUsers}
-        onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddBankUser onClose={handleCloseModal} />}
-      />
+      
 
     </>
   );

@@ -11,7 +11,11 @@ export const CHANGEMERCHANTPASSWORD = '/merchants/change-password'
 export const FORGOTPASSWORD = '/users/forgot-password'
 export const FORGOTMERCHANTPASSWORD = '/merchants/forgot-password'
 export const LOGIN = '/users/login' 
-export const MERCHANTLOGIN = '/merchants/login' 
+export const MERCHANTLOGIN = '/merchants/login' ;
+export const MERCHANTSVERIFY = '/merchants/verify';
+export const MERCHANTSACTIVATE = '/merchants/activate';
+export const CREATEMERCHANTS = '/merchants'; 
+
 
 
 // GET
@@ -24,7 +28,7 @@ export const GETTRANSACTION = '/transactions/all';
 export const GETMERCHANTTRANSACTION = '/transactions/merchant/all'; 
 export const GETTRANSACTIONREPORT = 'transactions/report';
 export const GETMERCHANTTRANSACTIONREPORT = '/transactions/merchant/report'; 
-export const GETMERCHANTS = '/merchants/all'; 
+export const GETMERCHANTS = '/merchants/all';
 export const GETPENDINGMERCHANTS = '/merchants/pending';
 export const GETUSERS = 'users/all'
 export const GETPENDINGUSERS = '/users/bankUsers/pending' 
@@ -42,7 +46,7 @@ export const GETAUDITTRAIL = '/audit-trails/all'
 export const GETBROADCAST = '/broadcasts/all' 
 export const GETUPGRADE = '/Upgrade/all'
 export const GETTERMINAL = '/terminal/all'
-export const GETPENDINGTERMINAL = '/terminal/merchants/all' 
+export const GETPENDINGTERMINAL = '/terminal/pending' 
 export const GETSTOCK = '/stocks/all'
 export const GETCOMMS = '/comms/all'
 export const GETALLTRANSACTIONS = '/dashboard/transactions'

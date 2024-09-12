@@ -5,6 +5,7 @@ import {
   TableBody,
   TableCell,
   TableHead,
+  IconButton,
   TablePagination,
   CircularProgress,
 } from "@mui/material";
@@ -13,15 +14,14 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETPENDINGMERCHANTS } from "app/auth/Constants";
+import { GETPENDINGMERCHANTS, MERCHANTSVERIFY } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
 
 
-
 export default function PendingMerchantsTable() {
-  const [openAddPendingMerchants, setOpenAddPendingMerchants] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [PendingMerchants, setPendingMerchants] = useState([])
@@ -117,7 +117,27 @@ export default function PendingMerchantsTable() {
     saveAs(blob, "PendingMerchants.csv");
   };
  
-
+  const VerifyMerchant = async (merchantId, active, email, username) => {
+    const instance = apiCall({ useFormData: false });
+  
+    try {
+      const response = await instance.post(MERCHANTSVERIFY, {
+        id: merchantId,
+        active: active,
+        email: email,
+        username: username,
+      });
+  
+      if (response.status === 200) {
+        showToastSuccess("Merchant verified successfully");
+        // Reload the merchant list to update the status
+        handleAllFilter(rowsPerPage, searchTerm, dateRange);
+      }
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to activate merchant";
+      showToastError(errorMessage);
+    }
+  };
  
  
   return (
@@ -141,28 +161,21 @@ export default function PendingMerchantsTable() {
           onClick={() => generateCSV(filteredPendingMerchants)}
         />
         </div>
-        <CustomButton
-          color={"primary"}
-          text={"ADD PendingMerchants"}
-          onClick={() => setOpenAddPendingMerchants(true)}
-        />
+       
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
             <TableCell align="left">S/N</TableCell>
-              <TableCell align="left">Comms. Type</TableCell>
-              <TableCell align="left">Name</TableCell>
-              <TableCell align="left">UserName</TableCell>
-              <TableCell align="left">Gateway</TableCell>
-              <TableCell align="left">IP</TableCell>
-              <TableCell align="left">Port</TableCell>
-              <TableCell align="left">IP Mode</TableCell>
-              <TableCell align="left">APN</TableCell>
-              <TableCell align="left">Remarks</TableCell>
-              <TableCell align="left">Created at</TableCell>
-              <TableCell align="left">Added by</TableCell>
+              <TableCell align="left">MerchantID</TableCell>
+              <TableCell align="left">Business Name</TableCell>
+              <TableCell align="left">Email</TableCell>
+              <TableCell align="left">NIN</TableCell>
+              <TableCell align="left">BVN</TableCell>
+              <TableCell align="left">Status</TableCell>
+              <TableCell align="left">Actions</TableCell>
+
               <TableCell width={"20px"}></TableCell>
               
             </TableRow>
@@ -181,20 +194,16 @@ export default function PendingMerchantsTable() {
               </TableCell>
             </TableRow>
             ) : (
-            filteredPendingMerchants.map((Communication, index) => (
+            filteredPendingMerchants.map((merchant, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Communication.commstype}</TableCell>
-                  <TableCell align="left">{Communication.name}</TableCell>
-                  <TableCell align="left">{Communication.username}</TableCell>
-                  <TableCell align="left">{Communication.gateway}</TableCell>
-                  <TableCell align="left">{Communication.ip}</TableCell>
-                  <TableCell align="left">{Communication.port}</TableCell>
-                  <TableCell align="left">{Communication.ipmode}</TableCell>
-              <TableCell align="left">{Communication.apn}</TableCell>
-              <TableCell align="left">{Communication.remarks}</TableCell>
-              <TableCell align="left">{Communication.datecreated}</TableCell>
-              <TableCell align="left">{Communication.addedby}</TableCell>
+                  <TableCell align="left">{merchant.merchantid}</TableCell>
+                  <TableCell align="left">{merchant.fullname}</TableCell>
+                  <TableCell align="left">{merchant.email}</TableCell>
+                  <TableCell align="left">{merchant.businessname}</TableCell>
+                  <TableCell align="left">{merchant.nin}</TableCell>
+                  <TableCell align="left">{merchant.bvn}</TableCell>
+                  <TableCell align="left">{merchant.status}</TableCell>
              
                   <TableCell
                     sx={{
@@ -205,6 +214,19 @@ export default function PendingMerchantsTable() {
                     align="right"
                   >
                    
+                  </TableCell>
+                  <TableCell align="left">
+                  <IconButton
+                    onClick={() =>
+                      VerifyMerchant(merchant.id, merchant.active, merchant.email, merchant.username)
+                    }
+                  >
+                    {merchant.status === "approved" ? (
+                      <CustomButton color="error" text="Reject" />
+                    ) : (
+                      <CustomButton color="primary" text="Verify" />
+                    )}
+                  </IconButton>
                   </TableCell>
                 </TableRow>
              ))

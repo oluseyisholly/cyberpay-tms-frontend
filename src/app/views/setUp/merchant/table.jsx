@@ -16,41 +16,12 @@ import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddMerchant from "./add";
 import apiCall2 from "app/utils/apiCall2";
-import { GETMERCHANTS } from "app/auth/Constants";
-import { showToastError} from "app/components/Toast/ToastNotification";
+import apiCall from "app/utils/apiCall";
+import { GETMERCHANTS, MERCHANTSACTIVATE } from "app/auth/Constants";
+import { showToastError, showToastSuccess} from "app/components/Toast/ToastNotification";
+import { CheckCircle } from "@mui/icons-material";
 
-const merchant = [
-  {
-    id: "1",
-    fullname: "TMS Merchant",
-    email: "tmsmerchant@gmail.com",
-    businessName: "TMS Merchant",
-    nin: "",
-    bvn: "123",
-    merchantId: "0000",
-    status: "approved",
-  },
-  {
-    id: "1",
-    fullname: "TMS Merchant",
-    email: "tmsmerchant@gmail.com",
-    businessName: "TMS Merchant",
-    nin: "",
-    bvn: "123",
-    merchantId: "0000",
-    status: "approved",
-  },
-  {
-    id: "1",
-    fullname: "TMS Merchant",
-    email: "tmsmerchant@gmail.com",
-    businessName: "TMS Merchant",
-    nin: "",
-    bvn: "123",
-    merchantId: "0000",
-    status: "approved",
-  },
-];
+
 
 export default function MerchantTable() {
   const [page, setPage] = useState(0);
@@ -59,22 +30,36 @@ export default function MerchantTable() {
   const [openEditMerchant, setOpenEditMerchant] = useState(false);
   const [loading, setLoading] = useState(false)
   const [merchants, setMerchants] = useState([])
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState([null, null]);
+  const [totalrecords, setTotalRecords] = useState(0);
+
   const [selectedmerchants, setSelectedMerchants] = useState(null);
 
-  const handleChangePage = (_, newPage) => {
-    setPage(newPage);
-  };
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
-  const getMerchants = async () => {
+
+  
+  const getMerchants = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
     try {
-      const response = await instance.get(GETMERCHANTS);
-      setMerchants(response.data.data);
+      const response = await instance.get(GETMERCHANTS,
+        {
+          params: {
+            per_page,
+              searchQuery,
+              startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+              endDate: dateRange[1]?.format("YYYY-MM-DD"),
+              page: page + 1, // API might expect a 1-based index for pages
+          },
+      }
+      );
+      const sortedMerchants =response.data.data.sort(
+        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
+      );
+      setMerchants(sortedMerchants);
+      setTotalRecords(response.data.pageInfo.total)
+
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get all merchants";
       showToastError(errorMessage);
@@ -83,30 +68,75 @@ export default function MerchantTable() {
     }
   };
   useEffect(() => {
-    getMerchants();
-  }, []);
+    getMerchants(rowsPerPage, searchTerm, dateRange);
+  }, [rowsPerPage, searchTerm, dateRange]);
+
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    getMerchants(rowsPerPage, term, dateRange);
+  };
+
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    getMerchants(rowsPerPage, searchTerm, range);
+  };
+
+  const handleChangePage = (_, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+
+    // Fetch data with updated rowsPerPage
+    getMerchants(newRowsPerPage, searchTerm, dateRange);
+  };
   const handleCloseModal = () => {
     setOpenAddMerchant(false);
     setOpenEditMerchant(false);
     getMerchants();
   };
 
-  const handleEditMerchants = (key) => {
-    setSelectedMerchants(key);
-    setOpenEditMerchant(true);
-  };
 
- 
+
+  const ActivateMerchant = async (merchantId, active, email, username) => {
+    const instance = apiCall({ useFormData: false });
+  
+    try {
+      const response = await instance.post(MERCHANTSACTIVATE, {
+        id: merchantId,
+        active: active,
+        email: email,
+        username: username,
+      });
+  
+      if (response.status === 200) {
+        showToastSuccess("Merchant verified successfully");
+        // Reload the merchant list to update the status
+        getMerchants(rowsPerPage, searchTerm, dateRange);
+      }
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to activate merchant";
+      showToastError(errorMessage);
+    }
+  };
+  
 
   return (
     <>
       <StyledTableSection1>
         <div>
-          #<DateRangeFilter maxWidth={"250px"} />
-          <CustomSearchInput
+        <DateRangeFilter
+              maxWidth={"250px"}
+              value={dateRange}
+              handleChange={handleDateRangeFilter}
+            />          
+            <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
-              console.log(e.target.value);
+              handleSearch(e.target.value);
             }}
           />
           <CustomButton color={"primary"} text={"download csv"} />
@@ -129,6 +159,7 @@ export default function MerchantTable() {
               <TableCell align="left">BVN</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
               <TableCell align="left">Status</TableCell>
+              <TableCell align="left">Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
@@ -156,7 +187,7 @@ export default function MerchantTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton onClick={() => setOpenEditMerchant(true)}>
+                    {/* <IconButton onClick={() => setOpenEditMerchant(true)}>
                       <Icon color="red" fontSize="medium">
                         {"edit"}
                       </Icon>
@@ -165,7 +196,20 @@ export default function MerchantTable() {
                       <Icon color="red" fontSize="medium">
                         {"delete"}
                       </Icon>
-                    </IconButton>
+                    </IconButton> */}
+                  </TableCell>
+                  <TableCell align="left">
+                  <IconButton
+                    onClick={() =>
+                      ActivateMerchant(merchant.id, merchant.active, merchant.email, merchant.username)
+                    }
+                  >
+                    {merchant.active === true ? (
+                      <CustomButton color="error" text="Block" />
+                    ) : (
+                      <CustomButton color="primary" text="Activate" />
+                    )}
+                  </IconButton>
                   </TableCell>
                 </TableRow>
               ))}
@@ -177,7 +221,7 @@ export default function MerchantTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={merchant.length}
+          count={merchants.length}
           onPageChange={handleChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={handleChangeRowsPerPage}
@@ -202,7 +246,7 @@ export default function MerchantTable() {
         onCancel={() => setOpenEditMerchant(false)}
         children={
           <>
-            <AddMerchant editable={true} />
+            <AddMerchant onClose={handleCloseModal} />
           </>
         }
       />
