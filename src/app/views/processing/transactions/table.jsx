@@ -17,7 +17,7 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
-import { GETTRANSACTION } from "app/auth/Constants";
+import { GETTRANSACTION, GETTRANSACTIONREPORT } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import {
   showToastError
@@ -144,54 +144,80 @@ const handleDateRangeFilter = (range) => {
     setTransactionData(data);
     setOpenViewTransactions(true);
   };
-
-  const generateCSV = (transactions) => {
-    const headers = [
-      "Transaction Id",
-      "Date/Time",
-      "Mid",
-      "Tid",
-      "Merchant Name",
-      "Pan",
-      "Amount",
-      "Transaction Status",
-      "Response",
-      "RRN",
-      "AuthCode",
-      "Card Expiry",
-      "Issuing Bank",
-      "Stan",
-      "Host",
-      "Payment Method",
-    ];
-
-    const rows = transactions.map((transaction) => [
-      transaction.txn_id,
-      transaction.date_trans,
-      transaction.merchant_id,
-      transaction.terminal_id,
-      transaction.merchantname,
-      transaction.masked_pan,
-      transaction.amount,
-      transaction.transactionstatus,
-      transaction.response_code,
-      transaction.rrn,
-      transaction.auth_code,
-      transaction.card_expiry,
-      transaction.issuingbank,
-      transaction.stan,
-      transaction.tap,
-      transaction.paymentmethod,
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.join(",")),
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, "transactions.csv");
+  const HandleDownloadCSV = async () => {
+    const instance = apiCall2({ useFormData: false }); // Use the same instance you used to fetch transactions
+    try {
+      const response = await instance.get(GETTRANSACTIONREPORT, {
+        params: {
+          searchQuery: searchTerm,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"),
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+        },
+        responseType: "blob", // Set responseType to blob to handle binary data (CSV)
+      });
+  
+      const blob = new Blob([response.data], { type: response.headers['content-type'] });
+      const url = window.URL.createObjectURL(blob);
+      
+      // Download the file with a relevant filename
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `transactions_${new Date().toISOString()}.csv`);
+      
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      showToastError("Failed to download the CSV file");
+    }
   };
+  // const generateCSV = (transactions) => {
+  //   const headers = [
+  //     "Transaction Id",
+  //     "Date/Time",
+  //     "Mid",
+  //     "Tid",
+  //     "Merchant Name",
+  //     "Pan",
+  //     "Amount",
+  //     "Transaction Status",
+  //     "Response",
+  //     "RRN",
+  //     "AuthCode",
+  //     "Card Expiry",
+  //     "Issuing Bank",
+  //     "Stan",
+  //     "Host",
+  //     "Payment Method",
+  //   ];
+
+  //   const rows = transactions.map((transaction) => [
+  //     transaction.txn_id,
+  //     transaction.date_trans,
+  //     transaction.merchant_id,
+  //     transaction.terminal_id,
+  //     transaction.merchantname,
+  //     transaction.masked_pan,
+  //     transaction.amount,
+  //     transaction.transactionstatus,
+  //     transaction.response_code,
+  //     transaction.rrn,
+  //     transaction.auth_code,
+  //     transaction.card_expiry,
+  //     transaction.issuingbank,
+  //     transaction.stan,
+  //     transaction.tap,
+  //     transaction.paymentmethod,
+  //   ]);
+
+  //   const csvContent = [
+  //     headers.join(","),
+  //     ...rows.map((row) => row.join(",")),
+  //   ].join("\n");
+
+  //   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  //   saveAs(blob, "transactions.csv");
+  // };
 
   return (
     <>
@@ -219,7 +245,7 @@ const handleDateRangeFilter = (range) => {
         <CustomButton
           color={"primary"}
           text={"download csv"}
-          onClick={() => generateCSV(filteredTransactions)}
+          onClick={HandleDownloadCSV}
         />
       </Box>
       <Box overflow="auto">

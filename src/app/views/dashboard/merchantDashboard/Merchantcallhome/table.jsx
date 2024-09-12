@@ -83,67 +83,36 @@ const handleDateRangeFilter = (range) => {
   handleAllFilter(rowsPerPage, searchTerm, range, page);
 };
 const HandleDownloadCSV = async () => {
-  const instance = apiCallForMerchant2({ useFormData: false });
+  const instance = apiCallForMerchant2({ useFormData: false }); // Use the same instance you used to fetch transactions
   try {
     const response = await instance.get(GETMERCHANTTERMINALSTATEREPORT, {
-      responseType: 'blob', // This is important for binary data
+      params: {
+        searchQuery: searchTerm,
+        startDate: dateRange[0]?.format("YYYY-MM-DD"),
+        endDate: dateRange[1]?.format("YYYY-MM-DD"),
+      },
+      responseType: "blob", // Set responseType to blob to handle binary data (CSV)
     });
 
     const blob = new Blob([response.data], { type: response.headers['content-type'] });
     const url = window.URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
+    
+    // Download the file with a relevant filename
+    const link = document.createElement("a");
     link.href = url;
-    link.setAttribute('download', 'report.xlsx'); 
-
+    link.setAttribute("download", `terminalState_${new Date().toISOString()}.csv`);
+    
     document.body.appendChild(link);
     link.click();
     link.remove();
   } catch (error) {
-    showToastError('Failed to download the file');
+    showToastError("Failed to download the CSV file");
   }
 };
 
 
 // Function to generate CSV content
-const generateCSV = (data) => {
-  const headers = [
-    "S/N",
-    "Id",
-    "Name",
-    "Interval",
-    "IP",
-    "Port",
-    "Download Time",
-    "Available",
-    "Added By",
-    "Date Created",
-    "Name Created",
-    "Date Modified",
-    "Name Modified",
-  ];
 
-  const csvRows = data.map((row, index) => [
-    index + 1,
-    row.id,
-    row.name,
-    row.interval,
-    row.ip,
-    row.port,
-    row.remotedownloadtime,
-    row.ifavailable,
-    row.addedby,
-    row.datecreated,
-    row.namecreated,
-    row.datemodified,
-    row.namemodified,
-  ]);
-
-  // Join headers and data with newlines
-  const csvString = [headers.join(","), ...csvRows.map((row) => row.join(","))].join("\n");
-
-  return csvString;
-};
 
  
 

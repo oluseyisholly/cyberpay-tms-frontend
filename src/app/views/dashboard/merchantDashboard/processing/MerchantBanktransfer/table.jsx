@@ -13,7 +13,7 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCallForMerchant2 from "app/utils/merchantapicall2";
-import { GETMERCHANTBANKTRANSFER} from "app/auth/Constants";
+import { GETMERCHANTBANKTRANSFER, GETMERCHANTBANKTRANSFERREPORT} from "app/auth/Constants";
 import { showToastError} from "app/components/Toast/ToastNotification";
 
 // STYLED COMPONENT
@@ -117,7 +117,33 @@ const handleDateRangeFilter = (range) => {
   handleAllFilter(rowsPerPage, searchTerm, range, page);
 };
   
- 
+const HandleDownloadCSV = async () => {
+  const instance = apiCallForMerchant2({ useFormData: false }); // Use the same instance you used to fetch transactions
+  try {
+    const response = await instance.get(GETMERCHANTBANKTRANSFERREPORT, {
+      params: {
+        searchQuery: searchTerm,
+        startDate: dateRange[0]?.format("YYYY-MM-DD"),
+        endDate: dateRange[1]?.format("YYYY-MM-DD"),
+      },
+      responseType: "blob", // Set responseType to blob to handle binary data (CSV)
+    });
+
+    const blob = new Blob([response.data], { type: response.headers['content-type'] });
+    const url = window.URL.createObjectURL(blob);
+    
+    // Download the file with a relevant filename
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `bankTransfer_${new Date().toISOString()}.csv`);
+    
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } catch (error) {
+    showToastError("Failed to download the CSV file");
+  }
+};
 
   return (
     <>
@@ -133,7 +159,7 @@ const handleDateRangeFilter = (range) => {
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-          <CustomButton color={"primary"} text={"download csv"} />
+          <CustomButton color={"primary"} text={"download csv"} onClick={HandleDownloadCSV}/>
         </div>
 
       </StyledTableSection1>
