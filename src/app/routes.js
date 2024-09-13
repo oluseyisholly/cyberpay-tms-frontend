@@ -25,6 +25,8 @@ const ForgotPassword = Loadable(
 const ForgotMerchantPassword = Loadable(
   lazy(() => import("app/views/sessions/ForgotMerchantPassword"))
 );
+const CreatePassword = Loadable(lazy(() => import("app/views/sessions/CreateUserPassword")));
+const CreateMerchantPassword = Loadable(lazy(() => import("app/views/dashboard/merchantDashboard/sessions/CreateMerchantPassword")));
 // E-CHART PAGE
 const AppEchart = Loadable(
   lazy(() => import("app/views/charts/echarts/AppEchart"))
@@ -199,7 +201,8 @@ const routes = [
   { path: "/session/signup", element: <JwtRegister /> },
   { path: "/session/forgot-password", element: <ForgotPassword /> },
   { path: "/session/forgot-merchant-password", element: <ForgotMerchantPassword /> },
-
+  { path: "/session/create-password", element: <CreatePassword /> },
+  { path: "/session/create-merchant-password", element: <CreateMerchantPassword /> },
   { path: "/dashboard/default", element: <Navigate to="dashboard/default" /> },
   { path: "*", element: <NotFound /> },
 ];

@@ -101,13 +101,13 @@ export default function MerchantTable() {
 
 
 
-  const ActivateMerchant = async (merchantId, active, email, username) => {
+  const ActivateMerchant = async (merchantId, action, email, username) => {
     const instance = apiCall({ useFormData: false });
   
     try {
       const response = await instance.post(MERCHANTSACTIVATE, {
         id: merchantId,
-        active: active,
+        active: action,
         email: email,
         username: username,
       });
@@ -151,6 +151,7 @@ export default function MerchantTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
+            <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>
@@ -168,6 +169,7 @@ export default function MerchantTable() {
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .map((merchant, index) => (
                 <TableRow key={index}>
+                  <TableCell align="left">{index + 1}</TableCell>
                   <TableCell align="left">{merchant.id}</TableCell>
                   <TableCell align="left">{merchant.fullname}</TableCell>
                   <TableCell align="left">{merchant.email}</TableCell>
