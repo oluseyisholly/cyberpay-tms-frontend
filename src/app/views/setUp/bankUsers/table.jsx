@@ -33,28 +33,8 @@ export default function BankUsersTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [filteredBankUsers, setFilteredBankUsers] = useState([]);
 
-  const getBankUsers = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETUSERS);
-      const sortedBankUsers = response.data.data.sort(
-        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
-      );
-      setBankUsers(sortedBankUsers);
-      setFilteredBankUsers(sortedBankUsers);
-
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all BankUserss";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getBankUsers();
-  }, []);
-
+ 
+ 
   const [totalrecords, setTotalRecords] = useState(0);
 
  
@@ -148,7 +128,7 @@ export default function BankUsersTable() {
   const handleCloseModal = () => {
     setOpenAddBankUsers(false);
     setOpenAddBankUsers(false);
-    getBankUsers();
+    handleAllFilter()
   };
 
 
@@ -161,7 +141,7 @@ export default function BankUsersTable() {
             <DateRangeFilter
               maxWidth={"250px"}
               value={dateRange}
-              onChange={handleDateRangeFilter}
+              handleChange={handleDateRangeFilter}
             />
           <CustomSearchInput
             maxWidth={"300px"}

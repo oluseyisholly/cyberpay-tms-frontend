@@ -176,7 +176,7 @@ export default function MerchantLogin() {
                       </FlexBox>
 
                       <NavLink
-                        to="/session/forgot-password"
+                        to="/session/forgot-merchant-password"
                         style={{ color: theme.palette.primary.main }}
                       >
                         Forgot password?
@@ -195,12 +195,12 @@ export default function MerchantLogin() {
 
                     <Paragraph>
                       Don't have an account?
-                      <NavLink
+                      {/* <NavLink
                         to="/session/signup"
                         style={{ color: theme.palette.primary.main, marginLeft: 5 }}
                       >
                         Register
-                      </NavLink>
+                      </NavLink> */}
                     </Paragraph>
                   </form>
                 )}

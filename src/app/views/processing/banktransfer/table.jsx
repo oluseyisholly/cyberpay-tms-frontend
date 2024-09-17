@@ -61,22 +61,7 @@ export default function RecieptTable() {
 
 
  
-  const getBankTransfer = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETBANKTRANSFER);
-      setBankTransfer(response.data.data);
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all BankTransfer";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getBankTransfer();
-  }, []);
+ 
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });

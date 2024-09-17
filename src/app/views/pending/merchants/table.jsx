@@ -13,7 +13,7 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETCOMMS } from "app/auth/Constants";
+import { GETPENDINGMERCHANTS } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
@@ -30,40 +30,15 @@ export default function PendingMerchantsTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [filteredPendingMerchants, setFilteredPendingMerchants] = useState([]);
 
-  const getPendingMerchants = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETCOMMS);
-      const sortedPendingMerchants = response.data.data.sort(
-        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
-      );
-      setPendingMerchants(sortedPendingMerchants);
-      setFilteredPendingMerchants(sortedPendingMerchants);
-
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all PendingMerchantss";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getPendingMerchants();
-  }, []);
-
+ 
   const [totalrecords, setTotalRecords] = useState(0);
 
- 
-
-
- 
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETCOMMS, {
+        const response = await instance.get(GETPENDINGMERCHANTS, {
             params: {
               per_page,
                 searchQuery,
@@ -152,7 +127,7 @@ export default function PendingMerchantsTable() {
             <DateRangeFilter
               maxWidth={"250px"}
               value={dateRange}
-              onChange={handleDateRangeFilter}
+              handleChange={handleDateRangeFilter}
             />
           <CustomSearchInput
             maxWidth={"300px"}

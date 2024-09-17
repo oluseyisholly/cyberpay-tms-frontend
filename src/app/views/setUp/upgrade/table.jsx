@@ -73,27 +73,7 @@ export default function UpgradeTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [filteredUpgrade, setFilteredUpgrade] = useState([]);
 
-  const getUpgrade = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETUPGRADE);
-      const sortedUpgrade = response.data.data.sort(
-        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
-      );
-      setUpgrade(sortedUpgrade);
-      setFilteredUpgrade(sortedUpgrade);
-
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all Upgrades";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getUpgrade();
-  }, []);
+ 
 
   const [totalrecords, setTotalRecords] = useState(0);
 
@@ -187,7 +167,7 @@ export default function UpgradeTable() {
   const handleCloseModal = () => {
     setOpenAddUpgrade(false);
     setOpenEditUpgrade(false);
-    getUpgrade();
+    handleAllFilter();
   };
 
   const handleEditUpgrade = (key) => {
@@ -222,7 +202,7 @@ export default function UpgradeTable() {
             <DateRangeFilter
               maxWidth={"250px"}
               value={dateRange}
-              onChange={handleDateRangeFilter}
+              handleChange={handleDateRangeFilter}
             />
           <CustomSearchInput
             maxWidth={"300px"}

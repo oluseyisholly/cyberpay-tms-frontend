@@ -64,23 +64,7 @@ export default function AllUsersTable() {
   const [filteredUsers, setFilteredUsers] = useState([])
   const [usersToDelete, setUsersToDelete] = useState(null)
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
-  const getUsers = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETUSERS);
-      setUsers(response.data.data);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Users";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getUsers();
-  }, []);
+
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -145,7 +129,7 @@ export default function AllUsersTable() {
     try {
       await instance.delete(`${DELETEUSER}${usersToDelete}`);
       showToastSuccess("Host deleted successfully");
-      getUsers(); // Refresh data after deletion
+      handleAllFilter(); // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Userss";
       showToastError(errorMessage);
