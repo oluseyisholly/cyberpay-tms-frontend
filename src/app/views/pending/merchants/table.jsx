@@ -117,13 +117,13 @@ export default function PendingMerchantsTable() {
     saveAs(blob, "PendingMerchants.csv");
   };
  
-  const VerifyMerchant = async (merchantId, active, email, username) => {
+  const VerifyMerchant = async (merchantId, action, email, username) => {
     const instance = apiCall({ useFormData: false });
   
     try {
       const response = await instance.post(MERCHANTSVERIFY, {
         id: merchantId,
-        active: active,
+        active: action,
         email: email,
         username: username,
       });
@@ -218,7 +218,7 @@ export default function PendingMerchantsTable() {
                   <TableCell align="left">
                   <IconButton
                     onClick={() =>
-                      VerifyMerchant(merchant.id, merchant.active, merchant.email, merchant.username)
+                      VerifyMerchant(merchant.id, merchant.status, merchant.email, merchant.username)
                     }
                   >
                     {merchant.status === "approved" ? (
