@@ -15,6 +15,8 @@ export const FORGOTMERCHANTPASSWORD = '/merchants/forgot-password'
 export const LOGIN = '/users/login' 
 export const MERCHANTLOGIN = '/merchants/login' ;
 export const MERCHANTSVERIFY = '/merchants/verify';
+export const CREATEBANKUSERS = '/users/bank-users';
+export const BANKUSERSVERIFY = '/users/bank-users/verify';
 export const MERCHANTSACTIVATE = '/merchants/activate';
 export const CREATEMERCHANTS = '/merchants'; 
 
