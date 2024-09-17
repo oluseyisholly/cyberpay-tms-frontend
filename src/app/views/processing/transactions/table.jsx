@@ -17,8 +17,7 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
-import { GETTRANSACTION, GETMERCHANTTRANSACTION } from "app/auth/Constants";
-import apiCallForMerchant2 from "app/utils/merchantapicall2";
+import { GETTRANSACTION } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import {
   showToastError
@@ -82,13 +81,15 @@ export default function TransactionTable() {
   const [totalrecords, setTotalRecords] = useState(0);
 
  
+ 
 
 
  
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+    
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
-
+    
     try {
         const response = await instance.get(GETTRANSACTION, {
             params: {

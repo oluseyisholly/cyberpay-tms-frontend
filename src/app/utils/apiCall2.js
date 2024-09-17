@@ -57,7 +57,7 @@ export const apiCall2 = ({useFormData}) => {
       }
 
       if (error?.response?.status === 401) {
-        localStorage.removeItem("token");
+        sessionStorage.removeItem("token");
         window.location.replace("/");
       }
 

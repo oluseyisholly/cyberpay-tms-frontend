@@ -4,7 +4,7 @@ export const merchantNavigations = [
     name: "Transactions",
     icon: "receipt_long",
     children: [
-      { name: "All Transactions", path: "/merchant/transactions", iconText: "AT" },
+      { name: "All Transactions", path: "processing/merchanttransactions", iconText: "AT" },
       { name: "Pending Transactions", path: "/merchant/transactions/pending", iconText: "PT" },
       { name: "Completed Transactions", path: "/merchant/transactions/completed", iconText: "CT" },
     ],

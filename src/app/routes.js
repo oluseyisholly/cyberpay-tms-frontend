@@ -32,6 +32,9 @@ const MerchantAnalytics = Loadable(lazy(() => import("app/views/dashboard/mercha
 const Transaction = Loadable(
   lazy(() => import("app/views/processing/transactions"))
 );
+const MerchantTransaction = Loadable(
+  lazy(() => import("app/views/dashboard/merchantDashboard/Merchanttransactions/index"))
+);
 const CallHome = Loadable(
   lazy(() => import("app/views/processing/callhome"))
 );
@@ -154,7 +157,8 @@ const routes = [
       { path: "/setUp/logo" , element: <Logo /> },
       { path: "/setUp/broadcast" , element: <Broadcast /> },
       { path: "/setUp/call-home" , element: <CallHomeSetup /> },
-      { path: "/processing/transactions", element: <Transaction /> },
+      { path: "/processing/transactions", element: <Transaction /> }, 
+      { path: "/processing/merchanttransactions", element: <MerchantTransaction /> },
       { path: "/processing/callhome" , element: <CallHome /> },
       { path: "/processing/banktransfer" , element: <BankTransfer /> },
       { path: "/processing/virtualaccount" , element: <VirtualAccount /> },
