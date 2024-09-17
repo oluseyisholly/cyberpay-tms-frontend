@@ -11,7 +11,6 @@ export const navigations = [
       },
       { name: "Call Home", iconText: "SI", path: "/processing/callhome" },
       { name: "Bank Transfer", iconText: "SI", path: "/processing/banktransfer" },
-      { name: "Virtual Account", iconText: "SI", path: "/processing/virtualaccount" },
 
     ],
   },
@@ -26,6 +25,7 @@ export const navigations = [
       { name: "Merchants", iconText: "SI", path: "/setUp/merchants"},
       { name: "Logo", iconText: "SI", path: "/setUp/logo" },
       { name: "Bank", iconText: "SI", path: "/setUp/bank" },
+      { name: "Virtual Account", iconText: "SI", path: "/processing/virtualaccount" },
       { name: "Call Home", iconText: "SI", path: "/setUp/call-home" },
       { name: "BroadCast", iconText: "SI", path: "/setUp/broadcast" },
       { name: "Upgrade", iconText: "SI", path: "/setUp/upgrade " },

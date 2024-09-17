@@ -7,8 +7,11 @@ import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
-
-
+import { CREATEMERCHANTS } from "app/auth/Constants";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { useState } from "react";
+import { LoadingButton } from "@mui/lab";
 
 const StyledFormBody = styled("div")(() => ({
     display: "grid",
@@ -16,8 +19,7 @@ const StyledFormBody = styled("div")(() => ({
     columnGap: "30px",
     gridTemplateColumns: "repeat(2, 1fr)",
     marginBlock: "30px",
-  
-  }));
+}));
 
 const StyledButtonWrapper = styled("div")(() => ({
   display: "flex",
@@ -26,100 +28,72 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 
 const validationSchema = Yup.object().shape({
-  fullName: Yup.string().required(" required"),
-  userName: Yup.string().required(" required"),
-  emailAddress: Yup.string().required("required"),
-  phoneNumber: Yup.string().required("required"),
-  dob: Yup.string().required("required"),
-  address: Yup.string().required("required"),
-  lga: Yup.string().required("required"),
-  state: Yup.string().required("required"),
-  city: Yup.string().required("required"),
-  businessAddress: Yup.string().required("required"),
-  businessType: Yup.string().required("required"),
-  businessName: Yup.string().required("required"),
-  bankName: Yup.string().required("required"),
-  bankAccountNumber: Yup.string().required("required"),
-  bankCode: Yup.string().required("required"),
-  nin: Yup.string().required("required"),
-  bvn: Yup.string().required("required"),
-  cacNumber: Yup.string().required("required"),
-  merchantIdNumber: Yup.string().required("required"),
+  fullname: Yup.string().required("Full Name is required"),
+  username: Yup.string().required("User Name is required"),
+  email: Yup.string().required("Email is required"),
+  phonenumber: Yup.string()
+  .matches(/^[+]?[0-9\s-]{10,15}$/, "Phone number is not valid")
+  .required("Phone Number is required"),
+  dob: Yup.string().required("Date of Birth is required"),
+  address: Yup.string().required("Address is required"),
+  lga: Yup.string().required("LGA is required"),
+  state: Yup.string().required("State is required"),
+  city: Yup.string().required("City is required"),
+  businessaddress: Yup.string().required("Business Address is required"),
+  bankname: Yup.string().required("bankname is required"),
+  businesstype: Yup.string().required("Business Type is required"),
+  businessname: Yup.string().required("Business Name is required"),
+  bankaccountnumber: Yup.string().required("Bank Account Number is required"),
+  bankcode: Yup.string().required("Bank Code is required"),
+  nin: Yup.string().required("NIN is required"),
+  bvn: Yup.string().required("BVN is required"),
+  cac: Yup.string().required("CAC Number is required"),
+  merchantid: Yup.string().required("Merchant ID is required"),
 });
 
-const brands = [
-  {
-    name: "Background",
-    value: "1",
-  },
-  {
-    name: "Reciept",
-    value: "2",
-  },
-];
+const AddMerchant = ({ onClose }) => {
+  const [loading, setLoading] = useState(false); // State for loading status
 
-const models = [
-  {
-    name: "PAX-A920",
-    value: 1,
-  },
-  {
-    name: "PAX-A920",
-    value: 2,
-  },
-];
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true); // Set loading state to true when API call starts
+    try {
+      const instance = apiCall({ useFormData: false });
 
-const banks = [
-  {
-    name: "Zenith",
-    code: "059",
-  },
-  {
-    name: "Access",
-    code: "050",
-  },
-  {
-    name: "WEMA",
-    code: "051",
-  },
-];
+      const response = await instance.post(CREATEMERCHANTS, values);
+      showToastSuccess(response.data.message || "Merchant created successfully");
+      onClose();
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // Reset loading state
+      setSubmitting(false); // Reset form submitting state
+    }
+  };
 
-const brandOptions = brands.map((item) => (
-  <MenuItem key={item?.code} value={item?.name}>
-    {item?.name}
-  </MenuItem>
-));
-
-const bankOptions = banks.map((item) => (
-  <MenuItem key={item?.code} value={item?.name}>
-    {item?.name}
-  </MenuItem>
-));
-
-const AddMerchant = ({ editable = false }) => {
   const formik = useFormik({
     initialValues: {
-        fullName: "",
-        userName: "",
-        emailAddress: "",
-        phoneNumber: "",
-        dob: "",
-        address: "",
-        lga: "",
-        state: "",
-        city: "",
-        businessAddress: "",
-        businessType: "",
-        businessName: "",
-        bankName: "",
-        bankAccountNumber: "",
-        bankCode: "",
-        nin: "",
-        bvn: "",
-        cacNumber: "",
-        merchantIdNumber: "",
+      merchantid: "",
+      username: "",
+      fullname: "",
+      email: "",
+      phonenumber: "",
+      dob: "",
+      address: "",
+      state: "",
+      lga: "",
+      city: "",
+      businessaddress: "",
+      businesstype: "",
+      businessname: "",
+      bankname: "",
+      bankaccountnumber: "",
+      bankcode: "",
+      nin: "",
+      bvn: "",
+      cac: "",
     },
-    onSubmit: (values) => {},
+    onSubmit: handleSubmit,
     validationSchema,
   });
 
@@ -127,91 +101,97 @@ const AddMerchant = ({ editable = false }) => {
     <>
       <StyledModalHeader>
         <ImageIcon />
-        <h3>{editable ? "Edit Merchant" : "Add Merchant"}</h3>
+        <h3>Add Merchant</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>
         <StyledFormBody>
           <Field
-            name="fullName"
+            name="fullname"
             type="text"
             as={CustomFormInput}
             label="Full Name"
           />
           <Field
-            name="userName"
+            name="username"
             type="text"
             as={CustomFormInput}
             label="User Name"
           />
           <Field
-            name="emailAddress"
+            name="email"
             type="text"
             as={CustomFormInput}
             label="Email Address"
           />
           <Field
-            name="phoneNumber"
+            name="phonenumber"
             type="text"
             as={CustomFormInput}
             label="Phone Number"
           />
           <Field
             name="dob"
-            type="text"
+            type="date"
             as={CustomFormInput}
             label="Date Of Birth"
           />
-           <Field
+          <Field
             name="address"
             type="text"
             as={CustomFormInput}
             label="Address"
           />
-           <Field
+          <Field
             name="lga"
             type="text"
             as={CustomFormInput}
             label="LGA"
           />
-           <Field
+          <Field
             name="state"
             type="text"
             as={CustomFormInput}
             label="State"
           />
-           <Field
+          <Field
             name="city"
             type="text"
             as={CustomFormInput}
-            label="cCity"
+            label="City"
           />
-           <Field
-            name="businessAddress"
+          <Field
+            name="businessaddress"
             type="text"
             as={CustomFormInput}
             label="Business Address"
           />
-           <Field
-            name="businessType"
+          <Field
+            name="businesstype"
             type="text"
             as={CustomFormInput}
             label="Business Type"
           />
-           <Field
-            name="businessName"
+          <Field
+            name="businessname"
             type="text"
             as={CustomFormInput}
             label="Business Name"
           />
           <Field
-            name="bankAccountNumber"
+            name="bankaccountnumber"
             type="text"
             as={CustomFormInput}
             label="Bank Account Number"
           />
-           <Field
-            name="bankCode"
+          <Field
+            name="bankname"
+            type="text"
+            as={CustomFormInput}
+            label="Bank Name"
+          />
+          <Field
+            name="bankcode"
             type="text"
             as={CustomFormInput}
             label="Bank Code"
@@ -228,21 +208,32 @@ const AddMerchant = ({ editable = false }) => {
             as={CustomFormInput}
             label="BVN"
           />
-           <Field
-            name="cacNumber"
+          <Field
+            name="cac"
             type="text"
             as={CustomFormInput}
             label="CAC Number"
           />
-           <Field
-            name="maerchantIdNumber"
+          <Field
+            name="merchantid"
             type="text"
             as={CustomFormInput}
             label="Merchant Id Number"
           />
         </StyledFormBody>
+
         <StyledButtonWrapper>
-          <CustomButton color={"primary"} text={"Submit"} />
+          <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={formik.handleSubmit}
+            disabled={loading} // Disable button when loading
+          >
+            Submit
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>
