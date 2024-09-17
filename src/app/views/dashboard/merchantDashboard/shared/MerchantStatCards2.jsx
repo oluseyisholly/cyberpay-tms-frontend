@@ -108,7 +108,7 @@ export default function StatCards2() {
           </ContentBox>
 
           <ContentBox sx={{ pt: 2 }}>
-            <H1>${stats.totalAmount}</H1>
+            <H1>₦{stats.totalAmount}</H1>
             <IconBox sx={{ backgroundColor: "success.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
@@ -129,7 +129,7 @@ export default function StatCards2() {
           </ContentBox>
 
           <ContentBox sx={{ pt: 2 }}>
-            <H1>${stats.successfulAmount}</H1>
+            <H1>₦{stats.successfulAmount}</H1>
             <IconBox sx={{ backgroundColor: "success.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
@@ -150,7 +150,7 @@ export default function StatCards2() {
           </ContentBox>
 
           <ContentBox sx={{ pt: 2 }}>
-            <H1>${stats.failedAmount}</H1>
+            <H1>₦{stats.failedAmount}</H1>
             <IconBox sx={{ backgroundColor: "error.main" }}>
               <ExpandLess className="icon" />
             </IconBox>

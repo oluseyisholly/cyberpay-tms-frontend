@@ -7,15 +7,17 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
+  IconButton
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETPENDINGUSERS } from "app/auth/Constants";
+import { GETPENDINGUSERS, BANKUSERSVERIFY } from "app/auth/Constants";
+import apiCall from "app/utils/apiCall";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import { showToastError,showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
 
 
@@ -121,7 +123,25 @@ export default function PendingBankUsersTable() {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "PendingBankUsers.csv");
   };
- 
+  const VerifyBankUser = async ( email, username) => {
+    const instance = apiCall({ useFormData: false });
+  
+    try {
+      const response = await instance.post(BANKUSERSVERIFY, {
+        email: email,
+        username: username,
+      });
+  
+      if (response.status === 200) {
+        showToastSuccess("User verified successfully");
+        // Reload the merchant list to update the status
+        handleAllFilter(rowsPerPage, searchTerm, dateRange);
+      }
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to activate merchant";
+      showToastError(errorMessage);
+    }
+  };
 
  
  
@@ -156,18 +176,15 @@ export default function PendingBankUsersTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
+            
             <TableCell align="left">S/N</TableCell>
-              <TableCell align="left">Comms. Type</TableCell>
-              <TableCell align="left">Name</TableCell>
               <TableCell align="left">UserName</TableCell>
-              <TableCell align="left">Gateway</TableCell>
-              <TableCell align="left">IP</TableCell>
-              <TableCell align="left">Port</TableCell>
-              <TableCell align="left">IP Mode</TableCell>
-              <TableCell align="left">APN</TableCell>
-              <TableCell align="left">Remarks</TableCell>
-              <TableCell align="left">Created at</TableCell>
-              <TableCell align="left">Added by</TableCell>
+              <TableCell align="left">FullName</TableCell>
+              <TableCell align="left">Role</TableCell>
+              <TableCell align="left">BankName</TableCell>
+              <TableCell align="left">Usertype</TableCell>
+              <TableCell align="left">Email</TableCell>
+              <TableCell align="left">Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
               
             </TableRow>
@@ -186,20 +203,28 @@ export default function PendingBankUsersTable() {
               </TableCell>
             </TableRow>
             ) : (
-            filteredPendingBankUsers.map((Communication, index) => (
+            filteredPendingBankUsers.map((user, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Communication.commstype}</TableCell>
-                  <TableCell align="left">{Communication.name}</TableCell>
-                  <TableCell align="left">{Communication.username}</TableCell>
-                  <TableCell align="left">{Communication.gateway}</TableCell>
-                  <TableCell align="left">{Communication.ip}</TableCell>
-                  <TableCell align="left">{Communication.port}</TableCell>
-                  <TableCell align="left">{Communication.ipmode}</TableCell>
-              <TableCell align="left">{Communication.apn}</TableCell>
-              <TableCell align="left">{Communication.remarks}</TableCell>
-              <TableCell align="left">{Communication.datecreated}</TableCell>
-              <TableCell align="left">{Communication.addedby}</TableCell>
+                  <TableCell align="left">{user.username}</TableCell>
+                  <TableCell align="left">{user.fullname}</TableCell>
+                  <TableCell align="left">{user.role}</TableCell>
+                  <TableCell align="left">{user.bankname}</TableCell>
+                  <TableCell align="left">{user.usertype}</TableCell>
+              <TableCell align="left">{user.email}</TableCell>
+              <TableCell align="left">
+                  <IconButton
+                    onClick={() =>
+                      VerifyBankUser( user.email, user.username)
+                    }
+                  >
+                    {user.status === "approved" ? (
+                      <CustomButton color="error" text="Reject" />
+                    ) : (
+                      <CustomButton color="primary" text="Verify" />
+                    )}
+                  </IconButton>
+                  </TableCell>
              
                   <TableCell
                     sx={{

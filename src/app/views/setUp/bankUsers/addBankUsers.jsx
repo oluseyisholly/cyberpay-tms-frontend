@@ -1,12 +1,15 @@
 import { Icon, MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import React from "react";
+import React, {useState} from "react";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import CustomFormInput from "app/components/CustomInput";
-import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
+import { CREATEBANKUSERS } from "app/auth/Constants";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { LoadingButton } from "@mui/lab";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -22,7 +25,8 @@ const StyledButtonWrapper = styled("div")(() => ({
 
 const validationSchema = Yup.object().shape({
   fullname: Yup.string().required(" required"),
-  username: Yup.number("").required(" required"),
+  username: Yup.string().required(" required"),
+  phonenumber: Yup.string().required(" required"),
   email: Yup.string()
     .email("Invalid email address") // Validates the field to be a proper email
     .required("Email is required"),
@@ -50,15 +54,47 @@ const bankOptions = banks.map((item) => (
   </MenuItem>
 ));
 
-const AddBankUser = ({ editable = false }) => {
+const AddBankUser = ({ editable = false, onClose }) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true);
+    try {
+      const instance = apiCall({ useFormData: false });
+  
+      // Convert string values to booleans
+      const formattedValues = {
+        ...values,
+        showbarcode: values.showbarcode === "true",
+        showlogo: values.showlogo === "true",
+        saveforreceipt: values.saveforreceipt === "true",
+      };
+  
+      let response;
+ 
+        response = await instance.post(CREATEBANKUSERS, formattedValues);
+        showToastSuccess(
+          response.data.message || "Receipt created successfully"
+        );
+        onClose();
+    
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // Reset loading state
+      setSubmitting(false); // Reset form submitting state
+    }
+  };
   const formik = useFormik({
     initialValues: {
       fullname: "",
       username: "",
+      phonenumber: "",
       email: "",
       bankname: "",
     },
-    onSubmit: (values) => {},
+    onSubmit: handleSubmit,
     validationSchema,
   });
 
@@ -66,7 +102,7 @@ const AddBankUser = ({ editable = false }) => {
     <>
       <StyledModalHeader>
         <PeopleAltIcon />
-        <h3>{editable ? "Edit Bank User" : "Add Bank User"}</h3>
+        <h3>Add Bank User</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>
@@ -90,6 +126,12 @@ const AddBankUser = ({ editable = false }) => {
             label="Email Address"
           />
           <Field
+            name="phonenumber"
+            type="text"
+            as={CustomFormInput}
+            label="Phone number"
+          />
+          <Field
             name="bankname"
             type="text"
             as={CustomSelectInput}
@@ -98,7 +140,17 @@ const AddBankUser = ({ editable = false }) => {
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-          <CustomButton color={"primary"} text={"Submit"} />
+        <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={() => formik.handleSubmit()} 
+            disabled={loading}
+          >
+            Submit
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>
