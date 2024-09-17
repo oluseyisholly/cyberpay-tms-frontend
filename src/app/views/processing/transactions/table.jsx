@@ -252,7 +252,7 @@ const handleDateRangeFilter = (range) => {
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">S/N</TableCell>
+              <TableCell align="left">N</TableCell>
               <TableCell align="left">Trans. Id</TableCell>
               <TableCell align="left">Date/Time</TableCell>
               <TableCell align="left">Mid</TableCell>

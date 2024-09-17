@@ -176,7 +176,7 @@ export default function CommunicationsTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">Comms. Type</TableCell>
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">UserName</TableCell>

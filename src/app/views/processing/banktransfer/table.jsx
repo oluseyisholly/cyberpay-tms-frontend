@@ -167,7 +167,7 @@ const HandleDownloadCSV = async () => {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Merchant Name</TableCell>
               <TableCell align="left">Amount</TableCell>

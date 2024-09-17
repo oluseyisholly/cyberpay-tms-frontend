@@ -195,7 +195,7 @@ export default function BroadcastTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
             <TableCell align="left">Id</TableCell>
               <TableCell align="left">Destination IP</TableCell>
               <TableCell align="left">Destination Port</TableCell>

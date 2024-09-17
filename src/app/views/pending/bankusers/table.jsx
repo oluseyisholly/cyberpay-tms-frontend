@@ -177,7 +177,7 @@ export default function PendingBankUsersTable() {
           <TableHead>
             <TableRow>
             
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">UserName</TableCell>
               <TableCell align="left">FullName</TableCell>
               <TableCell align="left">Role</TableCell>

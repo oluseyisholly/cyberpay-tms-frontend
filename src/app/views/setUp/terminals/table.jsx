@@ -102,27 +102,7 @@ export default function StockTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
 
-  const getTerminal = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETTERMINAL);
-      const sortedTerminal = response.data.data.sort(
-        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
-      );
-      setTerminal(sortedTerminal);
-      setFilteredTerminal(sortedTerminal);
-
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all Terminals";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getTerminal();
-  }, []);
+  
 
   const [totalrecords, setTotalRecords] = useState(0);
 
@@ -216,7 +196,7 @@ export default function StockTable() {
   const handleCloseModal = () => {
     setOpenAddTerminal(false);
     setOpenEditTerminal(false);
-    getTerminal();
+    handleAllFilter();
   };
 
   const handleEditTerminal = (key) => {
@@ -275,15 +255,19 @@ export default function StockTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
-              <TableCell align="left">ID</TableCell>
+            <TableCell align="left">N</TableCell>
+            <TableCell align="left">Merchant Name</TableCell>
               <TableCell align="left">Serial</TableCell>
-              <TableCell align="left">TID</TableCell>
-              <TableCell align="left">MID</TableCell>
-              <TableCell align="left">Merchant Name</TableCell>
-              <TableCell align="left">Profile ID</TableCell>
+              <TableCell align="left">Terminal ID</TableCell>
+              <TableCell align="left">Merchant ID</TableCell>
+              <TableCell align="left">Manufacturer</TableCell>
               <TableCell align="left">Model</TableCell>
+              <TableCell align="left">Profile ID</TableCell>
+              <TableCell align="left">Added by</TableCell>
               <TableCell align="left">Merchant Address</TableCell>
+              <TableCell align="left">Local Govt</TableCell>
+
+
 
 
               <TableCell width={"20px"}></TableCell>
@@ -306,15 +290,16 @@ export default function StockTable() {
             filteredTerminal.map((Terminal, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Terminal.id}</TableCell>
+                  <TableCell align="left">{Terminal.merchantname}</TableCell>
                   <TableCell align="left">{Terminal.serialnumber}</TableCell>
                   <TableCell align="left">{Terminal.tid}</TableCell>
                   <TableCell align="left">{Terminal.mid}</TableCell>
-                  <TableCell align="left">{Terminal.merchantname}</TableCell>
-                  <TableCell align="left">{Terminal.profileid}</TableCell>
+                  <TableCell align="left">{Terminal.terminalmanufacturer}</TableCell>
                   <TableCell align="left">{Terminal.terminalmodel}</TableCell>
+                  <TableCell align="left">{Terminal.profileid}</TableCell>
+                  <TableCell align="left">{Terminal.addedby}</TableCell>
                   <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-                  
+                  <TableCell align="left">{Terminal.lga}</TableCell>
                   <TableCell 
                     sx={{
                       display: "flex",
