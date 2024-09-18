@@ -123,7 +123,7 @@ export default function PendingMerchantsTable() {
     try {
       const response = await instance.post(MERCHANTSVERIFY, {
         id: merchantId,
-        active: action,
+        action: action,
         email: email,
         username: username,
       });
@@ -222,7 +222,7 @@ export default function PendingMerchantsTable() {
                     }
                   >
                     {merchant.status === "approved" ? (
-                      <CustomButton color="error" text="Reject" />
+                      <CustomButton color="error" text="Rejected" />
                     ) : (
                       <CustomButton color="primary" text="Verify" />
                     )}

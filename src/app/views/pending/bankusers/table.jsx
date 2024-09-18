@@ -132,7 +132,7 @@ export default function PendingBankUsersTable() {
         username: username,
       });
   
-      if (response.status === 200) {
+      if (response.status === 200 || 201) {
         showToastSuccess("User verified successfully");
         // Reload the merchant list to update the status
         handleAllFilter(rowsPerPage, searchTerm, dateRange);

@@ -19,7 +19,7 @@ export const CREATEBANKUSERS = '/users/bank-users';
 export const BANKUSERSVERIFY = '/users/bank-users/verify';
 export const MERCHANTSACTIVATE = '/merchants/activate';
 export const CREATEMERCHANTS = '/merchants'; 
-
+export const CREATEPROFILE= '/profile'
 
 
 // GET
@@ -70,7 +70,8 @@ export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`
 export const EDITKEY= `/Keys/` 
 export const EDITRECEIPT = `/Receipt/`
-export const MODIFYUSER = `/users/`
+export const MODIFYUSER = `/users/`;
+export const EDITPROFILE= `/profile/`
 
 
 

@@ -249,25 +249,24 @@ const handleDateRangeFilter = (range) => {
         />
       </Box>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">N</TableCell>
-              <TableCell align="left">Trans. Id</TableCell>
-              <TableCell align="left">Date/Time</TableCell>
-              <TableCell align="left">Mid</TableCell>
-              <TableCell align="left">Tid</TableCell>
-              <TableCell align="left">Merchant</TableCell>
-              <TableCell align="left">Pan</TableCell>
-              <TableCell align="left">Amount</TableCell>
-              <TableCell align="left">Trans. Status</TableCell>
-              <TableCell align="left">Response</TableCell>
-              <TableCell align="left">RRN</TableCell>
-              <TableCell align="left">AuthCode</TableCell>
-              <TableCell align="left">Card Expiry</TableCell>
-              <TableCell align="left">Issuing Bank</TableCell>
-              <TableCell align="left">Stan</TableCell>
-              <TableCell align="left">Payment Met.</TableCell>
+              <TableCell align="left" className="tablecellIndex">N</TableCell>
+              <TableCell align="left" className="tablecell">Mid</TableCell>
+              <TableCell align="left" style={{width: '100px'}}>Tid</TableCell>
+              <TableCell align="left" className="tablecell">Merchant</TableCell>
+              <TableCell align="left" className="tablecell">Pan</TableCell>
+              <TableCell align="left"  style={{width: '100px'}}>Amount</TableCell>
+              <TableCell align="left" className="tablecell" >RRN</TableCell>
+              <TableCell align="left"  style={{width: '100px'}}>AuthCode</TableCell>
+              <TableCell align="left"  style={{width: '100px'}}>Card Expiry</TableCell>
+              <TableCell align="left" className="tablecell">Issuing Bank</TableCell>
+              <TableCell align="left" style={{width: '100px'}}>Stan</TableCell>
+              <TableCell align="left" className="tablecell">Payment Met.</TableCell>
+              <TableCell align="left" className="tablecell">Date/Time</TableCell>
+              <TableCell align="left" className="tablecell">Trans. Status</TableCell>
+              <TableCell align="left" className="tablecell">Response</TableCell>
               <TableCell align="left"></TableCell>
             </TableRow>
           </TableHead>
@@ -291,12 +290,6 @@ const handleDateRangeFilter = (range) => {
                       {index + 1 + page * rowsPerPage}
                     </TableCell>
                     <TableCell align="left">
-                      {highlightText(transaction.txn_id, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.date_trans, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
                       {highlightText(transaction.merchant_id, searchTerm)}
                     </TableCell>
                     <TableCell align="left">
@@ -308,26 +301,9 @@ const handleDateRangeFilter = (range) => {
                     <TableCell align="left">
                       {highlightText(transaction.masked_pan, searchTerm)}
                     </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.amount, searchTerm)}
+                    <TableCell align="left">₦{highlightText(transaction.amount, searchTerm)}
                     </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.transactionstatus, searchTerm)}
-                    </TableCell>
-                    <TableCell align="center">
-                      <CustomButton
-                        height={"22px"}
-                        text={transaction?.response_code}
-                        minWidth="50px"
-                        color={
-                          transaction?.response_code === "00"
-                            ? "success"
-                            : transaction?.response_code === ""
-                            ? "secondary"
-                            : "error"
-                        }
-                      />
-                    </TableCell>
+                   
                     <TableCell align="left">
                       {highlightText(transaction.rrn, searchTerm)}
                     </TableCell>
@@ -346,6 +322,25 @@ const handleDateRangeFilter = (range) => {
                   
                     <TableCell align="left">
                       {highlightText(transaction.paymentmethod, searchTerm)}
+                    </TableCell>
+                    <TableCell align="left">
+                      {highlightText(transaction.date_trans, searchTerm)}
+                    </TableCell>
+                    <TableCell align="left">
+                      {highlightText(transaction.transactionstatus, searchTerm)}
+                    </TableCell>
+                    <TableCell align="start">
+                      <CustomButton
+                        height={"22px"}
+                        text={transaction?.response_code}
+                        color={
+                          transaction?.response_code === "00"
+                            ? "success"
+                            : transaction?.response_code === ""
+                            ? "secondary"
+                            : "error"
+                        }
+                      />
                     </TableCell>
                     <TableCell align="right">
                       <IconButton onClick={() => openViewModal(transaction)}>

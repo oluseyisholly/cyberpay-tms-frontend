@@ -44,23 +44,7 @@ export default function BankTable() {
 
  
 
-  const getBanks = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETBANK);
-      setBank(response.data.data);
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all banks";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-
-  useEffect(() => {
-    getBanks();
-  }, []);
+ 
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -159,7 +143,7 @@ export default function BankTable() {
     try {
       await instance.delete(`${DELETEBANK}${bankToDelete}`);
       showToastSuccess("Bank deleted successfully");
-      getBanks(); // Refresh data after deletion
+      handleAllFilter() // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete bank";
       showToastError(errorMessage);
@@ -172,7 +156,7 @@ export default function BankTable() {
   const handleCloseModal = () => {
     setOpenAddBank(false);
     setOpenEditBank(false);
-    getBanks();
+    handleAllFilter();
   };
 
   return (
