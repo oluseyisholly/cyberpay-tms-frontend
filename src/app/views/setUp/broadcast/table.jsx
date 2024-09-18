@@ -192,7 +192,7 @@ export default function BroadcastTable() {
         <CustomButton color={"primary"} text={"download csv"} />
       </Box>
       <Box overflow="auto">
-        <StyledTable>
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
             <TableCell align="left">N</TableCell>

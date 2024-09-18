@@ -249,7 +249,7 @@ const handleDateRangeFilter = (range) => {
         />
       </Box>
       <Box overflow="auto">
-        <StyledTable>
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
               <TableCell align="left">N</TableCell>
@@ -267,7 +267,6 @@ const handleDateRangeFilter = (range) => {
               <TableCell align="left">Card Expiry</TableCell>
               <TableCell align="left">Issuing Bank</TableCell>
               <TableCell align="left">Stan</TableCell>
-              <TableCell align="left">Host</TableCell>
               <TableCell align="left">Payment Met.</TableCell>
               <TableCell align="left"></TableCell>
             </TableRow>
@@ -344,9 +343,7 @@ const handleDateRangeFilter = (range) => {
                     <TableCell align="left">
                       {highlightText(transaction.stan, searchTerm)}
                     </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.tap, searchTerm)}
-                    </TableCell>
+                  
                     <TableCell align="left">
                       {highlightText(transaction.paymentmethod, searchTerm)}
                     </TableCell>

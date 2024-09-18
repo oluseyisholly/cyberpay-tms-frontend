@@ -35,172 +35,46 @@ const View = ({ virtualAccountData }) => {
           <span>{virtualAccountData?.id}</span>
         </div>
         <div>
-          <h4>STAN</h4>
-          <span>{virtualAccountData?.stan}</span>
-        </div>
-        <div>
-          <h4>EXTRAS</h4>
-          <span>{virtualAccountData?.extras || "N/A"}</span>
-        </div>
-        <div>
-          <h4>PAYMENT METHOD</h4>
-          <span>{virtualAccountData?.paymentmethod}</span>
-        </div>
-
-        <div>
-          <h4>AID</h4>
-          <span>{virtualAccountData?.aid}</span>
-        </div>
-        <div>
-          <h4>CARD EXPIRY</h4>
-          <span>{virtualAccountData?.card_expiry}</span>
-        </div>
-        <div>
-          <h4>CARD HOLDER</h4>
-          <span>{virtualAccountData?.card_holder}</span>
-        </div>
-        <div>
-          <h4>CARD TYPE</h4>
-          <span>{virtualAccountData?.card_type}</span>
-        </div>
-        <div>
-          <h4>MID</h4>
-          <span>{virtualAccountData?.mid}</span>
-        </div>
-        <div>
-          <h4>HASHED PAN</h4>
-          <span>{virtualAccountData?.hashed_pan}</span>
-        </div>
-
-        <div>
-          <h4>MASKED PAN</h4>
-          <span>{virtualAccountData?.masked_pan}</span>
-        </div>
-
-        <div>
-          <h4>RRN</h4>
-          <span>{virtualAccountData?.rrn}</span>
-        </div>
-
-        <div>
-          <h4>AUTH CODE</h4>
-          <span>{virtualAccountData?.auth_code}</span>
-        </div>
-
-        <div>
-          <h4>AMOUNT</h4>
-          <span>{virtualAccountData?.amount}</span>
-        </div>
-
-        <div>
-          <h4>DATE TRANS</h4>
-          <span>{virtualAccountData?.date_trans}</span>
-        </div>
-
-        <div>
-          <h4>MTI</h4>
-          <span>{virtualAccountData?.mti}</span>
-        </div>
-
-        <div>
-          <h4>PROCESSING CODE</h4>
-          <span>{virtualAccountData?.processing_code}</span>
-        </div>
-
-        <div>
-          <h4>RESPONSE CODE</h4>
-          <span>
-            {
-              <CustomButton
-                height={"22px"}
-                text={virtualAccountData?.response_code}
-                minWidth="50px"
-                color={
-                  virtualAccountData?.response_code == "00"
-                    ? "success"
-                    : virtualAccountData?.response_code == ""
-                    ? "secondary"
-                    : "error"
-                }
-              />
-            }
-          </span>
-        </div>
-
-        <div>
-          <h4>TAP</h4>
-          <span>{virtualAccountData?.tap}</span>
-        </div>
-
-        <div>
-          <h4>RESPONSE RECIEVED</h4>
-          <span>{virtualAccountData?.response_received}</span>
-        </div>
-
-        <div>
-          <h4>RECIEPT PRINTED</h4>
-          <span>{virtualAccountData?.receipt_printed}</span>
-        </div>
-
-        <div>
-          <h4>VALIDATION METHOD</h4>
-          <span>{virtualAccountData?.validation_method}</span>
-        </div>
-
-        <div>
-          <h4>TERMINAL ID</h4>
-          <span>{virtualAccountData?.terminal_id}</span>
-        </div>
-
-        <div>
           <h4>MERCHANT ID</h4>
-          <span>{virtualAccountData?.merchant_id}</span>
+          <span>{virtualAccountData?.merchantid}</span>
+        </div>
+        <div>
+          <h4>ACCOUNT</h4>
+          <span>{virtualAccountData?.account}</span>
+        </div>
+        <div>
+          <h4>ACCOUNT NAME</h4>
+          <span>{virtualAccountData?.account_name}</span>
         </div>
 
         <div>
-          <h4>MERCHANT PIN USED</h4>
-          <span>{virtualAccountData?.merchant_pin_used}</span>
-        </div>
-
-        <div>
-          <h4>YEAR</h4>
-          <span>{virtualAccountData?.year}</span>
-        </div>
-
-         <div>
           <h4>MERCHANT NAME</h4>
-          <span>{virtualAccountData?.merchantname}</span>
+          <span>{virtualAccountData?.merchant_name}</span>
+        </div>
+        <div>
+          <h4>BANK TRANSFER CLIENT</h4>
+          <span>{virtualAccountData?.bank_transfer_client}</span>
+        </div>
+        <div>
+          <h4>BANK NAME</h4>
+          <span>{virtualAccountData?.bank_name}</span>
+        </div>
+        <div>
+          <h4>ACCOUNT TYPE</h4>
+          <span>{virtualAccountData?.account_type}</span>
+        </div>
+        <div>
+          <h4>TID</h4>
+          <span>{virtualAccountData?.tid}</span>
+        </div>
+        <div>
+          <h4>COLLECTION ACCOUNT</h4>
+          <span>{virtualAccountData?.collection_account}</span>
         </div>
 
-        <div>
-          <h4>ISSUING BANK</h4>
-          <span>{virtualAccountData?.issuingbank}</span>
-        </div>
 
-        <div>
-          <h4>virtualAccount STATUS</h4>
-          <span>{virtualAccountData?.virtualAccountstatus}</span>
-        </div>
 
-        <div>
-          <h4>TXN ID</h4>
-          <span>{virtualAccountData?.txn_id}</span>
-        </div>
-
-        <div>
-          <h4>PLAIN AMOUNT</h4>
-          <span>{virtualAccountData?.plain_amount}</span>
-        </div>
        
-        <div>
-          <h4>virtualAccount TIME</h4>
-          <span>{virtualAccountData?.virtualAccount_time}</span>
-        </div>
-        <div>
-          <h4>CREATED AT</h4>
-          <span>{virtualAccountData?.created_at}</span>
-        </div>
-        
       </StyledViewBody>
     </>
   );

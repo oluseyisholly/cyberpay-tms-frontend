@@ -252,7 +252,7 @@ export default function StockTable() {
         />
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable>
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
             <TableCell align="left">N</TableCell>
