@@ -123,6 +123,7 @@ export default function PendingBankUsersTable() {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "PendingBankUsers.csv");
   };
+  
   const VerifyBankUser = async ( email, username) => {
     const instance = apiCall({ useFormData: false });
   

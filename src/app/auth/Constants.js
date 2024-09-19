@@ -63,7 +63,9 @@ export const GETMERCHANTGRAPH = '/dashboard/merchant/graph'
 export const GETCARDTYPE = '/dashboard/cardtype-transactions';
 export const GETMERCHANTCARDTYPE = '/dashboard/merchant/cardtype-transactions'
 export const TOPTENERRORS = '/dashboard/top-10-errors'
-export const MERCHANTTOPTENERRORS = '/dashboard/merchant/top-10-errors'
+export const MERCHANTTOPTENERRORS = '/dashboard/merchant/top-10-errors' 
+export const GETCURRENCY = '/currency/all'  
+
 
 // PATCH
 export const EDITBANK = `/banks/`
@@ -82,5 +84,7 @@ export const DELETEKEY= `/Keys/`
 export const DELETELOGO= `/Logo/`
 export const DELETERECEIPT = `/Receipt/`
 export const DELETEUSER = `/users/`
+export const DELETEPROFILE = `/profile/`
+
 
 

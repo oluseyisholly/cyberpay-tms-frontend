@@ -22,7 +22,7 @@ import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { GETPROFILE, DELETEUSER } from "app/auth/Constants";
+import { GETPROFILE, GETCURRENCY, DELETEPROFILE } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import AddProfile from "./add";
 
@@ -103,6 +103,7 @@ export default function ProfileTable() {
     }
   };
 
+
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage, searchTerm, dateRange]);
@@ -134,7 +135,7 @@ export default function ProfileTable() {
   const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.delete(`${DELETEUSER}${ProfileToDelete}`);
+      await instance.delete(`${DELETEPROFILE}${ProfileToDelete}`);
       showToastSuccess("Host deleted successfully");
       handleAllFilter(); // Refresh data after deletion
     } catch (e) {
@@ -152,7 +153,7 @@ export default function ProfileTable() {
   const handleCloseModal = () => {
     setOpenAddProfile(false);
     setOpenEditProfile(false);
-    handleAllFilter();
+    
   };
 
   return (
