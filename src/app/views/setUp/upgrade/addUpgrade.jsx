@@ -1,13 +1,16 @@
 import { Icon, MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import React from "react";
+import React, {useState} from "react";
 import UpgradeIcon from '@mui/icons-material/Upgrade';
 import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { CREATEUPGRADE } from "app/auth/Constants";
 import CustomSelectInput from "app/components/CustomSelectInput";
-
+import { LoadingButton } from "@mui/lab";
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
   gap: "7px",
@@ -26,9 +29,10 @@ const validationSchema = Yup.object().shape({
   brand:Yup.string().required("required"),
   model: Yup.string().required("required"),
   fix: Yup.string().required("required"),
-  specificTerminals: Yup.string().required("required"),
   remarks: Yup.string().required("required"),
   application: Yup.string().required("required"),
+  terminals: Yup.string().required("required"),
+
 });
 
 const brands = [
@@ -43,13 +47,25 @@ const brands = [
 
 const models= [
     {
-        name: 'PAX-A920',
+        name: 'PAX-D210',
         value: 1
     },
     {
-        name: 'PAX-A920',
+        name: 'PAX-A910s',
         value: 2
     },
+    {
+      name: 'PAX-A920',
+      value: 3
+  },
+  {
+      name: 'PAX-A920 PRO',
+      value: 4
+  },
+  {
+    name: 'HORIZONPAY-K11',
+    value: 5
+},
 ]
 
 const brandOptions = brands.map((item) => (
@@ -64,7 +80,35 @@ const modelOptions = models.map((item) => (
     </MenuItem>
   ));
 
-const AddUpgrade = ({ editable = false }) => {
+const AddUpgrade = ({ onClose }) => {
+  const [loading, setLoading] = useState(false);
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true); 
+    try {
+      const instance = apiCall({ useFormData: false });
+
+      let response;
+      const formData = new FormData();
+      formData.append('version', values.version);
+      formData.append('description', values.description);
+      formData.append('brand', values.brand);
+      formData.append('model', values.model);
+      formData.append('fix', values.fix);
+      formData.append('remarks', values.remarks);
+      formData.append('application', values.application); // Assuming 'application' is a file
+      formData.append('terminals', values.terminals);
+        response = await instance.post(CREATEUPGRADE, formData);
+        showToastSuccess(response.data.message || "Host created successfully");
+        onClose();
+      
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // Reset loading state
+      setSubmitting(false); // Reset form submitting state
+    }
+  };
   const formik = useFormik({
     initialValues: {
       version: "",
@@ -72,11 +116,11 @@ const AddUpgrade = ({ editable = false }) => {
       brand: "",
       model: "",
       fix: "",
-      specificTerminals: "",
       remarks: "",
       application: "",
+      terminals: ""
     },
-    onSubmit: (values) => {},
+    onSubmit: handleSubmit,
     validationSchema,
   });
 
@@ -84,7 +128,7 @@ const AddUpgrade = ({ editable = false }) => {
     <>
       <StyledModalHeader>
         <UpgradeIcon/>
-        <h3>{editable ? "Edit Remote Upgrade" : "Add Remote Upgrade"}</h3>
+        <h3>Add Remote Upgrade</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>
@@ -122,12 +166,6 @@ const AddUpgrade = ({ editable = false }) => {
             label="Fix"
           />
           <Field
-            name="specificTerminals"
-            type="text"
-            as={CustomFormInput}
-            label="Specific Terminals"
-          />
-          <Field
             name="remarks"
             type="text"
             as={CustomFormInput}
@@ -139,9 +177,25 @@ const AddUpgrade = ({ editable = false }) => {
             as={CustomFormInput}
             label="Application"
           />
+           <Field
+            name="terminals"
+            type="text"
+            as={CustomFormInput}
+            label="Terminals"
+          />
         </StyledFormBody>
         <StyledButtonWrapper>
-          <CustomButton color={"primary"} text={"Submit"} />
+        <LoadingButton
+          type="submit"
+          color="primary"
+          loading={loading}
+          variant="contained"
+          sx={{ my: 2 }}
+          onClick={() => formik.handleSubmit()} // Ensure this calls formik.handleSubmit()
+          disabled={loading}
+        >
+          Submit
+        </LoadingButton>   
         </StyledButtonWrapper>
       </FormikProvider>
     </>

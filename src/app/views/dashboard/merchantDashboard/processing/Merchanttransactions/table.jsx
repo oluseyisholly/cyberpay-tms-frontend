@@ -223,7 +223,7 @@ const handleDateRangeFilter = (range) => {
         />
       </Box>
       <Box overflow="auto">
-        <StyledTable style={{width: '1600px'}}>
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
               <TableCell align="left">N</TableCell>
@@ -249,14 +249,14 @@ const handleDateRangeFilter = (range) => {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={18} align="center">
+                <TableCell colSpan={8} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : transactions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={18} align="center">
-                  Record not found
+                <TableCell colSpan={8} align="center">
+                  No data to show
                 </TableCell>
               </TableRow>
             ) : (

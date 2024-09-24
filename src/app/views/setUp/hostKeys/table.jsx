@@ -230,7 +230,7 @@ export default function HostKeysTable() {
             </TableRow>
           ) : hostKeys.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={4} align="center">
+              <TableCell colSpan={8} align="center">
                 No data to show
               </TableCell>
             </TableRow>

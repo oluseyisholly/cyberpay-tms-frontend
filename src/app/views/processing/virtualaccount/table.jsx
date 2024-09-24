@@ -221,37 +221,37 @@ const handleDateRangeFilter = (range) => {
         />
       </Box>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">N</TableCell>
-              <TableCell align="left">Merchant Name</TableCell>
-              <TableCell align="left">Terminal ID</TableCell>
-              <TableCell align="left">Merchant Id</TableCell>
-              <TableCell align="left">Account</TableCell>
+              <TableCell align="left" className="tablecellIndex">N</TableCell>
+              <TableCell align="left" className="tablecell">Merchant Name</TableCell>
+              <TableCell align="left" className="tablecell">Terminal ID</TableCell>
+              <TableCell align="left" className="tablecell">Merchant Id</TableCell>
+              <TableCell align="left" className="tablecell">Account</TableCell>
              
-              <TableCell align="left">Account Name</TableCell>
-              <TableCell align="left">Bank Transfer Client</TableCell>
-              <TableCell align="left">Bank Name</TableCell>
-              <TableCell align="left">Account Type</TableCell>
+              <TableCell align="left" className="tablecell">Account Name</TableCell>
+              <TableCell align="left" className="tablecell">Bank Transfer Client</TableCell>
+              <TableCell align="left" className="tablecell">Bank Name</TableCell>
+              <TableCell align="left" className="tablecell">Account Type</TableCell>
               
-              <TableCell align="left">Collection Account</TableCell>
-              <TableCell align="left">Date Created</TableCell>
+              <TableCell align="left" className="tablecell">Collection Account</TableCell>
+              <TableCell align="left" className="tablecell">Date Created</TableCell>
 
-              <TableCell align="left"></TableCell>
+              <TableCell align="left" className="tablecell"></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={18} align="center">
+                <TableCell colSpan={8} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : VirtualAccounts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={18} align="center">
-                  Record not found
+                <TableCell colSpan={8} align="center">
+                  No data to show
                 </TableCell>
               </TableRow>
             ) : (

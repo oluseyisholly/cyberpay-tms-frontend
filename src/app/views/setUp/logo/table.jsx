@@ -213,14 +213,14 @@ export default function UpgradeTable() {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={5} align="center">
+                <TableCell colSpan={8} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             )  : logos.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={18} align="center">
-                  Record not found
+                <TableCell colSpan={8} align="center">
+                  No data to show
                 </TableCell>
               </TableRow>
             ): (
