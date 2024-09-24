@@ -221,18 +221,20 @@ const handleDateRangeFilter = (range) => {
         />
       </Box>
       <Box overflow="auto">
-        <StyledTable>
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
-              <TableCell align="left">S/N</TableCell>
+              <TableCell align="left">N</TableCell>
+              <TableCell align="left">Merchant Name</TableCell>
+              <TableCell align="left">Terminal ID</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
               <TableCell align="left">Account</TableCell>
-              <TableCell align="left">Merchant Name</TableCell>
+             
               <TableCell align="left">Account Name</TableCell>
               <TableCell align="left">Bank Transfer Client</TableCell>
               <TableCell align="left">Bank Name</TableCell>
               <TableCell align="left">Account Type</TableCell>
-              <TableCell align="left">TID</TableCell>
+              
               <TableCell align="left">Collection Account</TableCell>
               <TableCell align="left">Date Created</TableCell>
 
@@ -259,14 +261,18 @@ const handleDateRangeFilter = (range) => {
                       {index + 1 + page * rowsPerPage}
                     </TableCell>
                     <TableCell align="left">
+                      {highlightText(VirtualAccount.merchant_name, searchTerm)}
+                    </TableCell>
+                    <TableCell align="left">
+                      {highlightText(VirtualAccount.tid, searchTerm)}
+                    </TableCell>
+                    <TableCell align="left">
                       {highlightText(VirtualAccount.merchantid, searchTerm)}
                     </TableCell>
                     <TableCell align="left">
                       {highlightText(VirtualAccount.account, searchTerm)}
                     </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.merchant_name, searchTerm)}
-                    </TableCell>
+                   
                     <TableCell align="left">
                       {highlightText(VirtualAccount.account_name, searchTerm)}
                     </TableCell>
@@ -279,9 +285,7 @@ const handleDateRangeFilter = (range) => {
                     <TableCell align="left">
                       {highlightText(VirtualAccount.account_type, searchTerm)}
                     </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.tid, searchTerm)}
-                    </TableCell>
+                   
                    
                     <TableCell align="left">
                       {highlightText(VirtualAccount.collection_account, searchTerm)}

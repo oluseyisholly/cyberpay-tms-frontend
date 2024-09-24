@@ -167,7 +167,7 @@ export default function PendingMerchantsTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">MerchantID</TableCell>
               <TableCell align="left">Business Name</TableCell>
               <TableCell align="left">Email</TableCell>

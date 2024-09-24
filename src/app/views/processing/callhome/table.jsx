@@ -148,23 +148,22 @@ const HandleDownloadCSV = async () => {
         </div>
 
       </StyledTableSection1>
-      <Box overflow="auto">
-        <StyledTable>
+      <Box overflow="auto" >
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
-              <TableCell align="left">Id</TableCell>
-              <TableCell align="left">Name</TableCell>
-              <TableCell align="left">Interval</TableCell>
-              <TableCell align="left">IP</TableCell>
-              <TableCell align="left">Port</TableCell>
-              <TableCell align="left">Download Time</TableCell>
-              <TableCell align="left">Available</TableCell>
-              <TableCell align="left">Added By</TableCell>
-              <TableCell align="left">Date Created</TableCell>
-              <TableCell align="left">Name Created</TableCell>
-              <TableCell align="left">Date Modified</TableCell>
-              <TableCell align="left">Name Modified</TableCell>
+            <TableCell align="left">N</TableCell>
+              <TableCell align="left">Merchant Name</TableCell>
+              <TableCell align="left">Serial Number</TableCell>
+              <TableCell align="left">Battery Level</TableCell>
+              <TableCell align="left">Charge Status</TableCell>
+              <TableCell align="left">Terminal ID</TableCell>
+              <TableCell align="left">Merchant ID</TableCell>
+              <TableCell align="left">Comms Method</TableCell>
+              <TableCell align="left">Model Name</TableCell>
+              <TableCell align="left">Manufacturer</TableCell>
+              <TableCell align="left">Last Transaction</TableCell>
+              <TableCell align="left">Date</TableCell>
 
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -183,22 +182,23 @@ const HandleDownloadCSV = async () => {
                 </TableCell>
               </TableRow>
               ):
-            (filteredCallHome.map((receipt, index) => (
-                <TableRow key={index}>                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{receipt.id}</TableCell>
+            (filteredCallHome.map((callhome, index) => (
+                <TableRow key={index}>                 
+                 <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+                  <TableCell align="left">{callhome.merchantname}</TableCell>
                   <TableCell align="left">
-                    {receipt.name}
+                    {callhome.serial_number}
                   </TableCell>
-                  <TableCell align="left">{receipt.interval}</TableCell>
-                  <TableCell align="left">{receipt.ip}</TableCell> 
-                  <TableCell align="left">{receipt.port}</TableCell>
-                  <TableCell align="left">{receipt.remotedownloadtime}</TableCell>
-                  <TableCell align="left">{receipt.ifavailable}</TableCell>
-                  <TableCell align="left">{receipt.addedby}</TableCell>
-                  <TableCell align="left">{receipt.datecreated}</TableCell>
-                  <TableCell align="left">{receipt.namecreated}</TableCell>
-                  <TableCell align="left">{receipt.datemodified}</TableCell>
-                  <TableCell align="left">{receipt.namemodified}</TableCell>
+                  <TableCell align="left">{callhome.battery_level}</TableCell>
+                  <TableCell align="left">{callhome.charge_status}</TableCell> 
+                  <TableCell align="left">{callhome.terminal_id}</TableCell>
+                  <TableCell align="left">{callhome.merchant_id}</TableCell>
+                  <TableCell align="left">{callhome.comms_method}</TableCell>
+                  <TableCell align="left">{callhome.terminal_model_name}</TableCell>
+                  <TableCell align="left">{callhome.terminal_manufacturer}</TableCell>
+                  <TableCell align="left">{callhome.last_transaction_attempt_time}</TableCell>
+                  <TableCell align="left">{callhome.date}</TableCell>
+                 
                   <TableCell
                     sx={{
                       display: "flex",

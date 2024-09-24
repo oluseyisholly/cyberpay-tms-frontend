@@ -148,10 +148,10 @@ export default function MerchantTable() {
         />
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable>
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>

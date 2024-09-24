@@ -164,7 +164,7 @@ export default function BankUsersTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">User Name</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>

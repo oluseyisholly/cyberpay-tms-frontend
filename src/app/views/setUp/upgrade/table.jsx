@@ -226,7 +226,7 @@ export default function UpgradeTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">Brand</TableCell>
               <TableCell align="left">Model</TableCell>
               <TableCell align="left">Version</TableCell>

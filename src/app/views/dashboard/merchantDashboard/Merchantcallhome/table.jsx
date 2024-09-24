@@ -135,10 +135,10 @@ const HandleDownloadCSV = async () => {
 
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable>
+        <StyledTable style={{width: '1400px'}}>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
+            <TableCell align="left">N</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">Interval</TableCell>

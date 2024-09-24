@@ -231,7 +231,7 @@ export default function UpgradeTable() {
                     <TableCell align="left">{logo.version}</TableCell>
                     <TableCell align="left">
                       <IconButton
-                        onClick={() => downloadFile(`${process.env.REACT_APP_BASE_URL}${logo.download}`, `${logo.filename}_logo.png`)}
+                        onClick={() => downloadFile(`${logo.download}`, `${logo.filename}`)}
                       >
                         <Icon color="red" fontSize="medium">
                           {"file_download"}
