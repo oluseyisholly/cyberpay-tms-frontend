@@ -1,12 +1,16 @@
-import { Icon, MenuItem, styled } from "@mui/material";
-import { Field, FormikProvider, useFormik } from "formik";
+import {MenuItem, styled } from "@mui/material";
+import { Field, FormikProvider, useFormik, } from "formik";
 import * as Yup from "yup";
-import React from "react";
+import React,{useState,useEffect} from "react";
 import ImageIcon from "@mui/icons-material/Image";
 import CustomFormInput from "app/components/CustomInput";
-import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
+import apiCall from "app/utils/apiCall";
+import apiCall2 from "app/utils/apiCall2";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { CREATEPROFILE, EDITPROFILE, GETCURRENCY } from "app/auth/Constants";
+import { LoadingButton } from "@mui/lab";
 
 
 
@@ -27,86 +31,134 @@ const StyledButtonWrapper = styled("div")(() => ({
 
 const validationSchema = Yup.object().shape({
   name: Yup.string().required(" required"),
-  banks: Yup.string().required(" required"),
-  communications: Yup.string().required("required"),
-  reciept: Yup.string().required("required"),
-  recieptLogo: Yup.string().required("required"),
-  backgroundLogo: Yup.string().required("required"),
-  callHome: Yup.string().required("required"),
-  emvHost: Yup.string().required("required"),
-  ussdHost: Yup.string().required("required"),
-  emvHostKeys: Yup.string().required("required"),
-  ussdHostKeys: Yup.string().required("required"),
-  vas: Yup.string().required("required"),
-  currency: Yup.string().required("required"),
-  cardType: Yup.string().required("required"),
-  tmsPay: Yup.string().required("required"),
+  commsid: Yup.string().required(" required"),
+  callhomeid: Yup.string().required("required"),
+  receiptid: Yup.string().required("required"),
+  hostid: Yup.string().required("required"),
+  switchkeyid: Yup.string().required("required"),
+  currencyid: Yup.string().required("required"),
+  bankid: Yup.string().required("required"),
+  transactiontypesarray: Yup.string().required("required"),
+  hostarray: Yup.string().required("required"),
   remarks: Yup.string().required("required"),
+  host2id: Yup.string().required("required"),
+  fswitchkeyid: Yup.string().required("required"),
+  rlogoid: Yup.string().required("required"),
+  blogoid: Yup.string().required("required"),
+  vas: Yup.string().required("required"),
+  tmspay: Yup.string().required("required"),
+  cardschemekeytypes: Yup.string().required("required"),
+
 });
 
-const brands = [
-  {
-    name: "Background",
-    value: "1",
-  },
-  {
-    name: "Reciept",
-    value: "2",
-  },
-];
 
+const AddProfile = ({ editable = false, ProfileData, onClose }) => {
+  const [loading, setLoading] = useState(false);
+  const [currency, setCurrency] = useState([])
 
+  const GetCurrency = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
 
-const banks = [
-  {
-    name: "Zenith",
-    code: "059",
-  },
-  {
-    name: "Access",
-    code: "050",
-  },
-  {
-    name: "WEMA",
-    code: "051",
-  },
-];
+    try {
+        const response = await instance.get(GETCURRENCY);
 
-const brandOptions = brands.map((item) => (
-  <MenuItem key={item?.code} value={item?.name}>
-    {item?.name}
-  </MenuItem>
-));
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+   
 
-const bankOptions = banks.map((item) => (
-  <MenuItem key={item?.code} value={item?.name}>
-    {item?.name}
-  </MenuItem>
-));
+      setCurrency(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(()=>{
+    GetCurrency();
+  },[])
+  const currencyOptions = currency.map((option) => (
+    <MenuItem key={option.id} value={option.id.toString()}>
+      {option.id.toString()}
+    </MenuItem>
+  ));
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true); // Set loading state to true when API call starts
+    try {
+      const instance = apiCall({ useFormData: false });
 
-const AddProfile = ({ editable = false }) => {
+      let response;
+      if (editable) {
+        response = await instance.patch(`${EDITPROFILE}${ProfileData.id}`, values); // EDITBANK should be the edit endpoint
+        showToastSuccess(response.data.message || "Bank updated successfully");
+        onClose();
+     
+      } else {
+        response = await instance.post(CREATEPROFILE, values);
+        showToastSuccess(response.data.message || "Bank created successfully");
+        onClose();
+      }
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); // Reset loading state
+      setSubmitting(false); // Reset form submitting state
+    }
+  };
   const formik = useFormik({
     initialValues: {
-        name: "",
-        banks: "",
-        communications: "",
-        reciept: "",
-        recieptLogo: "",
-        backgroundLogo: "",
-        callHome: "",
-        emvHost: "",
-        ussdHost: "",
-        emvHostKeys: "",
-        ussdHostKeys: "",
-        vas: "",
-        currency: "",
-        cardType: "",
-        tmsPay: "",
-        remarks: ""
+  name: "",
+  commsid: "",
+  callhomeid: "",
+  receiptid: "",
+  hostid: "",
+  switchkeyid: "",
+  currencyid: "",
+  bankid: "",
+  transactiontypesarray: "",
+  hostarray: "",
+  remarks: "",
+  host2id: "",
+  fswitchkeyid: "",
+  rlogoid: "",
+  blogoid: "",
+  vas: "",
+  tmspay: "",
+  cardschemekeytypes: "",
+  
     },
-    onSubmit: (values) => {},
+    onSubmit: handleSubmit,
     validationSchema,
   });
+  useEffect(() => {
+    if (editable && ProfileData) {
+      formik.setValues({
+        name: ProfileData.name,
+        commsid: ProfileData.commsid,
+        callhomeid: ProfileData.callhomeid,
+        receiptid: ProfileData.receiptid,
+        hostid: ProfileData.hostid,
+        switchkeyid: ProfileData.switchkeyid,
+        currencyid: ProfileData.currencyid,
+        bankid: ProfileData.bankid,
+        transactiontypesarray: ProfileData.transactiontypesarray,
+        hostarray: ProfileData.hostarray,
+        remarks: ProfileData.remarks,
+        host2id:  ProfileData.host2id,
+        fswitchkeyid:  ProfileData.fswitchkeyid,
+        rlogoid:  ProfileData.rlogoid,
+        blogoid:  ProfileData.blogoid,
+        vas:  ProfileData.vas,
+        tmspay:  ProfileData.tmspay,
+        cardschemekeytypes:  ProfileData.cardschemekeytypes,
+      });
+    }
+  }, [editable, ProfileData]);
+
 
   return (
     <>
@@ -124,88 +176,54 @@ const AddProfile = ({ editable = false }) => {
             label=" Name"
           />
           <Field
-            name="banks"
+            name="commsid"
             type="text"
             as={CustomFormInput}
-            label="Banks"
+            label="Comms"
           />
           <Field
-            name="communications"
-            type="text"
-            as={CustomFormInput}
-            label="Communications"
-          />
-          <Field
-            name="reciept"
-            type="text"
-            as={CustomFormInput}
-            label="Reciept"
-          />
-          <Field
-            name="recieptLogo"
-            type="text"
-            as={CustomFormInput}
-            label="Reciept Logo"
-          />
-           <Field
-            name="backgroundLogo"
-            type="text"
-            as={CustomFormInput}
-            label="Background Logo"
-          />
-           <Field
-            name="callHome"
+            name="callhomeid"
             type="text"
             as={CustomFormInput}
             label="Call Home"
           />
-           <Field
-            name="emvHost"
+          <Field
+            name="receiptid"
             type="text"
             as={CustomFormInput}
-            label="EMV Host"
-          />
-           <Field
-            name="ussdHost"
-            type="text"
-            as={CustomFormInput}
-            label="USSD Host"
-          />
-           <Field
-            name="emvHostHeys"
-            type="text"
-            as={CustomFormInput}
-            label="Emv Host Keys"
-          />
-           <Field
-            name="ussdHostHeys"
-            type="text"
-            as={CustomFormInput}
-            label="USSD Host keys"
-          />
-           <Field
-            name="vas"
-            type="text"
-            as={CustomFormInput}
-            label="VAS"
+            label="Reciept ID"
           />
           <Field
-            name="currency"
+            name="hostid"
             type="text"
             as={CustomFormInput}
-            label="Currency"
+            label="Host ID"
           />
-           <Field
-            name="cardType"
-            type="text"
-            as={CustomFormInput}
-            label="Card Type"
+         <Field
+            name="currencyid"
+            as={CustomSelectInput}
+            options={currencyOptions}
+            label="Currency ID"
+            value={formik.values.currencyid || ""} 
+            onChange={(e) => formik.setFieldValue('currencyid', e.target.value)} 
           />
           <Field
-            name="tmsPay"
+            name="bankid"
             type="text"
             as={CustomFormInput}
-            label="TMS PAY"
+            label="Bank ID"
+          />
+          <Field
+            name="transactiontypesarray"
+            type="text"
+            as={CustomFormInput}
+            label="Transaction type array"
+          />
+          <Field
+            name="hostarray"
+            type="text"
+            as={CustomFormInput}
+            label="Host ID"
           />
           <Field
             name="remarks"
@@ -213,9 +231,72 @@ const AddProfile = ({ editable = false }) => {
             as={CustomFormInput}
             label="Remarks"
           />
+           <Field
+            name="host2id"
+            type="text"
+            as={CustomFormInput}
+            label="Host 2 ID"
+          /> 
+          <Field
+          name="fswitchkeyid"
+          type="text"
+          as={CustomFormInput}
+          label=" F Switch key ID"
+        />
+        <Field
+            name="switchkeyid"
+            type="text"
+            as={CustomFormInput}
+            label="switch Key ID"
+          />
+           <Field
+            name="rlogoid"
+            type="text"
+            as={CustomFormInput}
+            label="R Logo ID"
+          />
+           <Field
+            name="blogoid"
+            type="text"
+            as={CustomFormInput}
+            label="B Logo ID"
+          />
+           <Field
+            name="vas"
+            type="text"
+            as={CustomFormInput}
+            label="vas"
+          />
+           <Field
+            name="tmspay"
+            type="text"
+            as={CustomFormInput}
+            label="Tms Pay"
+          />
+        
+           <Field
+            name="cardschemekeytypes"
+            type="text"
+            as={CustomFormInput}
+            label="Card Scheme Key Type"
+          />
+         
+           
+            
         </StyledFormBody>
         <StyledButtonWrapper>
-          <CustomButton color={"primary"} text={"Submit"} />
+        <LoadingButton
+          type="submit"
+          color="primary"
+          loading={loading}
+          variant="contained"
+          sx={{ my: 2 }}
+          onClick={formik.handleSubmit}
+          disabled={loading} // Disable button when loading
+
+        >
+          Submit
+        </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>

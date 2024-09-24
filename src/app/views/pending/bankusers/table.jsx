@@ -123,6 +123,7 @@ export default function PendingBankUsersTable() {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "PendingBankUsers.csv");
   };
+  
   const VerifyBankUser = async ( email, username) => {
     const instance = apiCall({ useFormData: false });
   
@@ -132,7 +133,7 @@ export default function PendingBankUsersTable() {
         username: username,
       });
   
-      if (response.status === 200) {
+      if (response.status === 200 || 201) {
         showToastSuccess("User verified successfully");
         // Reload the merchant list to update the status
         handleAllFilter(rowsPerPage, searchTerm, dateRange);

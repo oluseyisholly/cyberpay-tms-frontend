@@ -19,7 +19,7 @@ export const CREATEBANKUSERS = '/users/bank-users';
 export const BANKUSERSVERIFY = '/users/bank-users/verify';
 export const MERCHANTSACTIVATE = '/merchants/activate';
 export const CREATEMERCHANTS = '/merchants'; 
-
+export const CREATEPROFILE= '/profile'
 
 
 // GET
@@ -63,14 +63,17 @@ export const GETMERCHANTGRAPH = '/dashboard/merchant/graph'
 export const GETCARDTYPE = '/dashboard/cardtype-transactions';
 export const GETMERCHANTCARDTYPE = '/dashboard/merchant/cardtype-transactions'
 export const TOPTENERRORS = '/dashboard/top-10-errors'
-export const MERCHANTTOPTENERRORS = '/dashboard/merchant/top-10-errors'
+export const MERCHANTTOPTENERRORS = '/dashboard/merchant/top-10-errors' 
+export const GETCURRENCY = '/currency/all'  
+
 
 // PATCH
 export const EDITBANK = `/banks/`
 export const EDITHOST=`/Host/`
 export const EDITKEY= `/Keys/` 
 export const EDITRECEIPT = `/Receipt/`
-export const MODIFYUSER = `/users/`
+export const MODIFYUSER = `/users/`;
+export const EDITPROFILE= `/profile/`
 
 
 
@@ -81,5 +84,7 @@ export const DELETEKEY= `/Keys/`
 export const DELETELOGO= `/Logo/`
 export const DELETERECEIPT = `/Receipt/`
 export const DELETEUSER = `/users/`
+export const DELETEPROFILE = `/profile/`
+
 
 

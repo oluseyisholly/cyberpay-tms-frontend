@@ -22,7 +22,7 @@ import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { GETPROFILE, DELETEUSER } from "app/auth/Constants";
+import { GETPROFILE, GETCURRENCY, DELETEPROFILE } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import AddProfile from "./add";
 
@@ -58,7 +58,7 @@ import AddProfile from "./add";
 
 export default function ProfileTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
   const [loading, setLoading] = useState(false)
@@ -71,23 +71,7 @@ export default function ProfileTable() {
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [totalrecords, setTotalRecords] = useState(0);
 
-  const getProfile = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETPROFILE);
-      setProfile(response.data.data);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getProfile();
-  }, []);
+  
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -118,6 +102,7 @@ export default function ProfileTable() {
       setLoading(false);
     }
   };
+
 
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
@@ -150,9 +135,9 @@ export default function ProfileTable() {
   const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.delete(`${DELETEUSER}${ProfileToDelete}`);
+      await instance.delete(`${DELETEPROFILE}${ProfileToDelete}`);
       showToastSuccess("Host deleted successfully");
-      getProfile(); // Refresh data after deletion
+      handleAllFilter(); // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Profiles";
       showToastError(errorMessage);
@@ -164,6 +149,11 @@ export default function ProfileTable() {
   const handleEditProfile = (key) => {
     setSelectedProfile(key);
     setOpenEditProfile(true);
+  };
+  const handleCloseModal = () => {
+    setOpenAddProfile(false);
+    setOpenEditProfile(false);
+    
   };
 
   return (
@@ -190,6 +180,11 @@ export default function ProfileTable() {
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
         <CustomButton color={"primary"} text={"download csv"} />
+        <CustomButton
+          color={"primary"}
+          text={"Add Profile"}
+          onClick={() => setOpenAddProfile(true)}
+        />
       </Box>
       <Box overflow="auto">
         <StyledTable>
@@ -253,7 +248,7 @@ export default function ProfileTable() {
     rowsPerPage={rowsPerPage}
     count={totalrecords} // Use the total number of records
     onPageChange={handleChangePage}
-    rowsPerPageOptions={[5, 10,25]}
+    rowsPerPageOptions={[25, 50,100]}
     onRowsPerPageChange={handleChangeRowsPerPage}
     nextIconButtonProps={{ "aria-label": "Next Page" }}
     backIconButtonProps={{ "aria-label": "Previous Page" }}
@@ -261,23 +256,14 @@ export default function ProfileTable() {
       </Box>
       <CustomModal
         isModalOpen={openAddProfile}
-        modalWidth={"700px"}
-        onCancel={() => setOpenAddProfile(false)}
-        children={
-          <>
-            <AddProfile />
-          </>
-        }
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddProfile onClose={handleCloseModal} />}
       />
+
       <CustomModal
         isModalOpen={openEditProfile}
-        modalWidth={"700px"}
-        onCancel={() => setOpenEditProfile(false)}
-        children={
-          <>
-            <AddProfile editable={true} />
-          </>
-        }
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddProfile editable={true} ProfileData={selectedProfile} onClose={handleCloseModal} />}
       />
       <Dialog
         open={openConfirmDelete}
