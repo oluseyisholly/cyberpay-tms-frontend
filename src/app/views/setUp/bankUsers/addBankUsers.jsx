@@ -74,7 +74,7 @@ const AddBankUser = ({ editable = false, onClose }) => {
  
         response = await instance.post(CREATEBANKUSERS, formattedValues);
         showToastSuccess(
-          response.data.message || "Receipt created successfully"
+          response.data.message || "Bank user created successfully"
         );
         onClose();
     
