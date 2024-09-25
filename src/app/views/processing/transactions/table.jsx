@@ -273,14 +273,14 @@ const handleDateRangeFilter = (range) => {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={18} align="center">
+                <TableCell colSpan={8} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : transactions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={18} align="center">
-                  Record not found
+                <TableCell colSpan={8} align="center">
+                  No data to show
                 </TableCell>
               </TableRow>
             ) : (

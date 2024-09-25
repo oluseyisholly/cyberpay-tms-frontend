@@ -188,13 +188,13 @@ const HandleDownloadCSV = async () => {
           <TableBody>
           {loading ? (
               <TableRow>
-                <TableCell colSpan={4} align="center">
+                <TableCell colSpan={8} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : BankTransfer.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} align="center">
+                <TableCell colSpan={8} align="center">
                   No data to show
                 </TableCell>
               </TableRow>

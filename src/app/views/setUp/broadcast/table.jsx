@@ -192,7 +192,7 @@ export default function BroadcastTable() {
         <CustomButton color={"primary"} text={"download csv"} />
       </Box>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable style={{width: '1200px'}}>
           <TableHead>
             <TableRow>
             <TableCell align="left">N</TableCell>
@@ -209,13 +209,13 @@ export default function BroadcastTable() {
           <TableBody>
           {loading ? (
               <TableRow>
-                <TableCell colSpan={4} align="center">
+                <TableCell colSpan={8} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : broadcast.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} align="center">
+                <TableCell colSpan={8} align="center">
                   No data to show
                 </TableCell>
               </TableRow>

@@ -22,10 +22,11 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import { saveAs } from "file-saver";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import AddUpgrade from "./addUpgrade";
 import apiCall2 from "app/utils/apiCall2";
-import { GETUPGRADE } from "app/auth/Constants";
+import apiCall from "app/utils/apiCall";
+import { GETUPGRADE, DELETEUPGRADE } from "app/auth/Constants";
 
 
 // STYLED COMPONENT
@@ -181,18 +182,18 @@ export default function UpgradeTable() {
   };
   const handleConfirmDelete = async () => {
     console.log('hello')
-    // const instance = apiCall({ useFormData: false });
-    // try {
-    //   await instance.delete(`${DELETEKEY}${UpgradeToDelete}`);
-    //   showToastSuccess( Upgrade deleted successfully");
-    //   getUpgrade(); // Refresh data after deletion
-    // } catch (e) {
-    //   const errorMessage = e?.response?.data?.message || "Failed to delete Upgrade";
-    //   showToastError(errorMessage);
-    // } finally {
-    //   setOpenConfirmDelete(false);
-    //   setUpgradeToDelete(null);
-    // }
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETEUPGRADE}${UpgradeToDelete}`);
+      showToastSuccess( "Upgrade deleted successfully")
+      handleAllFilter(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete Upgrade";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setUpgradeToDelete(null);
+    }
   };
  
   return (
@@ -244,7 +245,7 @@ export default function UpgradeTable() {
             </TableRow>
           ) : Upgrade.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={4} align="center">
+              <TableCell colSpan={8} align="center">
                 No data to show
               </TableCell>
             </TableRow>

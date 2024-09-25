@@ -20,6 +20,7 @@ export const BANKUSERSVERIFY = '/users/bank-users/verify';
 export const MERCHANTSACTIVATE = '/merchants/activate';
 export const CREATEMERCHANTS = '/merchants'; 
 export const CREATEPROFILE= '/profile'
+export const CREATEUPGRADE= '/Upgrade'
 
 
 // GET
@@ -85,6 +86,8 @@ export const DELETELOGO= `/Logo/`
 export const DELETERECEIPT = `/Receipt/`
 export const DELETEUSER = `/users/`
 export const DELETEPROFILE = `/profile/`
+export const DELETEUPGRADE = `/Upgrade/`
+
 
 
 
