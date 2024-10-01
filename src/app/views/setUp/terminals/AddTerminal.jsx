@@ -1,0 +1,417 @@
+import { styled } from "@mui/material";
+import { Field, FormikProvider, useFormik } from "formik";
+import * as Yup from "yup";
+import React, {useState} from "react";
+import TerminalIcon from '@mui/icons-material/Terminal';
+import CustomFormInput from "app/components/CustomInput";
+import { StyledModalHeader } from "app/views/styles";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import { CREATETERMINAL } from "app/auth/Constants";
+import { LoadingButton } from "@mui/lab";
+const StyledFormBody = styled("div")(() => ({
+  display: "grid",
+  gap: "7px",
+  marginBlock: "30px",
+}));
+
+const StyledButtonWrapper = styled("div")(() => ({
+  display: "flex",
+  justifyContent: "end",
+  marginBlock: "30px",
+}));
+
+const validationSchema = Yup.object().shape({
+  merchantpin: Yup.string().required(" required"),
+  tid: Yup.string().required(" required"),
+  mid: Yup.string().required("required"),
+  serialnumber: Yup.string().required("required"),
+  profileid: Yup.string().required(" required"),
+  profilename: Yup.string().required(" required"),
+  maxamount: Yup.string().required(" required"),
+  merchantname:Yup.string().required("required"),
+  merchantaddress: Yup.string().required("required"),
+  adminpin: Yup.string().required("required"),
+  ownerusername: Yup.string().required("required"),
+  contactname: Yup.string().required("required"),
+  contactphone: Yup.string().required("required"),
+  email: Yup.string().required("required"),
+  superagent: Yup.string().required("required"),
+  country: Yup.string().required("required"),
+  countrycode: Yup.string().required("required"),
+  bankusername: Yup.string().required("required"),
+  simserial: Yup.string().required("required"),
+  simnumber: Yup.string().required("required"),
+  sanefnumber: Yup.string().required("required"),
+  hostswitchamount: Yup.string().required("required"),
+  msc: Yup.string().required("required"),
+  mcc: Yup.string().required("required"),
+  iswtid: Yup.string().required("required"),
+  iswmid: Yup.string().required("required"),
+  bills: Yup.string().required("required"),
+  percentagerule: Yup.string().required("required"),
+  tmsfeerule: Yup.string().required("required"),
+  superagentfeerule: Yup.string().required("required"),
+  wtsupersuper: Yup.string().required("required"),
+  wdcapped: Yup.string().required("required"),
+  wdsharesa: Yup.string().required("required"),
+  wdsharess: Yup.string().required("required"),
+  tmstransferrule: Yup.string().required("required"),
+  superagenttransferrule: Yup.string().required("required"),
+  cttms: Yup.string().required("required"),
+  ctsuperagent: Yup.string().required("required"),
+  ctsupersuperagent: Yup.string().required("required"),
+  integrationkey: Yup.string().required("required"),
+  enableqrcode: Yup.string().required("required"),
+  enablepwtransfer: Yup.string().required("required"),
+});
+
+
+
+
+const AddTerminal = ({ onClose }) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setLoading(true); 
+    try {
+      const instance = apiCall({ useFormData: false });
+
+      const response = await instance.post(CREATETERMINAL, values);
+      showToastSuccess(response.data.message || "Terminal created successfully");
+      onClose();
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false); 
+      setSubmitting(false); 
+    }
+  };
+  const formik = useFormik({
+    initialValues: {
+  merchantpin: "",
+  tid: "",
+  mid:"",
+  serialnumber: "",
+  profileid: "",
+  profilename: "",
+  maxamount: "",
+  merchantname:"",
+  merchantaddress: "",
+  adminpin: "",
+  ownerusername: "",
+  contactname: "",
+  contactphone: "",
+  email: "",
+  superagent: "",
+  country: "",
+  countrycode: "",
+  bankusername: "",
+  simserial: "",
+  simnumber: "",
+  sanefnumber: "",
+  hostswitchamount:  "",
+  msc:  "",
+  mcc:  "",
+  iswtid:  "",
+  iswmid:  "",
+  bills:  "",
+  percentagerule:  "",
+  tmsfeerule:  "",
+  superagentfeerule:  "",
+  wtsupersuper:  "",
+  wdcapped:  "",
+  wdsharesa:  "",
+  wdsharess:  "",
+  tmstransferrule:  "",
+  superagenttransferrule:  "",
+  cttms:  "",
+  ctsuperagent:  "",
+  ctsupersuperagent:  "",
+  integrationkey:  "",
+  enableqrcode:  "",
+  enablepwtransfer: "",
+ 
+    },
+    onSubmit: handleSubmit,
+    validationSchema,
+  });
+  
+  return (
+    <>
+      <StyledModalHeader>
+        <TerminalIcon/>
+        <h3>Add Remote Terminal</h3>
+      </StyledModalHeader>
+
+      <FormikProvider value={formik}>
+        <StyledFormBody>
+          <Field
+            name="merchantpin"
+            type="text"
+            as={CustomFormInput}
+            label="Merchant Pin"
+          />
+          <Field
+            name="tid"
+            type="text"
+            as={CustomFormInput}
+            label="Terminal ID"
+          />
+          <Field
+            name="mid"
+            type="text"
+            as={CustomFormInput}
+            label="Merchnat ID"
+          />
+          <Field
+            name="serialnumber"
+            type="text"
+            as={CustomFormInput}
+            label="Serial Number"
+          />
+          <Field
+            name="profileid"
+            type="text"
+            as={CustomFormInput}
+            label="Profile ID"
+          />
+          <Field
+            name= "maxamount"
+            type="text"
+            as={CustomFormInput}
+            label="Max. Amount"
+          />
+           <Field
+            name="merchantname"
+            type="text"
+            as={CustomFormInput}
+            label="Merchant Name"
+          />
+           <Field
+            name="merchantaddress"
+            type="text"
+            as={CustomFormInput}
+            label="Merchant Address"
+          />
+          <Field
+            name="adminpin"
+            type="text"
+            as={CustomFormInput}
+            label="Admin. Pin"
+          />
+          <Field
+            name="ownerusername"
+            type="text"
+            as={CustomFormInput}
+            label="Owner Username"
+          />
+          <Field
+            name="contactname"
+            type="text"
+            as={CustomFormInput}
+            label="Contact Name"
+          />
+          <Field
+            name="contactphone"
+            type="text"
+            as={CustomFormInput}
+            label="Contact Phone"
+          />
+            <Field
+            name="email"
+            type="text"
+            as={CustomFormInput}
+            label="Email"
+          />
+            <Field
+            name="superagent"
+            type="text"
+            as={CustomFormInput}
+            label="Super Agent"
+          />
+            <Field
+            name="country"
+            type="text"
+            as={CustomFormInput}
+            label="Country"
+          />
+            <Field
+            name="countrycode"
+            type="text"
+            as={CustomFormInput}
+            label="Country Code"
+          />
+            <Field
+            name="bankusername"
+            type="text"
+            as={CustomFormInput}
+            label="Bank username"
+          />
+            <Field
+            name="simserial"
+            type="text"
+            as={CustomFormInput}
+            label="Sim Serial"
+          />
+            <Field
+            name="simnumber"
+            type="text"
+            as={CustomFormInput}
+            label="Sim Number"
+          />
+            <Field
+            name="sanefnumber"
+            type="text"
+            as={CustomFormInput}
+            label="Sanef Number"
+          />
+            <Field
+            name="hostswitchamount"
+            type="text"
+            as={CustomFormInput}
+            label="Host switch Amout"
+          />
+            <Field
+            name="msc"
+            type="text"
+            as={CustomFormInput}
+            label="Msc"
+          />
+            <Field
+            name="mcc"
+            type="text"
+            as={CustomFormInput}
+            label="Mcc"
+          />
+            <Field
+            name="iswtid"
+            type="text"
+            as={CustomFormInput}
+            label="ISW TID"
+          />
+            <Field
+            name="iswmid"
+            type="text"
+            as={CustomFormInput}
+            label="ISW MID"
+          />
+            <Field
+            name="bills"
+            type="text"
+            as={CustomFormInput}
+            label="Bills"
+          />
+            <Field
+            name="percentagerule"
+            type="text"
+            as={CustomFormInput}
+            label="Percentage Rule"
+          />
+            <Field
+            name="tmsfeerule"
+            type="text"
+            as={CustomFormInput}
+            label="TMS Rule"
+          />
+            <Field
+            name="superagentfeerule"
+            type="text"
+            as={CustomFormInput}
+            label="Super Agent Rule"
+          />
+            <Field
+            name="wtsupersuper"
+            type="text"
+            as={CustomFormInput}
+            label="Merchant Name"
+          />
+            <Field
+            name="wdcapped"
+            type="text"
+            as={CustomFormInput}
+            label="WD Capped"
+          />
+            <Field
+            name="wdsharesa"
+            type="text"
+            as={CustomFormInput}
+            label="WD Share"
+          />
+            <Field
+            name="wdsharess"
+            type="text"
+            as={CustomFormInput}
+            label="WD Shares"
+          />
+            <Field
+            name="tmstransferrule"
+            type="text"
+            as={CustomFormInput}
+            label="TMS Transfer Rule"
+          />
+            <Field
+            name="superagenttransferrule"
+            type="text"
+            as={CustomFormInput}
+            label="Super Agent Transfer Rule"
+          />
+            <Field
+            name="cttms"
+            type="text"
+            as={CustomFormInput}
+            label="CT TMS"
+          />
+            <Field
+            name="ctsuperagent"
+            type="text"
+            as={CustomFormInput}
+            label="CT Super Agent"
+          />
+          
+          <Field
+            name="ctsupersuperagent"
+            type="text"
+            as={CustomFormInput}
+            label="CT Super Super Agent"
+          />
+          <Field
+            name="integrationkey"
+            type="text"
+            as={CustomFormInput}
+            label="Integration Key"
+          />
+          <Field
+            name="enableqrcode"
+            type="text"
+            as={CustomFormInput}
+            label="Enable QR Code"
+          />
+          <Field
+            name="enablepwtransfer"
+            type="text"
+            as={CustomFormInput}
+            label="Enable Transfer"
+          />
+          
+        </StyledFormBody>
+        <StyledButtonWrapper>
+        <LoadingButton
+          type="submit"
+          color="primary"
+          loading={loading}
+          variant="contained"
+          sx={{ my: 2 }}
+          onClick={() => formik.handleSubmit()} 
+          disabled={loading}
+        >
+          Submit
+        </LoadingButton>   
+        </StyledButtonWrapper>
+      </FormikProvider>
+    </>
+  );
+};
+
+export default AddTerminal;

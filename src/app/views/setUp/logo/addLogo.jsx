@@ -51,7 +51,6 @@ const AddLogo = ({ onClose, allbanks }) => {
     formData.append("isreceipt", values.isreceipt);
     formData.append("remarks", values.remarks);
     formData.append("logo", values.logo);
-
     try {
       const instance = apiCall({ useFormData: true });
       const response = await instance.post(CREATELOGO, formData);
