@@ -196,7 +196,6 @@ export default function StockTable() {
   const handleCloseModal = () => {
     setOpenAddTerminal(false);
     setOpenEditTerminal(false);
-    handleAllFilter();
   };
 
   const handleEditTerminal = (key) => {

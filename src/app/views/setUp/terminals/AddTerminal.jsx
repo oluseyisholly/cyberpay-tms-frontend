@@ -39,6 +39,15 @@ const validationSchema = Yup.object().shape({
   superagent: Yup.string().required("required"),
   country: Yup.string().required("required"),
   countrycode: Yup.string().required("required"),
+  ptsp: Yup.string().required("required"),
+  lga: Yup.string().required("required"),
+  appname: Yup.string().required("required"),
+  dialogheading: Yup.string().required("required"),
+  terminalmodel: Yup.string().required("required"),
+  terminalmanufacturer: Yup.string().required("required"),
+  initapplicationversion: Yup.string().required("required"),
+  changepin: Yup.string().required("required"),
+  bankname: Yup.string().required("required"),
   bankusername: Yup.string().required("required"),
   simserial: Yup.string().required("required"),
   simnumber: Yup.string().required("required"),
@@ -64,6 +73,7 @@ const validationSchema = Yup.object().shape({
   integrationkey: Yup.string().required("required"),
   enableqrcode: Yup.string().required("required"),
   enablepwtransfer: Yup.string().required("required"),
+  
 });
 
 
@@ -90,7 +100,7 @@ const AddTerminal = ({ onClose }) => {
   };
   const formik = useFormik({
     initialValues: {
-  merchantpin: "",
+      merchantpin: "",
   tid: "",
   mid:"",
   serialnumber: "",
@@ -107,6 +117,16 @@ const AddTerminal = ({ onClose }) => {
   superagent: "",
   country: "",
   countrycode: "",
+   
+  ptsp: "",
+  lga: "",
+  appname: "",
+  dialogheading: "",
+  terminalmodel: "",
+  terminalmanufacturer: "",
+  initapplicationversion: "",
+  changepin: "",
+  bankname: "",
   bankusername: "",
   simserial: "",
   simnumber: "",
@@ -178,6 +198,12 @@ const AddTerminal = ({ onClose }) => {
             label="Profile ID"
           />
           <Field
+            name="profilename"
+            type="text"
+            as={CustomFormInput}
+            label="Profile Name"
+          />
+          <Field
             name= "maxamount"
             type="text"
             as={CustomFormInput}
@@ -221,7 +247,7 @@ const AddTerminal = ({ onClose }) => {
           />
             <Field
             name="email"
-            type="text"
+            type="email"
             as={CustomFormInput}
             label="Email"
           />
@@ -243,6 +269,61 @@ const AddTerminal = ({ onClose }) => {
             as={CustomFormInput}
             label="Country Code"
           />
+          <Field
+            name="ptsp"
+            type="text"
+            as={CustomFormInput}
+            label="PTSP"
+          />
+            <Field
+            name="lga"
+            type="text"
+            as={CustomFormInput}
+            label="LGA"
+          />
+           <Field
+            name="appname"
+            type="text"
+            as={CustomFormInput}
+            label="App Name"
+          />
+            <Field
+            name="dialogheading"
+            type="text"
+            as={CustomFormInput}
+            label="Dialog Heading"
+          />
+            <Field
+            name="terminalmodel"
+            type="text"
+            as={CustomFormInput}
+            label="Terminal Model"
+          />
+            <Field
+            name="terminalmanufacturer"
+            type="text"
+            as={CustomFormInput}
+            label="Terminal Manufacturer"
+          />
+            <Field
+            name="initapplicationversion"
+            type="text"
+            as={CustomFormInput}
+            label="Init Application"
+          />
+            <Field
+            name="changepin"
+            type="text"
+            as={CustomFormInput}
+            label="Change Pin"
+          />
+            <Field
+            name="bankname"
+            type="text"
+            as={CustomFormInput}
+            label="Bank Name"
+          />
+
             <Field
             name="bankusername"
             type="text"
