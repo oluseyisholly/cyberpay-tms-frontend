@@ -21,71 +21,14 @@ import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETTERMINAL } from "app/auth/Constants";
+import { GETTERMINAL, DELETETERMINAL } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall from "app/utils/apiCall";
+import { showToastError,showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
 import AddTerminal from "./AddTerminal";
 
 
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
-
-const stock = [
-  {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
-  },
-  {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
-  },
-  {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
-  },
-  {
-    id: "2",
-    serial: "392934932493249",
-    model: "k11",
-    tid: "232679247",
-    version: "1.0.0",
-  },
-];
 
 export default function StockTable() {
   const [openAddTerminal, setOpenAddTerminal] = useState(false);
@@ -209,18 +152,18 @@ export default function StockTable() {
   };
   const handleConfirmDelete = async () => {
     console.log('hello')
-    // const instance = apiCall({ useFormData: false });
-    // try {
-    //   await instance.delete(`${DELETEKEY}${TerminalToDelete}`);
-    //   showToastSuccess( Terminal deleted successfully");
-    //   getTerminal(); // Refresh data after deletion
-    // } catch (e) {
-    //   const errorMessage = e?.response?.data?.message || "Failed to delete Terminal";
-    //   showToastError(errorMessage);
-    // } finally {
-    //   setOpenConfirmDelete(false);
-    //   setTerminalToDelete(null);
-    // }
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETETERMINAL}${TerminalToDelete}`);
+      showToastSuccess( "Terminal deleted successfully");
+      handleAllFilter(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete Terminal";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setTerminalToDelete(null);
+    }
   };
  
   return (
