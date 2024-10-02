@@ -88,7 +88,6 @@ const AddUpgrade = ({ onClose }) => {
     setLoading(true); 
     try {
       const instance = apiCall({ useFormData: false });
-console.log('value:', values.upload)
       let response;
       const formData = new FormData();
       formData.append('version', values.version);

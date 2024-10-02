@@ -22,6 +22,7 @@ export const CREATEMERCHANTS = '/merchants';
 export const CREATEPROFILE= '/profile'
 export const CREATEUPGRADE= '/Upgrade'
 export const CREATETERMINAL= '/terminal'
+export const UPLOADTERMINAL= '/terminal/upload'
 export const CREATETERMINALREJECT= `/terminal/reject`
 export const CREATETERMINALACCEPT= `/terminal/accept`
 

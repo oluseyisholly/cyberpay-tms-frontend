@@ -21,7 +21,7 @@ import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETTERMINAL, DELETETERMINAL } from "app/auth/Constants";
+import { GETTERMINAL, DELETETERMINAL, UPLOADTERMINAL } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { showToastError,showToastSuccess } from "app/components/Toast/ToastNotification";
@@ -44,6 +44,9 @@ export default function StockTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
+  const [uploadFile, setUploadFile] = useState(null);
+  const [uploadLoading, setUploadLoading] = useState(false);
+  const [openUploadDialog, setOpenUploadDialog] = useState(false);
 
   
 
@@ -166,6 +169,44 @@ export default function StockTable() {
     }
   };
  
+
+  const handleFileChange = (event) => {
+    setUploadFile(event.target.files[0]);
+  };
+
+  const handleUploadTerminal = async () => {
+    if (!uploadFile) {
+      showToastError("Please select a file to upload");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", uploadFile);
+
+    setUploadLoading(true);
+
+    try {
+      const instance = apiCall({ useFormData: true }); // 
+      await instance.post(UPLOADTERMINAL, formData); // 
+      showToastSuccess("File uploaded successfully");
+      setOpenUploadDialog(false);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to upload file";
+      showToastError(errorMessage);
+    } finally {
+      setUploadLoading(false);
+    }
+  };
+
+  const handleOpenUploadDialog = () => {
+    setOpenUploadDialog(true);
+  };
+
+  const handleCloseUploadDialog = () => {
+    setOpenUploadDialog(false);
+    setUploadFile(null);
+  };
+ 
   return (
     <>
       <StyledTableSection1>
@@ -191,6 +232,12 @@ export default function StockTable() {
           color={"primary"}
           text={"ADD Terminal"}
           onClick={() => setOpenAddTerminal(true)}
+        />
+         <CustomButton
+          color={"primary"}
+          text={"Upload Terminal"}
+          onClick={handleOpenUploadDialog}
+
         />
       </StyledTableSection1>
       <Box overflow="auto">
@@ -310,6 +357,20 @@ export default function StockTable() {
           </Button>
           <Button onClick={handleConfirmDelete} color="error">
             Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={openUploadDialog} onClose={handleCloseUploadDialog}>
+        <DialogTitle>Upload Terminal Document</DialogTitle>
+        <DialogContent>
+          <input type="file" onChange={handleFileChange} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseUploadDialog} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleUploadTerminal} color="primary" disabled={uploadLoading}>
+            {uploadLoading ? <CircularProgress size={24} /> : "Upload"}
           </Button>
         </DialogActions>
       </Dialog>
