@@ -25,7 +25,7 @@ import { GETTERMINAL } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
-
+import AddTerminal from "./AddTerminal";
 
 
 // STYLED COMPONENT
@@ -196,7 +196,6 @@ export default function StockTable() {
   const handleCloseModal = () => {
     setOpenAddTerminal(false);
     setOpenEditTerminal(false);
-    handleAllFilter();
   };
 
   const handleEditTerminal = (key) => {
@@ -342,13 +341,13 @@ export default function StockTable() {
     backIconButtonProps={{ "aria-label": "Previous Page" }}
 />
       </Box>
-      {/* <CustomModal
+      <CustomModal
         isModalOpen={openAddTerminal}
         onCancel={handleCloseModal} // Close modal on cancel
         children={< AddTerminal onClose={handleCloseModal} />}
       />
 
-      <CustomModal
+      {/* <CustomModal
         isModalOpen={openEditTerminal}
         onCancel={handleCloseModal} // Close modal on cancel
         children={< AddTerminal editable={true} TerminalData={selectedTerminal} onClose={handleCloseModal} />}

@@ -178,6 +178,19 @@ export default function MerchantTable() {
                   <TableCell align="left">{merchant.bvn}</TableCell>
                   <TableCell align="left">{merchant.merchantid}</TableCell>
                   <TableCell align="left">{merchant.status}</TableCell>
+                  <TableCell align="left">
+                  <IconButton
+                    onClick={() =>
+                      ActivateMerchant(merchant.id, merchant.active, merchant.email, merchant.username)
+                    }
+                  >
+                    {merchant.active === true ? (
+                      <CustomButton color="error" text="Block" />
+                    ) : (
+                      <CustomButton color="primary" text="Activate" />
+                    )}
+                  </IconButton>
+                  </TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -200,19 +213,7 @@ export default function MerchantTable() {
                       </Icon>
                     </IconButton> */}
                   </TableCell>
-                  <TableCell align="left">
-                  <IconButton
-                    onClick={() =>
-                      ActivateMerchant(merchant.id, merchant.active, merchant.email, merchant.username)
-                    }
-                  >
-                    {merchant.active === true ? (
-                      <CustomButton color="error" text="Block" />
-                    ) : (
-                      <CustomButton color="primary" text="Activate" />
-                    )}
-                  </IconButton>
-                  </TableCell>
+               
                 </TableRow>
               ))}
           </TableBody>

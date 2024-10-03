@@ -167,11 +167,11 @@ export default function PendingBankUsersTable() {
           onClick={() => generateCSV(filteredPendingBankUsers)}
         />
         </div>
-        <CustomButton
+        {/* <CustomButton
           color={"primary"}
           text={"ADD PendingBankUsers"}
           onClick={() => setOpenAddPendingBankUsers(true)}
-        />
+        /> */}
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>

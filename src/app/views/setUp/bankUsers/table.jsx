@@ -7,20 +7,20 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
-  Button,
-  
+  IconButton
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETUSERS } from "app/auth/Constants";
+import { GETUSERS, MERCHANTSACTIVATE } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
 import AddBankUser from "./addBankUsers";
 import CustomModal from "app/components/CustomModal";
+import apiCall from "app/utils/apiCall";
 
 
 export default function BankUsersTable() {
@@ -131,7 +131,27 @@ export default function BankUsersTable() {
     handleAllFilter()
   };
 
-
+  const ActivateBankUser = async (ActivateBankUserId, action, email, username) => {
+    const instance = apiCall({ useFormData: false });
+  
+    try {
+      const response = await instance.post(MERCHANTSACTIVATE, {
+        id: ActivateBankUserId,
+        active: action,
+        email: email,
+        username: username,
+      });
+  
+      if (response.status === 200) {
+        showToastSuccess("ActivateBankUser verified successfully");
+        // Reload the ActivateBankUser list to update the status
+        handleAllFilter(rowsPerPage, searchTerm, dateRange);
+      }
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to activate ActivateBankUser";
+      showToastError(errorMessage);
+    }
+  };
  
   return (
     <>
@@ -170,6 +190,7 @@ export default function BankUsersTable() {
               <TableCell align="left">Email</TableCell>
               <TableCell align="left">Bank</TableCell>
               <TableCell align="left">User Type</TableCell>
+              <TableCell align="left">Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
@@ -195,6 +216,19 @@ export default function BankUsersTable() {
                   <TableCell align="left">{bankUser.email}</TableCell>
                   <TableCell align="left">{bankUser.bankname}</TableCell>
                   <TableCell align="left">{bankUser.usertype}</TableCell>
+                  <TableCell align="left">
+                  <IconButton
+                    onClick={() =>
+                      ActivateBankUser(bankUser.id, bankUser.active, bankUser.email, bankUser.username)
+                    }
+                  >
+                    {bankUser.active === true ? (
+                      <CustomButton color="error" text="Block" />
+                    ) : (
+                      <CustomButton color="primary" text="Activate" />
+                    )}
+                  </IconButton>
+                  </TableCell>
                   <TableCell
                     sx={{
                       display: "flex",

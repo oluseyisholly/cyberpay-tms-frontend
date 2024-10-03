@@ -128,13 +128,22 @@ export default function PendingMerchantsTable() {
         username: username,
       });
   
-      if (response.status === 200) {
+      if (response.status === 200 || 201) {
         showToastSuccess("Merchant verified successfully");
         // Reload the merchant list to update the status
         handleAllFilter(rowsPerPage, searchTerm, dateRange);
       }
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to activate merchant";
+      if (e?.response?.status === 400 && e?.response?.data?.validationErrors) {
+        const validationErrors = e.response.data.validationErrors;
+        const formattedErrors = validationErrors.join(", ");
+        const statuses = e?.response?.statusCode
+    console.log(validationErrors, statuses)
+        showToastError(formattedErrors);
+      } else {
+        showToastError(errorMessage);
+      }
       showToastError(errorMessage);
     }
   };
@@ -216,18 +225,20 @@ export default function PendingMerchantsTable() {
                    
                   </TableCell>
                   <TableCell align="left">
-                  <IconButton
-                    onClick={() =>
-                      VerifyMerchant(merchant.id, merchant.status, merchant.email, merchant.username)
-                    }
-                  >
-                    {merchant.status === "approved" ? (
-                      <CustomButton color="error" text="Rejected" />
-                    ) : (
-                      <CustomButton color="primary" text="Verify" />
-                    )}
-                  </IconButton>
-                  </TableCell>
+  <IconButton
+    onClick={() => {
+      // Toggle between 'approved' or 'rejected' based on current status
+      const newAction = merchant.status === "approved" ? "rejected" : "approved";
+      VerifyMerchant(merchant.id, newAction, merchant.email, merchant.username);
+    }}
+  >
+    {merchant.status === "approved" ? (
+      <CustomButton color="error" text="Reject" />
+    ) : (
+      <CustomButton color="primary" text="Verify" />
+    )}
+  </IconButton>
+</TableCell>
                 </TableRow>
              ))
             ) 

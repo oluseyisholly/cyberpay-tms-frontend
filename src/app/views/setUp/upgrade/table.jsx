@@ -195,7 +195,39 @@ export default function UpgradeTable() {
       setUpgradeToDelete(null);
     }
   };
- 
+  const handleDownload = async (downloadPath) => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      const response = await instance.get(`${downloadPath}`, {
+        responseType: 'blob' 
+      });
+  
+      const blob = new Blob([response.data], { type: response.data.type });
+      const url = window.URL.createObjectURL(blob);
+  
+      // Create a temporary link element
+      const link = document.createElement('a');
+      link.href = url;
+  
+      // Set the download attribute with a filename
+      const filename = downloadPath.split('/').pop();
+      link.setAttribute('download', filename);
+  
+      // Append the link to the body
+      document.body.appendChild(link);
+  
+      // Trigger the download by programmatically clicking the link
+      link.click();
+  
+      // Clean up the temporary link and URL
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+  
+    } catch (error) {
+      console.error('Error downloading the file:', error);
+    }
+  };
+  
   return (
     <>
       <StyledTableSection1>
@@ -253,10 +285,14 @@ export default function UpgradeTable() {
             filteredUpgrade.map((upgrade, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{upgrade.id}</TableCell>
-                  <TableCell align="left">{upgrade.name}</TableCell>
-                  <TableCell align="left">{upgrade.component1}</TableCell>
-                  <TableCell align="left">{upgrade.component1}</TableCell>
+                  <TableCell align="left">{upgrade.brand}</TableCell>
+                  <TableCell align="left">{upgrade.model}</TableCell>
+                  <TableCell align="left">{upgrade.version}</TableCell>
+                  <TableCell align="left">
+                    <IconButton onClick={() => handleDownload(upgrade.download)}>
+                      <Icon color="primary" fontSize="medium">{"download"}</Icon>
+                    </IconButton>
+                  </TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -268,11 +304,11 @@ export default function UpgradeTable() {
                     {/* <IconButton>
                       <VisibilityIcon />
                     </IconButton> */}
-                    <IconButton onClick={() => handleEditUpgrade(upgrade)}>
+                    {/* <IconButton onClick={() => handleEditUpgrade(upgrade)}>
                     <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
-                    </IconButton>
+                    </IconButton> */}
                     <IconButton onClick={()=> handleDeleteClick(upgrade.id)}>
                       <Icon color="error" fontSize="medium">
                         {"delete"}
@@ -305,11 +341,11 @@ export default function UpgradeTable() {
         children={< AddUpgrade onClose={handleCloseModal} />}
       />
 
-      <CustomModal
+      {/* <CustomModal
         isModalOpen={openEditUpgrade}
         onCancel={handleCloseModal} // Close modal on cancel
         children={< AddUpgrade editable={true} upgradeData={selectedUpgrade} onClose={handleCloseModal} />}
-        />
+        /> */}
        <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}

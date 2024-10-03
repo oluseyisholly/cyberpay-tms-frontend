@@ -28,7 +28,7 @@ const validationSchema = Yup.object().shape({
   username: Yup.string().required(" required"),
   phonenumber: Yup.string().required(" required"),
   email: Yup.string()
-    .email("Invalid email address") // Validates the field to be a proper email
+    .email("Invalid email address") 
     .required("Email is required"),
   bankname: Yup.string().required("Email is required"),
 });
@@ -74,7 +74,7 @@ const AddBankUser = ({ editable = false, onClose }) => {
  
         response = await instance.post(CREATEBANKUSERS, formattedValues);
         showToastSuccess(
-          response.data.message || "Receipt created successfully"
+          response.data.message || "Bank user created successfully"
         );
         onClose();
     

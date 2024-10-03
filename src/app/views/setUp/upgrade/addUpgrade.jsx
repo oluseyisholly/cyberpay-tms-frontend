@@ -29,8 +29,8 @@ const validationSchema = Yup.object().shape({
   brand:Yup.string().required("required"),
   model: Yup.string().required("required"),
   fix: Yup.string().required("required"),
-  remarks: Yup.string().required("required"),
-  application: Yup.string().required("required"),
+  remarks: Yup.string().required(""),
+  upload: Yup.mixed().required("required"),
   terminals: Yup.string().required("required"),
 
 });
@@ -82,11 +82,13 @@ const modelOptions = models.map((item) => (
 
 const AddUpgrade = ({ onClose }) => {
   const [loading, setLoading] = useState(false);
+
   const handleSubmit = async (values, { setSubmitting }) => {
+    
     setLoading(true); 
     try {
       const instance = apiCall({ useFormData: false });
-
+console.log('value:', values.upload)
       let response;
       const formData = new FormData();
       formData.append('version', values.version);
@@ -95,8 +97,9 @@ const AddUpgrade = ({ onClose }) => {
       formData.append('model', values.model);
       formData.append('fix', values.fix);
       formData.append('remarks', values.remarks);
-      formData.append('application', values.application); // Assuming 'application' is a file
+      formData.append('upload', values.upload); 
       formData.append('terminals', values.terminals);
+      
         response = await instance.post(CREATEUPGRADE, formData);
         showToastSuccess(response.data.message || "Host created successfully");
         onClose();
@@ -117,13 +120,19 @@ const AddUpgrade = ({ onClose }) => {
       model: "",
       fix: "",
       remarks: "",
-      application: "",
+      upload: null,
       terminals: ""
     },
     onSubmit: handleSubmit,
     validationSchema,
   });
-
+  const handleFileChange = (event) => {
+    const file = event.currentTarget.files[0];
+    formik.setFieldValue("upload", file);
+  };
+  
+ 
+  
   return (
     <>
       <StyledModalHeader>
@@ -171,11 +180,16 @@ const AddUpgrade = ({ onClose }) => {
             as={CustomFormInput}
             label="Remarks"
           />
-           <Field
-            name="application"
+          
+           <label htmlFor="upload">
+           upload
+          </label>
+          <input
+            id="upload"
+            name="upload"
             type="file"
-            as={CustomFormInput}
-            label="Application"
+            onChange={handleFileChange}
+            accept=".jpg,.png,.pdf,.docx"             
           />
            <Field
             name="terminals"
