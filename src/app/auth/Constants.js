@@ -22,6 +22,10 @@ export const CREATEMERCHANTS = '/merchants';
 export const CREATEPROFILE= '/profile'
 export const CREATEUPGRADE= '/Upgrade'
 export const CREATETERMINAL= '/terminal'
+export const UPLOADTERMINAL= '/terminal/upload'
+export const CREATETERMINALREJECT= `/terminal/reject`
+export const CREATETERMINALACCEPT= `/terminal/accept`
+
 
 
 
@@ -89,6 +93,12 @@ export const DELETERECEIPT = `/Receipt/`
 export const DELETEUSER = `/users/`
 export const DELETEPROFILE = `/profile/`
 export const DELETEUPGRADE = `/Upgrade/`
+export const DELETETERMINAL= `/terminal/`
+export const DELETETERMINALREJECT= `/terminal/reject`
+export const DELETETERMINALACCEPT= `/terminal/accept`
+
+
+
 
 
 
