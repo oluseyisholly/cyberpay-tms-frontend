@@ -33,7 +33,6 @@ import AddTerminal from "./AddTerminal";
 export default function StockTable() {
   const [openAddTerminal, setOpenAddTerminal] = useState(false);
   const [openEditTerminal, setOpenEditTerminal] = useState(false);
-
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [Terminal, setTerminal] = useState([])

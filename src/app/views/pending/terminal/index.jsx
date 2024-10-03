@@ -5,7 +5,8 @@ import { Box, styled } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import { Container } from "app/views/styles";
 import PendingTerminalTable from "./table";
-
+import EditRequest from "./EditRequest";
+import BlockRequest from "./BlockRequest";
 // const Container = styled("div")(({ theme }) => ({
 //   margin: "30px",
 //   [theme.breakpoints.down("sm")]: { margin: "16px" },
@@ -25,6 +26,8 @@ const PendingTerminal = () => {
       </Box>
 
       <PendingTerminalTable />
+      <EditRequest />
+      <BlockRequest />
 
       {/* <Stack spacing={3}>
       <SimpleCard title="Simple Form">

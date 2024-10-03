@@ -7,15 +7,22 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
+  IconButton,
+  Icon, Dialog,
+  DialogContent,
+  DialogTitle,
+  Button,
+  DialogActions
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETPENDINGTERMINAL } from "app/auth/Constants";
+import { GETPENDINGTERMINAL, CREATETERMINALACCEPT, CREATETERMINALREJECT } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
 
 
@@ -29,8 +36,10 @@ export default function PendingTerminalTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
   const [filteredPendingTerminal, setFilteredPendingTerminal] = useState([]);
-
- 
+  const [hostToAccept, setHostToAccept] = useState(null);
+  const [hostToReject, setHostToReject] = useState(null);
+  const [openConfirmAccept, setOpenConfirmAccept] = useState(false);
+  const [openConfirmReject, setOpenConfirmReject] = useState(false);
 
   const [totalrecords, setTotalRecords] = useState(0);
 
@@ -119,11 +128,48 @@ export default function PendingTerminalTable() {
   };
  
 
- 
- 
+  const handleAcceptClick = (hostId) => {
+    setHostToAccept(hostId);
+    setOpenConfirmAccept(true);
+  };
+  const handleRejectClick = (hostId) => {
+    setHostToReject(hostId);
+    setOpenConfirmReject(true);
+  };
+  const handleConfirmAccept = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.post(`${CREATETERMINALACCEPT}${hostToAccept}`);
+      showToastSuccess("Host deleted successfully");
+      handleAllFilter(); 
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete Terminal";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmAccept(false);
+      setHostToAccept(null);
+    }
+  };
+  const handleConfirmReject = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.post(`${CREATETERMINALREJECT}${hostToReject}`);
+      showToastSuccess("Host deleted successfully");
+      handleAllFilter(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete Terminal";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmReject(false);
+      setHostToReject(null);
+    }
+  };
   return (
     <>
       <StyledTableSection1>
+      <h1>Pending Terminal</h1>
         <div>
             <DateRangeFilter
               maxWidth={"250px"}
@@ -164,6 +210,7 @@ export default function PendingTerminalTable() {
               <TableCell align="left">Remarks</TableCell>
               <TableCell align="left">Created at</TableCell>
               <TableCell align="left">Added by</TableCell>
+              <TableCell>Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
               
             </TableRow>
@@ -182,20 +229,48 @@ export default function PendingTerminalTable() {
               </TableCell>
             </TableRow>
             ) : (
-            filteredPendingTerminal.map((Communication, index) => (
+            filteredPendingTerminal.map((Terminal, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Communication.commstype}</TableCell>
-                  <TableCell align="left">{Communication.name}</TableCell>
-                  <TableCell align="left">{Communication.username}</TableCell>
-                  <TableCell align="left">{Communication.gateway}</TableCell>
-                  <TableCell align="left">{Communication.ip}</TableCell>
-                  <TableCell align="left">{Communication.port}</TableCell>
-                  <TableCell align="left">{Communication.ipmode}</TableCell>
-              <TableCell align="left">{Communication.apn}</TableCell>
-              <TableCell align="left">{Communication.remarks}</TableCell>
-              <TableCell align="left">{Communication.datecreated}</TableCell>
-              <TableCell align="left">{Communication.addedby}</TableCell>
+                  <TableCell align="left">{Terminal.commstype}</TableCell>
+                  <TableCell align="left">{Terminal.name}</TableCell>
+                  <TableCell align="left">{Terminal.username}</TableCell>
+                  <TableCell align="left">{Terminal.gateway}</TableCell>
+                  <TableCell align="left">{Terminal.ip}</TableCell>
+                  <TableCell align="left">{Terminal.port}</TableCell>
+                  <TableCell align="left">{Terminal.ipmode}</TableCell>
+              <TableCell align="left">{Terminal.apn}</TableCell>
+              <TableCell align="left">{Terminal.remarks}</TableCell>
+              <TableCell align="left">{Terminal.datecreated}</TableCell>
+              <TableCell align="left">{Terminal.addedby}</TableCell>
+              <TableCell
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      flexDirection: "row",
+                    }}
+                    align="right"
+                  >
+                    {/* <IconButton>
+                      <VisibilityIcon />
+                    </IconButton> */}
+                    {/* <IconButton onClick={() => handleEditTerminal(Terminal)}>
+                      <Icon color="primary" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton> */}
+                    <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
+                      <Icon color="primary" fontSize="medium">
+                        {"accept"}
+                      </Icon>
+                    </IconButton>
+                    <IconButton onClick={() => handleRejectClick(Terminal.id)}>
+                      <Icon color="error" fontSize="medium">
+                        {"reject"}
+                      </Icon>
+                    </IconButton>
+                 
+                  </TableCell>
              
                   <TableCell
                     sx={{
@@ -227,7 +302,42 @@ export default function PendingTerminalTable() {
     backIconButtonProps={{ "aria-label": "Previous Page" }}
 />
       </Box>
-   
+      <Dialog
+        open={openConfirmAccept}
+        onClose={() => setOpenConfirmAccept(false)}
+        aria-labelledby="confirm-accept-dialog"
+      >
+        <DialogTitle id="confirm-accept-dialog">Confirm Acceptance</DialogTitle>
+        <DialogContent>
+          Are you sure you want to accept this terminal?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmReject(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmAccept} color="error">
+            Accept
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog
+        open={openConfirmReject}
+        onClose={() => setOpenConfirmReject(false)}
+        aria-labelledby="confirm-reject-dialog"
+      >
+        <DialogTitle id="confirm-reject-dialog">Confirm Rejection</DialogTitle>
+        <DialogContent>
+          Are you sure you want to reject this terminal?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmReject(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmReject} color="error">
+            Reject
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
