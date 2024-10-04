@@ -22,16 +22,21 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETHOST, DELETETERMINALACCEPT,  DELETETERMINALREJECT}  from "app/auth/Constants";
-
+import { GETEDITREQUESTTERMINAL, DELETETERMINALREJECT}  from "app/auth/Constants";
+import DateRangeFilter from "app/components/DateRangeFilter";
+import CustomSearchInput from "app/components/SearchInput";
 
 export default function EditRequest() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [openAddTerminal, setOpenAddTerminal] = useState(false);
+  const [openEditTerminal, setOpenEditTerminal] = useState(false);
   const [Terminal, setTerminal] = useState([]);
+  const [selectedHost, setSelectedHost] = useState(null); // State to store selected host data
+  const [hostToDelete, setHostToDelete] = useState(null);
   const [hostToAccept, setHostToAccept] = useState(null);
   const [hostToReject, setHostToReject] = useState(null);
- 
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openConfirmAccept, setOpenConfirmAccept] = useState(false);
   const [openConfirmReject, setOpenConfirmReject] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -39,29 +44,14 @@ export default function EditRequest() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [totalrecords, setTotalRecords] = useState(0);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
-  const getTerminal = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETHOST);
-      setTerminal(response.data.data);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Terminal";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getTerminal();
-  }, []);
+
+  
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETHOST, {
+        const response = await instance.get(GETEDITREQUESTTERMINAL, {
             params: {
               per_page,
                 searchQuery,
@@ -93,7 +83,15 @@ export default function EditRequest() {
   }, [rowsPerPage, searchTerm, dateRange]);
 
  
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
 
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
@@ -121,9 +119,8 @@ export default function EditRequest() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALACCEPT}${hostToAccept}`);
-      showToastSuccess("Host deleted successfully");
-      getTerminal(); // Refresh data after deletion
+      await instance.post(`${DELETETERMINALREJECT}${hostToAccept}`);
+      showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete Terminal";
@@ -137,8 +134,7 @@ export default function EditRequest() {
     const instance = apiCall({ useFormData: false });
     try {
       await instance.post(`${DELETETERMINALREJECT}${hostToReject}`);
-      showToastSuccess("Host deleted successfully");
-      getTerminal(); // Refresh data after deletion
+      showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete Terminal";
@@ -152,6 +148,21 @@ export default function EditRequest() {
     <>
       <StyledTableSection1> 
       <h1>Edit Terminal</h1>
+
+      <div>
+            <DateRangeFilter
+              maxWidth={"250px"}
+              value={dateRange}
+              handleChange={handleDateRangeFilter}
+            />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              handleSearch(e.target.value);
+            }}
+          />
+          
+        </div>
 
       </StyledTableSection1>
       <Box overflow="auto">
