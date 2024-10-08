@@ -265,7 +265,7 @@ export default function StockTable() {
         />
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable style={{width: '1600px'}}>
           <TableHead>
             <TableRow>
             <TableCell align="left">N</TableCell>
@@ -275,15 +275,18 @@ export default function StockTable() {
               <TableCell align="left">Merchant ID</TableCell>
               <TableCell align="left">Manufacturer</TableCell>
               <TableCell align="left">Model</TableCell>
-              <TableCell align="left">Profile ID</TableCell>
-              <TableCell align="left">Added by</TableCell>
+              <TableCell align="left">Profile</TableCell>
+              <TableCell align="left">Added</TableCell>
               <TableCell align="left">Merchant Address</TableCell>
               <TableCell align="left">Local Govt</TableCell>
+              <TableCell align="left">Pending Changes</TableCell>
+              <TableCell align="left">Blocked</TableCell>
+             
+              <TableCell align="left">Block Request</TableCell>
+              <TableCell align="left">Delete Request</TableCell>
 
 
-
-
-              <TableCell width={"20px"}></TableCell>
+              <TableCell width={"20px"}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -313,6 +316,11 @@ export default function StockTable() {
         <TableCell align="left">{Terminal.addedby}</TableCell>
         <TableCell align="left">{Terminal.merchantaddress}</TableCell>
         <TableCell align="left">{Terminal.lga}</TableCell>
+        <TableCell align="left">{Terminal.pendingchanges}</TableCell>
+        <TableCell align="left">{Terminal.blocked}</TableCell>
+        <TableCell align="left">{Terminal.requestblock}</TableCell>
+        <TableCell align="left">{Terminal.requestdelete}</TableCell>
+
         <TableCell
           sx={{
             display: "flex",
@@ -350,6 +358,7 @@ export default function StockTable() {
             </Button>
           ) }
         </TableCell>
+        <TableCell align="left">{Terminal.requestdelete}</TableCell>
       </TableRow>
     ))
   )}
