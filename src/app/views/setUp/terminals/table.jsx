@@ -21,7 +21,7 @@ import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETTERMINAL, DELETETERMINAL, UPLOADTERMINAL } from "app/auth/Constants";
+import { GETTERMINAL, DELETETERMINAL, UPLOADTERMINAL, TERMINALBLOCK, TERMINALUNBLOCK } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { showToastError,showToastSuccess } from "app/components/Toast/ToastNotification";
@@ -152,6 +152,7 @@ export default function StockTable() {
     setTerminalToDelete(TerminalId);
     setOpenConfirmDelete(true);
   };
+ 
   const handleConfirmDelete = async () => {
     console.log('hello')
     const instance = apiCall({ useFormData: false });
@@ -205,6 +206,30 @@ export default function StockTable() {
     setOpenUploadDialog(false);
     setUploadFile(null);
   };
+  const handleBlockTerminal = async (terminalId) => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.post(`${TERMINALBLOCK}${terminalId}`);
+      showToastSuccess("Terminal blocked successfully");
+      handleAllFilter(); // Refresh data after blocking
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to block Terminal";
+      showToastError(errorMessage);
+    }
+  };
+  
+  const handleUnblockTerminal = async (terminalId) => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.post(`${TERMINALUNBLOCK}${terminalId}`);
+      showToastSuccess("Terminal unblocked successfully");
+      handleAllFilter(); // Refresh data after unblocking
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to unblock Terminal";
+      showToastError(errorMessage);
+    }
+  };
+  
  
   return (
     <>
@@ -262,59 +287,74 @@ export default function StockTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
-              <TableRow>
-              <TableCell colSpan={8} align="center">
-                <CircularProgress />
-              </TableCell>
-            </TableRow>
-          ) : Terminal.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={8} align="center">
-                No data to show
-              </TableCell>
-            </TableRow>
-            ) : (
-            filteredTerminal.map((Terminal, index) => (
-                <TableRow key={index}>
-                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Terminal.merchantname}</TableCell>
-                  <TableCell align="left">{Terminal.serialnumber}</TableCell>
-                  <TableCell align="left">{Terminal.tid}</TableCell>
-                  <TableCell align="left">{Terminal.mid}</TableCell>
-                  <TableCell align="left">{Terminal.terminalmanufacturer}</TableCell>
-                  <TableCell align="left">{Terminal.terminalmodel}</TableCell>
-                  <TableCell align="left">{Terminal.profileid}</TableCell>
-                  <TableCell align="left">{Terminal.addedby}</TableCell>
-                  <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-                  <TableCell align="left">{Terminal.lga}</TableCell>
-                  <TableCell 
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                    <IconButton onClick={() => handleEditTerminal(Terminal)}>
-                    <Icon color="primary" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton onClick={()=> handleDeleteClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"delete"}
-                      </Icon>
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-             ))
-            ) 
-            }
-          </TableBody>
+  {loading ? (
+    <TableRow>
+      <TableCell colSpan={8} align="center">
+        <CircularProgress />
+      </TableCell>
+    </TableRow>
+  ) : Terminal.length === 0 ? (
+    <TableRow>
+      <TableCell colSpan={8} align="center">
+        No data to show
+      </TableCell>
+    </TableRow>
+  ) : (
+    filteredTerminal.map((Terminal, index) => (
+      <TableRow key={index}>
+        <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+        <TableCell align="left">{Terminal.merchantname}</TableCell>
+        <TableCell align="left">{Terminal.serialnumber}</TableCell>
+        <TableCell align="left">{Terminal.tid}</TableCell>
+        <TableCell align="left">{Terminal.mid}</TableCell>
+        <TableCell align="left">{Terminal.terminalmanufacturer}</TableCell>
+        <TableCell align="left">{Terminal.terminalmodel}</TableCell>
+        <TableCell align="left">{Terminal.profileid}</TableCell>
+        <TableCell align="left">{Terminal.addedby}</TableCell>
+        <TableCell align="left">{Terminal.merchantaddress}</TableCell>
+        <TableCell align="left">{Terminal.lga}</TableCell>
+        <TableCell
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            flexDirection: "row",
+          }}
+          align="right"
+        >
+          <IconButton onClick={() => handleEditTerminal(Terminal)}>
+            <Icon color="primary" fontSize="medium">
+              {"edit"}
+            </Icon>
+          </IconButton>
+          <IconButton onClick={() => handleDeleteClick(Terminal.id)}>
+            <Icon color="error" fontSize="medium">
+              {"delete"}
+            </Icon>
+          </IconButton>
+          {/* Block/Unblock Button based on blocked status */}
+          {Terminal.blocked ?  (
+            <Button
+              color="warning"
+              variant="contained"
+              onClick={() => handleBlockTerminal(Terminal.id)}
+            >
+              Block
+            </Button>
+          ): (
+            <Button
+              color="primary"
+              variant="contained"
+              onClick={() => handleUnblockTerminal(Terminal.id)}
+            >
+              Unblock
+            </Button>
+          ) }
+        </TableCell>
+      </TableRow>
+    ))
+  )}
+</TableBody>
+
         </StyledTable>
 
         <TablePagination

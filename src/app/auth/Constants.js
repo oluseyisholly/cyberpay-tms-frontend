@@ -25,6 +25,11 @@ export const CREATETERMINAL= '/terminal'
 export const UPLOADTERMINAL= '/terminal/upload'
 export const CREATETERMINALREJECT= `/terminal/reject`
 export const CREATETERMINALACCEPT= `/terminal/accept`
+export const TERMINALBLOCKREJECT= `/terminal/block/reject`
+export const TERMINALBLOCKACCEPT= `/terminal/block/accept`
+export const TERMINALUNBLOCK= `/terminal/unblock`
+export const TERMINALBLOCK= `/terminal/block`
+
 
 
 
@@ -58,7 +63,8 @@ export const GETBROADCAST = '/broadcasts/all'
 export const GETUPGRADE = '/Upgrade/all'
 export const GETTERMINAL = '/terminal/all'
 export const GETEDITREQUESTTERMINAL = '/terminal/change-requests'
-export const GETBLOCKREQUESTTERMINAL = '/terminal/block-requests' 
+export const GETBLOCKREQUESTTERMINAL = '/terminal/block-requests'
+export const GETDELETEREQUESTTERMINAL = '/terminal/delete-requests' 
 export const GETPENDINGTERMINAL = '/terminal/pending' 
 export const GETSTOCK = '/stocks/all'
 export const GETCOMMS = '/comms/all'
@@ -83,6 +89,10 @@ export const EDITKEY= `/Keys/`
 export const EDITRECEIPT = `/Receipt/`
 export const MODIFYUSER = `/users/`;
 export const EDITPROFILE= `/profile/`
+export const EDITTERMINAL= `/terminal/`
+export const EDITTERMINALACCEPT= `/terminal/reject/`
+export const EDITTERMINALREJECT= `/terminal/accept/`
+
 
 
 

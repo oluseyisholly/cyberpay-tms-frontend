@@ -7,7 +7,6 @@ import {
   TableHead,
   IconButton,
   TablePagination,
-  Icon,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -22,13 +21,14 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETHOST, DELETETERMINALACCEPT, DELETETERMINALREJECT}  from "app/auth/Constants";
+import { GETDELETEREQUESTTERMINAL, DELETETERMINALREJECT,  DELETETERMINALACCEPT}  from "app/auth/Constants";
+import DateRangeFilter from "app/components/DateRangeFilter";
+import CustomSearchInput from "app/components/SearchInput";
 
-
-export default function BlockRequest() {
+export default function DeleteRequest() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  
+
   const [Terminal, setTerminal] = useState([]);
   const [hostToAccept, setHostToAccept] = useState(null);
   const [hostToReject, setHostToReject] = useState(null);
@@ -40,29 +40,14 @@ export default function BlockRequest() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [totalrecords, setTotalRecords] = useState(0);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
-  const getTerminal = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETHOST);
-      setTerminal(response.data.data);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Terminal";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getTerminal();
-  }, []);
+
+  
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETHOST, {
+        const response = await instance.get(GETDELETEREQUESTTERMINAL, {
             params: {
               per_page,
                 searchQuery,
@@ -94,7 +79,15 @@ export default function BlockRequest() {
   }, [rowsPerPage, searchTerm, dateRange]);
 
  
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
 
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
@@ -107,25 +100,24 @@ export default function BlockRequest() {
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
- 
 
- 
-
+  
   const handleAcceptClick = (hostId) => {
     setHostToAccept(hostId);
     setOpenConfirmAccept(true);
   };
+
   const handleRejectClick = (hostId) => {
     setHostToReject(hostId);
     setOpenConfirmReject(true);
   };
- 
+
+
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALACCEPT}${hostToAccept}`);
-      showToastSuccess("Host deleted successfully");
-      getTerminal(); // Refresh data after deletion
+      await instance.delete(`${DELETETERMINALACCEPT}/${hostToAccept}`);
+      showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete Terminal";
@@ -138,9 +130,8 @@ export default function BlockRequest() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}${hostToReject}`);
-      showToastSuccess("Host deleted successfully");
-      getTerminal(); // Refresh data after deletion
+      await instance.delete(`${DELETETERMINALREJECT}/${hostToReject}`);
+      showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete Terminal";
@@ -150,10 +141,26 @@ export default function BlockRequest() {
       setHostToReject(null);
     }
   };
+ 
   return (
     <>
       <StyledTableSection1> 
-      <h1>Block Terminal</h1>
+      <h1>Delete Request Terminal</h1>
+
+      <div>
+            <DateRangeFilter
+              maxWidth={"250px"}
+              value={dateRange}
+              handleChange={handleDateRangeFilter}
+            />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              handleSearch(e.target.value);
+            }}
+          />
+          
+        </div>
 
       </StyledTableSection1>
       <Box overflow="auto">
@@ -206,26 +213,6 @@ export default function BlockRequest() {
                   <TableCell align="left">{Terminal.addedby}</TableCell>
                   <TableCell align="left">{Terminal.merchantaddress}</TableCell>
                   <TableCell align="left">{Terminal.lga}</TableCell>
-                   <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                      <Icon color="primary" fontSize="medium">
-                        {"accept"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"reject"}
-                      </Icon>
-                    </IconButton>
-                 
-                  </TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -234,8 +221,19 @@ export default function BlockRequest() {
                     }}
                     align="right"
                   >
-
-                 
+                   
+                   <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
+                    <Button style={{background: 'green', color: 'white'}}>
+                        Accept
+                      </Button>
+                    </IconButton>
+                    <IconButton onClick={() => handleRejectClick(Terminal.id)}>
+                      <Button color="warning"               variant="contained"
+                      >
+                        Reject
+                      </Button>
+                      
+                    </IconButton>
                   </TableCell>
                 </TableRow>
               ))
@@ -262,9 +260,9 @@ export default function BlockRequest() {
         onClose={() => setOpenConfirmAccept(false)}
         aria-labelledby="confirm-accept-dialog"
       >
-        <DialogTitle id="confirm-accept-dialog">Confirm Block Acceptance</DialogTitle>
+        <DialogTitle id="confirm-accept-dialog">Confirm Delete Acceptance</DialogTitle>
         <DialogContent>
-          Are you sure you want to accept the blocking of this terminal?
+          Are you sure you want to accept the delete of this terminal?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmReject(false)} color="primary">
@@ -280,9 +278,9 @@ export default function BlockRequest() {
         onClose={() => setOpenConfirmReject(false)}
         aria-labelledby="confirm-reject-dialog"
       >
-        <DialogTitle id="confirm-reject-dialog">Confirm Block Rejection</DialogTitle>
+        <DialogTitle id="confirm-reject-dialog">Confirm Delte Rejection</DialogTitle>
         <DialogContent>
-          Are you sure you want to block this terminal?
+          Are you sure you want to reject the delet of this terminal?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmReject(false)} color="primary">

@@ -29,14 +29,9 @@ import CustomSearchInput from "app/components/SearchInput";
 export default function EditRequest() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const [openAddTerminal, setOpenAddTerminal] = useState(false);
-  const [openEditTerminal, setOpenEditTerminal] = useState(false);
   const [Terminal, setTerminal] = useState([]);
-  const [selectedHost, setSelectedHost] = useState(null); // State to store selected host data
-  const [hostToDelete, setHostToDelete] = useState(null);
   const [hostToAccept, setHostToAccept] = useState(null);
   const [hostToReject, setHostToReject] = useState(null);
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openConfirmAccept, setOpenConfirmAccept] = useState(false);
   const [openConfirmReject, setOpenConfirmReject] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -119,7 +114,7 @@ export default function EditRequest() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}${hostToAccept}`);
+      await instance.post(`${DELETETERMINALREJECT}/${hostToAccept}`);
       showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
@@ -133,7 +128,7 @@ export default function EditRequest() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}${hostToReject}`);
+      await instance.post(`${DELETETERMINALREJECT}/${hostToReject}`);
       showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
@@ -147,7 +142,7 @@ export default function EditRequest() {
   return (
     <>
       <StyledTableSection1> 
-      <h1>Edit Terminal</h1>
+      <h1>Change Request Terminal</h1>
 
       <div>
             <DateRangeFilter
