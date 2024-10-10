@@ -22,7 +22,7 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETHOST, DELETETERMINALACCEPT, DELETETERMINALREJECT}  from "app/auth/Constants";
+import { GETBLOCKREQUESTTERMINAL, DELETETERMINALACCEPT, DELETETERMINALREJECT}  from "app/auth/Constants";
 
 
 export default function BlockRequest() {
@@ -40,29 +40,13 @@ export default function BlockRequest() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [totalrecords, setTotalRecords] = useState(0);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
-  const getTerminal = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETHOST);
-      setTerminal(response.data.data);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Terminal";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getTerminal();
-  }, []);
+ 
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETHOST, {
+        const response = await instance.get(GETBLOCKREQUESTTERMINAL, {
             params: {
               per_page,
                 searchQuery,
@@ -125,7 +109,6 @@ export default function BlockRequest() {
     try {
       await instance.post(`${DELETETERMINALACCEPT}${hostToAccept}`);
       showToastSuccess("Host deleted successfully");
-      getTerminal(); // Refresh data after deletion
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete Terminal";
@@ -140,7 +123,6 @@ export default function BlockRequest() {
     try {
       await instance.post(`${DELETETERMINALREJECT}${hostToReject}`);
       showToastSuccess("Host deleted successfully");
-      getTerminal(); // Refresh data after deletion
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete Terminal";
@@ -157,7 +139,7 @@ export default function BlockRequest() {
 
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{ width: "1400px" }}>
+        <StyledTable style={{ width: "1600px" }}>
           <TableHead>
             <TableRow>
               <TableCell align="left">N</TableCell>
@@ -215,14 +197,15 @@ export default function BlockRequest() {
                     align="right"
                   >
                     <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                      <Icon color="primary" fontSize="medium">
-                        {"accept"}
-                      </Icon>
+                    <Button style={{background: 'green', color: 'white'}}>
+                        Accept
+                      </Button>
                     </IconButton>
                     <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"reject"}
-                      </Icon>
+                      <Button style={{background: 'red', color: 'white'}}>
+                        Reject
+                      </Button>
+                      
                     </IconButton>
                  
                   </TableCell>
@@ -267,7 +250,7 @@ export default function BlockRequest() {
           Are you sure you want to accept the blocking of this terminal?
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenConfirmReject(false)} color="primary">
+          <Button onClick={() => setOpenConfirmAccept(false)} color="primary">
             Cancel
           </Button>
           <Button onClick={handleConfirmAccept} color="error">
