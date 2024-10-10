@@ -342,7 +342,7 @@ export default function StockTable() {
           {/* Block/Unblock Button based on blocked status */}
           {Terminal.blocked ?  (
             <Button
-              color="warning"
+              color="success"
               variant="contained"
               onClick={() => handleBlockTerminal(Terminal.id)}
             >
@@ -385,11 +385,11 @@ export default function StockTable() {
         children={< AddTerminal onClose={handleCloseModal} />}
       />
 
-      {/* <CustomModal
+      <CustomModal
         isModalOpen={openEditTerminal}
         onCancel={handleCloseModal} // Close modal on cancel
         children={< AddTerminal editable={true} TerminalData={selectedTerminal} onClose={handleCloseModal} />}
-        /> */}
+        />
        <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}

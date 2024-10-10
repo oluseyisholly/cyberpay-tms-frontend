@@ -22,7 +22,7 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETEDITREQUESTTERMINAL, DELETETERMINALREJECT}  from "app/auth/Constants";
+import { GETEDITREQUESTTERMINAL, EDITTERMINALREJECT, EDITTERMINALACCEPT}  from "app/auth/Constants";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 
@@ -114,7 +114,7 @@ export default function EditRequest() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}/${hostToAccept}`);
+      await instance.patch(`${EDITTERMINALACCEPT}/${hostToAccept}`);
       showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
@@ -128,7 +128,7 @@ export default function EditRequest() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}/${hostToReject}`);
+      await instance.patch(`${EDITTERMINALREJECT}/${hostToReject}`);
       showToastSuccess("Terminal deleted successfully");
     } catch (e) {
       const errorMessage =
@@ -219,15 +219,19 @@ export default function EditRequest() {
                     align="right"
                   >
                    
-                    <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                      <Icon color="primary" fontSize="medium">
-                        {"accept"}
-                      </Icon>
+                   <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
+                    <Button 
+                    color="success"               variant="contained" 
+                    >
+                        Accept
+                      </Button>
                     </IconButton>
                     <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"reject"}
-                      </Icon>
+                      <Button 
+                      color="warning"               variant="contained">
+                        Reject
+                      </Button>
+                      
                     </IconButton>
                  
                   </TableCell>

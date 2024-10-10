@@ -219,12 +219,15 @@ export default function BlockRequest() {
                     align="right"
                   >
                     <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                    <Button style={{background: 'green', color: 'white'}}>
+                    <Button 
+                    color="success"               variant="contained" 
+                    >
                         Accept
                       </Button>
                     </IconButton>
                     <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Button color="warning"               variant="contained">
+                      <Button 
+                      color="warning"               variant="contained">
                         Reject
                       </Button>
                       
