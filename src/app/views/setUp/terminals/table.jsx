@@ -14,6 +14,7 @@ import {
   DialogContent,
   DialogTitle,
   Button,
+  Typography,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -265,7 +266,7 @@ export default function StockTable() {
         />
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{width: '1600px'}}>
+        <StyledTable style={{width: '1800px'}}>
           <TableHead>
             <TableRow>
             <TableCell align="left">N</TableCell>
@@ -279,6 +280,7 @@ export default function StockTable() {
               <TableCell align="left">Added</TableCell>
               <TableCell align="left">Merchant Address</TableCell>
               <TableCell align="left">Local Govt</TableCell>
+              <TableCell align="left">Available</TableCell>
               <TableCell align="left">Pending Changes</TableCell>
               <TableCell align="left">Blocked</TableCell>
              
@@ -315,11 +317,37 @@ export default function StockTable() {
         <TableCell align="left">{Terminal.profileid}</TableCell>
         <TableCell align="left">{Terminal.addedby}</TableCell>
         <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-        <TableCell align="left">{Terminal.lga}</TableCell>
-        <TableCell align="left">{Terminal.pendingchanges}</TableCell>
+        <TableCell align="left" style={{width: '200px'}}>{Terminal.lga}</TableCell>
+        <TableCell align="left">
+          {Terminal.ifavailable ? (
+            <Typography color={"primary"} style={{ fontWeight: "bold" }}>Created</Typography>
+          ) : (
+            <span style={{ color: "orange", fontWeight: "bold" }}>Pending</span>
+          )}
+      </TableCell>
+        <TableCell align="left" style={{width: '400px'}}>{Terminal.pendingchanges ? (
+                  <span>Pending</span>
+
+        ):(
+          <span>No Status</span>  
+        )
+          }</TableCell>
+          
         <TableCell align="left">{Terminal.blocked}</TableCell>
-        <TableCell align="left">{Terminal.requestblock}</TableCell>
-        <TableCell align="left">{Terminal.requestdelete}</TableCell>
+        <TableCell align="left" style={{width: '300px'}}>{Terminal.requestblock ? (
+                  <span>Pending</span>
+
+        ):(
+          <span>No Status</span>  
+        )
+          }</TableCell>
+            <TableCell align="left" style={{width: '300px'}}>{Terminal.requestdelete ? (
+                  <span>Pending</span>
+
+        ):(
+          <span>No Status</span>  
+        )
+          }</TableCell>
 
         <TableCell
           sx={{

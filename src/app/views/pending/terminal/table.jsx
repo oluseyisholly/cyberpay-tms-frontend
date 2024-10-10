@@ -188,11 +188,11 @@ export default function PendingTerminalTable() {
           onClick={() => generateCSV(filteredPendingTerminal)}
         />
         </div>
-        <CustomButton
+        {/* <CustomButton
           color={"primary"}
           text={"ADD PendingTerminal"}
           onClick={() => setOpenAddPendingTerminal(true)}
-        />
+        /> */}
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ width: "1400px" }}>
