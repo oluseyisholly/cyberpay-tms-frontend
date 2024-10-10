@@ -114,11 +114,11 @@ export default function EditRequest() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.patch(`${EDITTERMINALACCEPT}/${hostToAccept}`);
-      showToastSuccess("Terminal deleted successfully");
+      await instance.patch(`${EDITTERMINALACCEPT}${hostToAccept}`);
+      showToastSuccess("Terminal changes accepted successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to make changes to Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmAccept(false);
@@ -128,11 +128,11 @@ export default function EditRequest() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.patch(`${EDITTERMINALREJECT}/${hostToReject}`);
-      showToastSuccess("Terminal deleted successfully");
+      await instance.patch(`${EDITTERMINALREJECT}${hostToReject}`);
+      showToastSuccess("Terminal changes rejected successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to make changes to Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmReject(false);
@@ -256,44 +256,43 @@ export default function EditRequest() {
       </Box>
       
     
+      <Dialog
+  open={openConfirmAccept}
+  onClose={() => setOpenConfirmAccept(false)}  // Close the Accept dialog
+  aria-labelledby="confirm-accept-dialog"
+>
+  <DialogTitle id="confirm-accept-dialog">Confirm Acceptance</DialogTitle>
+  <DialogContent>
+    Are you sure you want to accept the changing of this terminal?
+  </DialogContent>
+  <DialogActions>
+    <Button onClick={() => setOpenConfirmAccept(false)} color="primary">  {/* Fix: Close Accept dialog */}
+      Cancel
+    </Button>
+    <Button onClick={handleConfirmAccept} color="error">
+      Accept
+    </Button>
+  </DialogActions>
+</Dialog>
 
-     
-      <Dialog
-        open={openConfirmAccept}
-        onClose={() => setOpenConfirmAccept(false)}
-        aria-labelledby="confirm-accept-dialog"
-      >
-        <DialogTitle id="confirm-accept-dialog">Confirm Block Acceptance</DialogTitle>
-        <DialogContent>
-          Are you sure you want to accept the blocking of this terminal?
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenConfirmReject(false)} color="primary">
-            Cancel
-          </Button>
-          <Button onClick={handleConfirmAccept} color="error">
-            Accept
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <Dialog
-        open={openConfirmReject}
-        onClose={() => setOpenConfirmReject(false)}
-        aria-labelledby="confirm-reject-dialog"
-      >
-        <DialogTitle id="confirm-reject-dialog">Confirm Block Rejection</DialogTitle>
-        <DialogContent>
-          Are you sure you want to block this terminal?
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenConfirmReject(false)} color="primary">
-            Cancel
-          </Button>
-          <Button onClick={handleConfirmReject} color="error">
-            Reject
-          </Button>
-        </DialogActions>
-      </Dialog>
+<Dialog
+  open={openConfirmReject}
+  onClose={() => setOpenConfirmReject(false)}  // Close the Reject dialog
+  aria-labelledby="confirm-reject-dialog"
+>
+  <DialogTitle id="confirm-reject-dialog">Confirm Rejection</DialogTitle>
+  <DialogContent>
+    Are you sure you want to reject this terminal?
+  </DialogContent>
+  <DialogActions>
+    <Button onClick={() => setOpenConfirmReject(false)} color="primary"> {/* Fix: Close Reject dialog */}
+      Cancel
+    </Button>
+    <Button onClick={handleConfirmReject} color="error">
+      Reject
+    </Button>
+  </DialogActions>
+</Dialog>
     </>
   );
 }

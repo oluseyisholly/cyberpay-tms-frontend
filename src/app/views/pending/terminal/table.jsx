@@ -139,12 +139,12 @@ export default function PendingTerminalTable() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${CREATETERMINALACCEPT}${hostToAccept}`);
-      showToastSuccess("Host deleted successfully");
+      await instance.post(`${CREATETERMINALACCEPT}/${hostToAccept}`);
+      showToastSuccess("Terminal accepted successfully");
       handleAllFilter(); 
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to accept Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmAccept(false);
@@ -154,12 +154,12 @@ export default function PendingTerminalTable() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${CREATETERMINALREJECT}${hostToReject}`);
-      showToastSuccess("Host deleted successfully");
+      await instance.post(`${CREATETERMINALREJECT}/${hostToReject}`);
+      showToastSuccess("Terminal rejected successfully");
       handleAllFilter(); // Refresh data after deletion
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to reject Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmReject(false);
@@ -195,83 +195,55 @@ export default function PendingTerminalTable() {
         />
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable>
+        <StyledTable style={{ width: "1400px" }}>
           <TableHead>
             <TableRow>
-            <TableCell align="left">N</TableCell>
-              <TableCell align="left">Comms. Type</TableCell>
-              <TableCell align="left">Name</TableCell>
-              <TableCell align="left">UserName</TableCell>
-              <TableCell align="left">Gateway</TableCell>
-              <TableCell align="left">IP</TableCell>
-              <TableCell align="left">Port</TableCell>
-              <TableCell align="left">IP Mode</TableCell>
-              <TableCell align="left">APN</TableCell>
-              <TableCell align="left">Remarks</TableCell>
-              <TableCell align="left">Created at</TableCell>
+              <TableCell align="left">N</TableCell>
+              <TableCell align="left">Merchant Name</TableCell>
+              <TableCell align="left">Serial</TableCell>
+              <TableCell align="left">Terminal ID</TableCell>
+              <TableCell align="left">Merchant ID</TableCell>
+              <TableCell align="left">Manufacturer</TableCell>
+              <TableCell align="left">Model</TableCell>
+              <TableCell align="left">Profile ID</TableCell>
               <TableCell align="left">Added by</TableCell>
+              <TableCell align="left">Merchant Address</TableCell>
+              <TableCell align="left">Local Govt</TableCell>
               <TableCell>Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
-              
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
-              <TableCell colSpan={4} align="center">
-                <CircularProgress />
-              </TableCell>
-            </TableRow>
-          ) : PendingTerminal.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={8} align="center">
-                No data to show
-              </TableCell>
-            </TableRow>
+                <TableCell colSpan={8} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : PendingTerminal.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
             ) : (
-            filteredPendingTerminal.map((Terminal, index) => (
+              filteredPendingTerminal.map((Terminal, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Terminal.commstype}</TableCell>
-                  <TableCell align="left">{Terminal.name}</TableCell>
-                  <TableCell align="left">{Terminal.username}</TableCell>
-                  <TableCell align="left">{Terminal.gateway}</TableCell>
-                  <TableCell align="left">{Terminal.ip}</TableCell>
-                  <TableCell align="left">{Terminal.port}</TableCell>
-                  <TableCell align="left">{Terminal.ipmode}</TableCell>
-              <TableCell align="left">{Terminal.apn}</TableCell>
-              <TableCell align="left">{Terminal.remarks}</TableCell>
-              <TableCell align="left">{Terminal.datecreated}</TableCell>
-              <TableCell align="left">{Terminal.addedby}</TableCell>
-              <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                    {/* <IconButton onClick={() => handleEditTerminal(Terminal)}>
-                      <Icon color="primary" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton> */}
-                    <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                      <Icon color="primary" fontSize="medium">
-                        {"accept"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"reject"}
-                      </Icon>
-                    </IconButton>
-                 
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
                   </TableCell>
-             
+                  <TableCell align="left">{Terminal.merchantname}</TableCell>
+                  <TableCell align="left">{Terminal.serialnumber}</TableCell>
+                  <TableCell align="left">{Terminal.tid}</TableCell>
+                  <TableCell align="left">{Terminal.mid}</TableCell>
+                  <TableCell align="left">
+                    {Terminal.terminalmanufacturer}
+                  </TableCell>
+                  <TableCell align="left">{Terminal.terminalmodel}</TableCell>
+                  <TableCell align="left">{Terminal.profileid}</TableCell>
+                  <TableCell align="left">{Terminal.addedby}</TableCell>
+                  <TableCell align="left">{Terminal.merchantaddress}</TableCell>
+                  <TableCell align="left">{Terminal.lga}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -281,26 +253,40 @@ export default function PendingTerminalTable() {
                     align="right"
                   >
                    
+                   <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
+                    <Button 
+                    color="success"               variant="contained" 
+                    >
+                        Accept
+                      </Button>
+                    </IconButton>
+                    <IconButton onClick={() => handleRejectClick(Terminal.id)}>
+                      <Button 
+                      color="warning"               variant="contained">
+                        Reject
+                      </Button>
+                      
+                    </IconButton>
+                 
                   </TableCell>
                 </TableRow>
-             ))
-            ) 
-            }
+              ))
+            )}
           </TableBody>
         </StyledTable>
 
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
       <Dialog
         open={openConfirmAccept}

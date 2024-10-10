@@ -23,7 +23,7 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETBLOCKREQUESTTERMINAL, DELETETERMINALACCEPT, DELETETERMINALREJECT}  from "app/auth/Constants";
+import { GETBLOCKREQUESTTERMINAL, TERMINALBLOCKREJECT, TERMINALBLOCKACCEPT}  from "app/auth/Constants";
 
 
 export default function BlockRequest() {
@@ -115,11 +115,11 @@ export default function BlockRequest() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALACCEPT}/${hostToAccept}`);
-      showToastSuccess("Host deleted successfully");
+      await instance.post(`${TERMINALBLOCKACCEPT}/${hostToAccept}`);
+      showToastSuccess("Terminal Blocking accepted successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to block Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmAccept(false);
@@ -129,11 +129,11 @@ export default function BlockRequest() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}/${hostToReject}`);
-      showToastSuccess("Host deleted successfully");
+      await instance.post(`${TERMINALBLOCKREJECT}/${hostToReject}`);
+      showToastSuccess("Terminal Blocking rejected successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to reject block Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmReject(false);

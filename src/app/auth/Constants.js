@@ -90,8 +90,8 @@ export const EDITRECEIPT = `/Receipt/`
 export const MODIFYUSER = `/users/`;
 export const EDITPROFILE= `/profile/`
 export const EDITTERMINAL= `/terminal/`
-export const EDITTERMINALACCEPT= `/terminal/reject/`
-export const EDITTERMINALREJECT= `/terminal/accept/`
+export const EDITTERMINALACCEPT= `/terminal/accept/`
+export const EDITTERMINALREJECT= `/terminal/reject/`
 
 
 
