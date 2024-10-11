@@ -155,12 +155,11 @@ export default function StockTable() {
   };
  
   const handleConfirmDelete = async () => {
-    console.log('hello')
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETETERMINAL}${TerminalToDelete}`);
-      showToastSuccess( "Terminal deleted successfully");
-      handleAllFilter(); // Refresh data after deletion
+      showToastSuccess( "Terminal delete request sent successfully");
+       // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Terminal";
       showToastError(errorMessage);
@@ -210,7 +209,7 @@ export default function StockTable() {
   const handleBlockTerminal = async (terminalId) => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${TERMINALBLOCK}${terminalId}`);
+      await instance.post(`${TERMINALBLOCK}/${terminalId}`);
       showToastSuccess("Terminal blocked successfully");
       handleAllFilter(); // Refresh data after blocking
     } catch (e) {
@@ -222,7 +221,7 @@ export default function StockTable() {
   const handleUnblockTerminal = async (terminalId) => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${TERMINALUNBLOCK}${terminalId}`);
+      await instance.post(`${TERMINALUNBLOCK}/${terminalId}`);
       showToastSuccess("Terminal unblocked successfully");
       handleAllFilter(); // Refresh data after unblocking
     } catch (e) {

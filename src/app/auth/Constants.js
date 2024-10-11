@@ -23,12 +23,15 @@ export const CREATEPROFILE= '/profile'
 export const CREATEUPGRADE= '/Upgrade'
 export const CREATETERMINAL= '/terminal'
 export const UPLOADTERMINAL= '/terminal/upload'
+export const UPLOADSTOCK= '/stock/upload'
 export const CREATETERMINALREJECT= `/terminal/reject`
 export const CREATETERMINALACCEPT= `/terminal/accept`
 export const TERMINALBLOCKREJECT= `/terminal/block/reject`
 export const TERMINALBLOCKACCEPT= `/terminal/block/accept`
 export const TERMINALUNBLOCK= `/terminal/unblock`
 export const TERMINALBLOCK= `/terminal/block`
+export const CREATESTOCK= `/stock`
+
 
 
 
@@ -92,6 +95,8 @@ export const EDITPROFILE= `/profile/`
 export const EDITTERMINAL= `/terminal/`
 export const EDITTERMINALACCEPT= `/terminal/accept/`
 export const EDITTERMINALREJECT= `/terminal/reject/`
+export const EDITSTOCK= `/stock/`
+
 
 
 
@@ -106,6 +111,7 @@ export const DELETEUSER = `/users/`
 export const DELETEPROFILE = `/profile/`
 export const DELETEUPGRADE = `/Upgrade/`
 export const DELETETERMINAL= `/terminal/`
+export const DELETESTOCK= `/stock/`
 export const DELETETERMINALREJECT= `/terminal/reject`
 export const DELETETERMINALACCEPT= `/terminal/accept`
 
