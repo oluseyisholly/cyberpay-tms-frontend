@@ -72,7 +72,6 @@ const highlightText = (text, searchTerm) => {
 export default function VirtualAccountTable() {
   const [page, setPage] = useState(0);
   const [openVirtualAccount, setOpenVirtualAccount] = useState(false);
-  const [openRegisterCollection, setopenRegisterCollection] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState(null); // Use null instead of false for clarity
   const [openEditAccount, setOpenEditAccount] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(50); // Default to 50 rows per page
@@ -240,11 +239,7 @@ const handleDateRangeFilter = (range) => {
           text={"ADD Virtual Account"}
           onClick={() => setOpenVirtualAccount(true)}
         />
-        <CustomButton
-          color={"primary"}
-          text={"Register Collection"}
-          onClick={() => setOpenVirtualAccount(true)}
-        />
+        
       </Box>
       <Box overflow="auto">
         <StyledTable>
