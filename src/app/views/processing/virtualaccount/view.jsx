@@ -23,6 +23,7 @@ const StyledViewBody = styled("div")(() => ({
 }));
 
 const View = ({ virtualAccountData }) => {
+
   return (
     <>
       <StyledModalHeader>

@@ -89,7 +89,7 @@ const AddHosts = ({ editable = false, hostData, onClose }) => {
         name: hostData.name,
         ssl: hostData.ssl,
         ip: hostData.ip,
-        port: hostData.port ? String(hostData.port) : "", // Ensure port is a string
+        port: hostData.port ? String(hostData.port) : "", 
         friendlyname: hostData.friendlyname,
         mestype: hostData.mestype,
         remark: hostData.remark,

@@ -8,6 +8,7 @@ import {
   TableCell,
   TableHead,
   IconButton,
+  Icon,
   TablePagination,
   CircularProgress,
 } from "@mui/material";
@@ -23,8 +24,8 @@ import {
   showToastError
 } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
-
 // STYLED COMPONENT
+import AddVirtualAccount from "./AddVirtualAccount.jsx";
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
   minWidth: "1500px",
@@ -70,9 +71,12 @@ const highlightText = (text, searchTerm) => {
 
 export default function VirtualAccountTable() {
   const [page, setPage] = useState(0);
+  const [openVirtualAccount, setOpenVirtualAccount] = useState(false);
+  const [openRegisterCollection, setopenRegisterCollection] = useState(false);
+  const [selectedAccount, setSelectedAccount] = useState(null); // Use null instead of false for clarity
+  const [openEditAccount, setOpenEditAccount] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(50); // Default to 50 rows per page
   const [openViewVirtualAccounts, setOpenViewVirtualAccounts] = useState(false);
-  const [VirtualAccountData, setVirtualAccountData] = useState(null);
   const [VirtualAccounts, setVirtualAccounts] = useState([]);
   const [filteredVirtualAccounts, setFilteredVirtualAccounts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -80,10 +84,8 @@ export default function VirtualAccountTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [totalrecords, setTotalRecords] = useState(0);
 
- 
 
 
- 
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -138,10 +140,7 @@ const handleDateRangeFilter = (range) => {
   setDateRange(range);
   handleAllFilter(rowsPerPage, searchTerm, range, page);
 };
- const openViewModal = (data) => {
-    setVirtualAccountData(data);
-    setOpenViewVirtualAccounts(true);
-  };
+ 
 
   const generateCSV = (VirtualAccounts) => {
     const headers = [
@@ -190,7 +189,24 @@ const handleDateRangeFilter = (range) => {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "VirtualAccounts.csv");
   };
+ 
+  
+  const handleCloseModal = () => {
+    setOpenVirtualAccount(false);
+    setOpenEditAccount(false);
+    setOpenViewVirtualAccounts(false); // Ensure each modal is reset to false
+    setSelectedAccount(null); // Reset selected account when modals close
+  };
 
+  const openViewModal = (data) => {
+    setSelectedAccount(data); // Set the specific virtual account to view
+    setOpenViewVirtualAccounts(true);
+  };
+
+  const handleEditTerminal = (data) => {
+    setSelectedAccount(data); // Set the account data for editing
+    setOpenEditAccount(true);
+  };
   return (
     <>
       <Box
@@ -218,6 +234,16 @@ const handleDateRangeFilter = (range) => {
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredVirtualAccounts)}
+        />
+        <CustomButton
+          color={"primary"}
+          text={"ADD Virtual Account"}
+          onClick={() => setOpenVirtualAccount(true)}
+        />
+        <CustomButton
+          color={"primary"}
+          text={"Register Collection"}
+          onClick={() => setOpenVirtualAccount(true)}
         />
       </Box>
       <Box overflow="auto">
@@ -295,10 +321,15 @@ const handleDateRangeFilter = (range) => {
                     </TableCell>
                    
                     <TableCell align="right">
-                      <IconButton onClick={() => openViewModal(VirtualAccount)}>
-                        <VisibilityIcon />
-                      </IconButton>
-                    </TableCell>
+                    <IconButton onClick={() => openViewModal(VirtualAccount)}>
+                      <VisibilityIcon />
+                    </IconButton>
+                    <IconButton onClick={() => handleEditTerminal(VirtualAccount)}>
+                      <Icon color="primary" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
+                  </TableCell>
                   </TableRow>
                 ))
             )}
@@ -320,10 +351,29 @@ const handleDateRangeFilter = (range) => {
       </Box>
 
       <CustomModal
-        isModalOpen={openViewVirtualAccounts}
-        onCancel={() => setOpenViewVirtualAccounts(false)}
-        children={<View VirtualAccountData={VirtualAccountData} />}
-      />
+       isModalOpen={openViewVirtualAccounts}
+       onCancel={handleCloseModal}
+      >
+         <View virtualAccountData={selectedAccount} />
+      </CustomModal>
+
+      <CustomModal
+        isModalOpen={openVirtualAccount}
+        onCancel={handleCloseModal} // Ensure onCancel closes the modal
+      >
+        <AddVirtualAccount onClose={handleCloseModal} />
+      </CustomModal>
+
+      <CustomModal
+        isModalOpen={openEditAccount}
+        onCancel={handleCloseModal} // Ensure onCancel closes the modal
+      >
+        <AddVirtualAccount
+          editable={true}
+          VirtualData={selectedAccount}
+          onClose={handleCloseModal}
+        />
+      </CustomModal>
     </>
   );
 }

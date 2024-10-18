@@ -6,7 +6,6 @@ import WifiCalling3Icon from '@mui/icons-material/WifiCalling3';
 import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
-import CustomSelectInput from "app/components/CustomSelectInput";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
