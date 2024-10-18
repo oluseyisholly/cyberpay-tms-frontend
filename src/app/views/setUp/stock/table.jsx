@@ -5,23 +5,35 @@ import {
   TableBody,
   TableCell,
   TableHead,
+  IconButton,
+  Icon,
   TablePagination,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Button,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETSTOCK } from "app/auth/Constants";
+import { DELETESTOCK, GETSTOCK, UPLOADSTOCK } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
-
+import CustomModal from "app/components/CustomModal";
+import AddStock from "./AddStock";
+import apiCall from "app/utils/apiCall";
 
 
 export default function StockTable() {
   const [openAddStock, setOpenAddStock] = useState(false);
+  const [StockToDelete, setStockToDelete] = useState(null)
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [openEditStock, setOpenEditStock] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [Stock, setStock] = useState([])
@@ -29,7 +41,11 @@ export default function StockTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
   const [filteredStock, setFilteredStock] = useState([]);
-
+  const [selectedStock, setSelectedStock] = useState(false);
+  const [openUploadDialog, setOpenUploadDialog] = useState(false);
+  const [uploadFile, setUploadFile] = useState(null);
+  const [uploadLoading, setUploadLoading] = useState(false);
+  
   const getStock = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -142,9 +158,67 @@ export default function StockTable() {
     saveAs(blob, "Stock.csv");
   };
  
+  const handleCloseModal = () => {
+    setOpenAddStock(false);
+    setOpenEditStock(false);
+  };
+  const handleEditTerminal = (key) => {
+    setSelectedStock(key);
+    setOpenEditStock(true);
+  };
+  const handleDeleteClick = (TerminalId) => {
+    setStockToDelete(TerminalId);
+    setOpenConfirmDelete(true);
+  };
+  const handleConfirmDelete = async () => {
+    console.log('hello')
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETESTOCK}${StockToDelete}`);
+      showToastSuccess( "Terminal deleted successfully");
+      handleAllFilter(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete Terminal";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setStockToDelete(null);
+    }
+  };
+  const handleUploadStock = async () => {
+    if (!uploadFile) {
+      showToastError("Please select a file to upload");
+      return;
+    }
 
- 
- 
+    const formData = new FormData();
+    formData.append("file", uploadFile);
+
+    setUploadLoading(true);
+
+    try {
+      const instance = apiCall({ useFormData: true }); // 
+      await instance.post(UPLOADSTOCK, formData); // 
+      showToastSuccess("File uploaded successfully");
+      setOpenUploadDialog(false);
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to upload file";
+      showToastError(errorMessage);
+    } finally {
+      setUploadLoading(false);
+    }
+  };
+
+  const handleOpenUploadDialog = () => {
+    setOpenUploadDialog(true);
+  };
+  const handleCloseUploadDialog = () => {
+    setOpenUploadDialog(false);
+    setUploadFile(null);
+  };
+  const handleFileChange = (event) => {
+    setUploadFile(event.target.files[0]);
+  };
   return (
     <>
       <StyledTableSection1>
@@ -171,6 +245,12 @@ export default function StockTable() {
           text={"ADD Stock"}
           onClick={() => setOpenAddStock(true)}
         />
+         <CustomButton
+          color={"primary"}
+          text={"Upload Stock"}
+          onClick={handleOpenUploadDialog}
+
+        />
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{width: '1400px'}}>
@@ -187,6 +267,7 @@ export default function StockTable() {
               <TableCell align="left">Remarks</TableCell>
               <TableCell align="left">Created at</TableCell>
               <TableCell align="left">Added by</TableCell>
+              <TableCell align="left">Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
@@ -217,6 +298,18 @@ export default function StockTable() {
               <TableCell align="left">{Stock.remarks}</TableCell>
               <TableCell align="left">{Stock.datecreated}</TableCell>
               <TableCell align="left">{Stock.addedby}</TableCell>
+              <TableCell >
+              <IconButton onClick={() => handleEditTerminal(Stock)}>
+            <Icon color="primary" fontSize="medium">
+              {"edit"}
+            </Icon>
+          </IconButton>
+          <IconButton onClick={() => handleDeleteClick(Stock.id)}>
+            <Icon color="error" fontSize="medium">
+              {"delete"}
+            </Icon>
+          </IconButton>
+              </TableCell>
              
                   <TableCell
                     sx={{
@@ -248,7 +341,50 @@ export default function StockTable() {
     backIconButtonProps={{ "aria-label": "Previous Page" }}
 />
       </Box>
-   
+      <CustomModal
+        isModalOpen={openAddStock}
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={< AddStock onClose={handleCloseModal} />}
+      />
+     
+
+      <CustomModal
+        isModalOpen={openEditStock}
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={< AddStock editable={true} StockData={selectedStock} onClose={handleCloseModal} />}
+        />
+        <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this Stock?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={openUploadDialog} onClose={handleCloseUploadDialog}>
+        <DialogTitle>Upload Stock Document</DialogTitle>
+        <DialogContent>
+          <input type="file" onChange={handleFileChange} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseUploadDialog} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleUploadStock} color="primary" disabled={uploadLoading}>
+            {uploadLoading ? <CircularProgress size={24} /> : "Upload"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

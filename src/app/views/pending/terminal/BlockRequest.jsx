@@ -7,7 +7,6 @@ import {
   TableHead,
   IconButton,
   TablePagination,
-  Icon,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -18,11 +17,13 @@ import {
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
+import CustomSearchInput from "app/components/SearchInput";
+import DateRangeFilter from "app/components/DateRangeFilter";
 import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETBLOCKREQUESTTERMINAL, DELETETERMINALACCEPT, DELETETERMINALREJECT}  from "app/auth/Constants";
+import { GETBLOCKREQUESTTERMINAL, TERMINALBLOCKREJECT, TERMINALBLOCKACCEPT}  from "app/auth/Constants";
 
 
 export default function BlockRequest() {
@@ -93,7 +94,14 @@ export default function BlockRequest() {
   };
  
 
- 
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange);
+  };
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range);
+  };
 
   const handleAcceptClick = (hostId) => {
     setHostToAccept(hostId);
@@ -107,11 +115,11 @@ export default function BlockRequest() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALACCEPT}${hostToAccept}`);
-      showToastSuccess("Host deleted successfully");
+      await instance.post(`${TERMINALBLOCKACCEPT}/${hostToAccept}`);
+      showToastSuccess("Terminal Blocking accepted successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to block Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmAccept(false);
@@ -121,11 +129,11 @@ export default function BlockRequest() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}${hostToReject}`);
-      showToastSuccess("Host deleted successfully");
+      await instance.post(`${TERMINALBLOCKREJECT}/${hostToReject}`);
+      showToastSuccess("Terminal Blocking rejected successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to reject block Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmReject(false);
@@ -135,8 +143,22 @@ export default function BlockRequest() {
   return (
     <>
       <StyledTableSection1> 
-      <h1>Block Terminal</h1>
-
+      <h1>Block Request Terminal</h1>
+      
+      <div>
+            <DateRangeFilter
+              maxWidth={"250px"}
+              value={dateRange}
+              handleChange={handleDateRangeFilter}
+            />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            handleOnChange={(e) => {
+              handleSearch(e.target.value);
+            }}
+          />
+          
+        </div>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ width: "1600px" }}>
@@ -197,12 +219,15 @@ export default function BlockRequest() {
                     align="right"
                   >
                     <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                    <Button style={{background: 'green', color: 'white'}}>
+                    <Button 
+                    color="success"               variant="contained" 
+                    >
                         Accept
                       </Button>
                     </IconButton>
                     <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Button style={{background: 'red', color: 'white'}}>
+                      <Button 
+                      color="warning"               variant="contained">
                         Reject
                       </Button>
                       

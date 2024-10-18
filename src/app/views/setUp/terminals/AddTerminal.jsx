@@ -7,7 +7,8 @@ import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
 import apiCall from "app/utils/apiCall";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
-import { CREATETERMINAL } from "app/auth/Constants";
+import { CREATETERMINAL, EDITTERMINAL } from "app/auth/Constants";
+import { useEffect } from "react";
 import { LoadingButton } from "@mui/lab";
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -79,17 +80,25 @@ const validationSchema = Yup.object().shape({
 
 
 
-const AddTerminal = ({ onClose }) => {
+const AddTerminal = ({ editable = false, TerminalData, onClose }) => {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); 
     try {
       const instance = apiCall({ useFormData: false });
+      let response;
+      if (editable) {
+        response = await instance.patch(`${EDITTERMINAL}${TerminalData.id}`, values); 
+        showToastSuccess(response.data.message || "Host updated successfully");
+        onClose();
+      } else {
+        response = await instance.post(CREATETERMINAL, values);
+        showToastSuccess(response.data.message || "Terminal created successfully");
+        onClose();
+      }
 
-      const response = await instance.post(CREATETERMINAL, values);
-      showToastSuccess(response.data.message || "Terminal created successfully");
-      onClose();
+      
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);
@@ -157,12 +166,69 @@ const AddTerminal = ({ onClose }) => {
     onSubmit: handleSubmit,
     validationSchema,
   });
-  
+  useEffect(() => {
+    if (editable && TerminalData) {
+      formik.setValues({
+        merchantpin: TerminalData.merchantpin,
+        tid: TerminalData.tid,
+        mid:TerminalData.mid,
+        serialnumber: TerminalData.serialnumber,
+        profileid: TerminalData.profileid,
+        profilename: TerminalData.profilename,
+        maxamount: TerminalData.maxamount,
+        merchantname:TerminalData.merchantname,
+        merchantaddress: TerminalData.merchantaddress,
+        adminpin: TerminalData.adminpin,
+        ownerusername: TerminalData.ownerusername,
+        contactname: TerminalData.contactname,
+        contactphone: TerminalData.contactphone,
+        email: TerminalData.email,
+        superagent: TerminalData.superagent,
+        country: TerminalData.country,
+        countrycode: TerminalData.countrycode,
+        ptsp: TerminalData.ptsp,
+        lga: TerminalData.lga,
+        appname: TerminalData.appname,
+        dialogheading: TerminalData.dialogheading,
+        terminalmodel: TerminalData.terminalmodel,
+        terminalmanufacturer: TerminalData.terminalmanufacturer,
+        initapplicationversion: TerminalData.initapplicationversion,
+        changepin: TerminalData.changepin,
+        bankname: TerminalData.bankname,
+        bankusername: TerminalData.bankusername,
+        simserial: TerminalData.simserial,
+        simnumber: TerminalData.simnumber,
+        sanefnumber: TerminalData.sanefnumber,
+        hostswitchamount:  TerminalData.hostswitchamount,
+        msc:  TerminalData.msc,
+        mcc:  TerminalData.mcc,
+        iswtid:  TerminalData.iswtid,
+        iswmid:  TerminalData.iswmid,
+        bills:  TerminalData.bills,
+        percentagerule:  TerminalData.percentagerule,
+        tmsfeerule:  TerminalData.tmsfeerule,
+        superagentfeerule:  TerminalData.superagentfeerule,
+        wtsupersuper:  TerminalData.wtsupersuper,
+        wdcapped:  TerminalData.wdcapped,
+        wdsharesa:  TerminalData.wdsharesa,
+        wdsharess:  TerminalData.wdsharess,
+        tmstransferrule:  TerminalData.tmstransferrule,
+        superagenttransferrule:  TerminalData.superagenttransferrule,
+        cttms:  TerminalData.cttms,
+        ctsuperagent:  TerminalData.ctsuperagent,
+        ctsupersuperagent:  TerminalData.ctsupersuperagent,
+        integrationkey:  TerminalData.integrationkey,
+        enableqrcode:  TerminalData.enableqrcode,
+        enablepwtransfer: TerminalData.enablepwtransfer,
+       
+      });
+    }
+  }, [editable, TerminalData]);
   return (
     <>
       <StyledModalHeader>
         <TerminalIcon/>
-        <h3>Add Remote Terminal</h3>
+        <h3>{editable ? "Edit Host" : "Add Remote Terminal"}</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>

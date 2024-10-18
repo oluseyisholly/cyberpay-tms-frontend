@@ -23,8 +23,16 @@ export const CREATEPROFILE= '/profile'
 export const CREATEUPGRADE= '/Upgrade'
 export const CREATETERMINAL= '/terminal'
 export const UPLOADTERMINAL= '/terminal/upload'
+export const UPLOADSTOCK= '/stock/upload'
 export const CREATETERMINALREJECT= `/terminal/reject`
 export const CREATETERMINALACCEPT= `/terminal/accept`
+export const TERMINALBLOCKREJECT= `/terminal/block/reject`
+export const TERMINALBLOCKACCEPT= `/terminal/block/accept`
+export const TERMINALUNBLOCK= `/terminal/unblock`
+export const TERMINALBLOCK= `/terminal/block`
+export const CREATESTOCK= `/stock`
+
+
 
 
 
@@ -58,8 +66,9 @@ export const GETBROADCAST = '/broadcasts/all'
 export const GETUPGRADE = '/Upgrade/all'
 export const GETTERMINAL = '/terminal/all'
 export const GETEDITREQUESTTERMINAL = '/terminal/change-requests'
-export const GETBLOCKREQUESTTERMINAL = '/terminal/block-requests' 
-export const GETPENDINGTERMINAL = '/terminal/pending' 
+export const GETBLOCKREQUESTTERMINAL = '/terminal/block-requests'
+export const GETDELETEREQUESTTERMINAL = '/terminal/delete-requests' 
+export const GETPENDINGTERMINAL = '/terminal/create-requests' 
 export const GETSTOCK = '/stocks/all'
 export const GETCOMMS = '/comms/all'
 export const GETALLTRANSACTIONS = '/dashboard/transactions'
@@ -83,6 +92,12 @@ export const EDITKEY= `/Keys/`
 export const EDITRECEIPT = `/Receipt/`
 export const MODIFYUSER = `/users/`;
 export const EDITPROFILE= `/profile/`
+export const EDITTERMINAL= `/terminal/`
+export const EDITTERMINALACCEPT= `/terminal/accept/`
+export const EDITTERMINALREJECT= `/terminal/reject/`
+export const EDITSTOCK= `/stock/`
+
+
 
 
 
@@ -96,6 +111,7 @@ export const DELETEUSER = `/users/`
 export const DELETEPROFILE = `/profile/`
 export const DELETEUPGRADE = `/Upgrade/`
 export const DELETETERMINAL= `/terminal/`
+export const DELETESTOCK= `/stock/`
 export const DELETETERMINALREJECT= `/terminal/reject`
 export const DELETETERMINALACCEPT= `/terminal/accept`
 

@@ -14,6 +14,7 @@ import {
   DialogContent,
   DialogTitle,
   Button,
+  Typography,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -21,7 +22,7 @@ import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETTERMINAL, DELETETERMINAL, UPLOADTERMINAL } from "app/auth/Constants";
+import { GETTERMINAL, DELETETERMINAL, UPLOADTERMINAL, TERMINALBLOCK, TERMINALUNBLOCK } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { showToastError,showToastSuccess } from "app/components/Toast/ToastNotification";
@@ -152,13 +153,13 @@ export default function StockTable() {
     setTerminalToDelete(TerminalId);
     setOpenConfirmDelete(true);
   };
+ 
   const handleConfirmDelete = async () => {
-    console.log('hello')
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETETERMINAL}${TerminalToDelete}`);
-      showToastSuccess( "Terminal deleted successfully");
-      handleAllFilter(); // Refresh data after deletion
+      showToastSuccess( "Terminal delete request sent successfully");
+       // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Terminal";
       showToastError(errorMessage);
@@ -205,6 +206,30 @@ export default function StockTable() {
     setOpenUploadDialog(false);
     setUploadFile(null);
   };
+  const handleBlockTerminal = async (terminalId) => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.post(`${TERMINALBLOCK}/${terminalId}`);
+      showToastSuccess("Terminal blocked successfully");
+      handleAllFilter(); // Refresh data after blocking
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to block Terminal";
+      showToastError(errorMessage);
+    }
+  };
+  
+  const handleUnblockTerminal = async (terminalId) => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.post(`${TERMINALUNBLOCK}/${terminalId}`);
+      showToastSuccess("Terminal unblocked successfully");
+      handleAllFilter(); // Refresh data after unblocking
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to unblock Terminal";
+      showToastError(errorMessage);
+    }
+  };
+  
  
   return (
     <>
@@ -240,7 +265,7 @@ export default function StockTable() {
         />
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable style={{width: '1800px'}}>
           <TableHead>
             <TableRow>
             <TableCell align="left">N</TableCell>
@@ -250,71 +275,122 @@ export default function StockTable() {
               <TableCell align="left">Merchant ID</TableCell>
               <TableCell align="left">Manufacturer</TableCell>
               <TableCell align="left">Model</TableCell>
-              <TableCell align="left">Profile ID</TableCell>
-              <TableCell align="left">Added by</TableCell>
+              <TableCell align="left">Profile</TableCell>
+              <TableCell align="left">Added</TableCell>
               <TableCell align="left">Merchant Address</TableCell>
               <TableCell align="left">Local Govt</TableCell>
+              <TableCell align="left">Available</TableCell>
+              <TableCell align="left">Pending Changes</TableCell>
+              <TableCell align="left">Blocked</TableCell>
+             
+              <TableCell align="left">Block Request</TableCell>
+              <TableCell align="left">Delete Request</TableCell>
 
 
-
-
-              <TableCell width={"20px"}></TableCell>
+              <TableCell width={"20px"}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
-              <TableRow>
-              <TableCell colSpan={8} align="center">
-                <CircularProgress />
-              </TableCell>
-            </TableRow>
-          ) : Terminal.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={8} align="center">
-                No data to show
-              </TableCell>
-            </TableRow>
-            ) : (
-            filteredTerminal.map((Terminal, index) => (
-                <TableRow key={index}>
-                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Terminal.merchantname}</TableCell>
-                  <TableCell align="left">{Terminal.serialnumber}</TableCell>
-                  <TableCell align="left">{Terminal.tid}</TableCell>
-                  <TableCell align="left">{Terminal.mid}</TableCell>
-                  <TableCell align="left">{Terminal.terminalmanufacturer}</TableCell>
-                  <TableCell align="left">{Terminal.terminalmodel}</TableCell>
-                  <TableCell align="left">{Terminal.profileid}</TableCell>
-                  <TableCell align="left">{Terminal.addedby}</TableCell>
-                  <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-                  <TableCell align="left">{Terminal.lga}</TableCell>
-                  <TableCell 
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                    <IconButton onClick={() => handleEditTerminal(Terminal)}>
-                    <Icon color="primary" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton onClick={()=> handleDeleteClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"delete"}
-                      </Icon>
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-             ))
-            ) 
-            }
-          </TableBody>
+  {loading ? (
+    <TableRow>
+      <TableCell colSpan={8} align="center">
+        <CircularProgress />
+      </TableCell>
+    </TableRow>
+  ) : Terminal.length === 0 ? (
+    <TableRow>
+      <TableCell colSpan={8} align="center">
+        No data to show
+      </TableCell>
+    </TableRow>
+  ) : (
+    filteredTerminal.map((Terminal, index) => (
+      <TableRow key={index}>
+        <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+        <TableCell align="left">{Terminal.merchantname}</TableCell>
+        <TableCell align="left">{Terminal.serialnumber}</TableCell>
+        <TableCell align="left">{Terminal.tid}</TableCell>
+        <TableCell align="left">{Terminal.mid}</TableCell>
+        <TableCell align="left">{Terminal.terminalmanufacturer}</TableCell>
+        <TableCell align="left">{Terminal.terminalmodel}</TableCell>
+        <TableCell align="left">{Terminal.profileid}</TableCell>
+        <TableCell align="left">{Terminal.addedby}</TableCell>
+        <TableCell align="left">{Terminal.merchantaddress}</TableCell>
+        <TableCell align="left" style={{width: '200px'}}>{Terminal.lga}</TableCell>
+        <TableCell align="left">
+          {Terminal.ifavailable ? (
+            <Typography color={"primary"} style={{ fontWeight: "bold" }}>Created</Typography>
+          ) : (
+            <span style={{ color: "orange", fontWeight: "bold" }}>Pending</span>
+          )}
+      </TableCell>
+        <TableCell align="left" style={{width: '400px'}}>{Terminal.pendingchanges ? (
+                  <span>Pending</span>
+
+        ):(
+          <span>No Status</span>  
+        )
+          }</TableCell>
+          
+        <TableCell align="left">{Terminal.blocked}</TableCell>
+        <TableCell align="left" style={{width: '300px'}}>{Terminal.requestblock ? (
+                  <span>Pending</span>
+
+        ):(
+          <span>No Status</span>  
+        )
+          }</TableCell>
+            <TableCell align="left" style={{width: '300px'}}>{Terminal.requestdelete ? (
+                  <span>Pending</span>
+
+        ):(
+          <span>No Status</span>  
+        )
+          }</TableCell>
+
+        <TableCell
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            flexDirection: "row",
+          }}
+          align="right"
+        >
+          <IconButton onClick={() => handleEditTerminal(Terminal)}>
+            <Icon color="primary" fontSize="medium">
+              {"edit"}
+            </Icon>
+          </IconButton>
+          <IconButton onClick={() => handleDeleteClick(Terminal.id)}>
+            <Icon color="error" fontSize="medium">
+              {"delete"}
+            </Icon>
+          </IconButton>
+          {/* Block/Unblock Button based on blocked status */}
+          {Terminal.blocked ?  (
+            <Button
+              color="success"
+              variant="contained"
+              onClick={() => handleBlockTerminal(Terminal.id)}
+            >
+              Block
+            </Button>
+          ): (
+            <Button
+              color="primary"
+              variant="contained"
+              onClick={() => handleUnblockTerminal(Terminal.id)}
+            >
+              Unblock
+            </Button>
+          ) }
+        </TableCell>
+        <TableCell align="left">{Terminal.requestdelete}</TableCell>
+      </TableRow>
+    ))
+  )}
+</TableBody>
+
         </StyledTable>
 
         <TablePagination
@@ -336,11 +412,11 @@ export default function StockTable() {
         children={< AddTerminal onClose={handleCloseModal} />}
       />
 
-      {/* <CustomModal
+      <CustomModal
         isModalOpen={openEditTerminal}
         onCancel={handleCloseModal} // Close modal on cancel
         children={< AddTerminal editable={true} TerminalData={selectedTerminal} onClose={handleCloseModal} />}
-        /> */}
+        />
        <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}

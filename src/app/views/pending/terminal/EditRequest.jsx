@@ -22,21 +22,16 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETEDITREQUESTTERMINAL, DELETETERMINALREJECT}  from "app/auth/Constants";
+import { GETEDITREQUESTTERMINAL, EDITTERMINALREJECT, EDITTERMINALACCEPT}  from "app/auth/Constants";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 
 export default function EditRequest() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const [openAddTerminal, setOpenAddTerminal] = useState(false);
-  const [openEditTerminal, setOpenEditTerminal] = useState(false);
   const [Terminal, setTerminal] = useState([]);
-  const [selectedHost, setSelectedHost] = useState(null); // State to store selected host data
-  const [hostToDelete, setHostToDelete] = useState(null);
   const [hostToAccept, setHostToAccept] = useState(null);
   const [hostToReject, setHostToReject] = useState(null);
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openConfirmAccept, setOpenConfirmAccept] = useState(false);
   const [openConfirmReject, setOpenConfirmReject] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -119,11 +114,11 @@ export default function EditRequest() {
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}${hostToAccept}`);
-      showToastSuccess("Terminal deleted successfully");
+      await instance.patch(`${EDITTERMINALACCEPT}${hostToAccept}`);
+      showToastSuccess("Terminal changes accepted successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to make changes to Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmAccept(false);
@@ -133,11 +128,11 @@ export default function EditRequest() {
   const handleConfirmReject = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.post(`${DELETETERMINALREJECT}${hostToReject}`);
-      showToastSuccess("Terminal deleted successfully");
+      await instance.patch(`${EDITTERMINALREJECT}${hostToReject}`);
+      showToastSuccess("Terminal changes rejected successfully");
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to delete Terminal";
+        e?.response?.data?.message || "Failed to make changes to Terminal";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmReject(false);
@@ -147,7 +142,7 @@ export default function EditRequest() {
   return (
     <>
       <StyledTableSection1> 
-      <h1>Edit Terminal</h1>
+      <h1>Change Request Terminal</h1>
 
       <div>
             <DateRangeFilter
@@ -224,15 +219,19 @@ export default function EditRequest() {
                     align="right"
                   >
                    
-                    <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                      <Icon color="primary" fontSize="medium">
-                        {"accept"}
-                      </Icon>
+                   <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
+                    <Button 
+                    color="success"               variant="contained" 
+                    >
+                        Accept
+                      </Button>
                     </IconButton>
                     <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"reject"}
-                      </Icon>
+                      <Button 
+                      color="warning"               variant="contained">
+                        Reject
+                      </Button>
+                      
                     </IconButton>
                  
                   </TableCell>
@@ -257,44 +256,43 @@ export default function EditRequest() {
       </Box>
       
     
+      <Dialog
+  open={openConfirmAccept}
+  onClose={() => setOpenConfirmAccept(false)}  // Close the Accept dialog
+  aria-labelledby="confirm-accept-dialog"
+>
+  <DialogTitle id="confirm-accept-dialog">Confirm Acceptance</DialogTitle>
+  <DialogContent>
+    Are you sure you want to accept the changing of this terminal?
+  </DialogContent>
+  <DialogActions>
+    <Button onClick={() => setOpenConfirmAccept(false)} color="primary">  {/* Fix: Close Accept dialog */}
+      Cancel
+    </Button>
+    <Button onClick={handleConfirmAccept} color="error">
+      Accept
+    </Button>
+  </DialogActions>
+</Dialog>
 
-     
-      <Dialog
-        open={openConfirmAccept}
-        onClose={() => setOpenConfirmAccept(false)}
-        aria-labelledby="confirm-accept-dialog"
-      >
-        <DialogTitle id="confirm-accept-dialog">Confirm Block Acceptance</DialogTitle>
-        <DialogContent>
-          Are you sure you want to accept the blocking of this terminal?
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenConfirmReject(false)} color="primary">
-            Cancel
-          </Button>
-          <Button onClick={handleConfirmAccept} color="error">
-            Accept
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <Dialog
-        open={openConfirmReject}
-        onClose={() => setOpenConfirmReject(false)}
-        aria-labelledby="confirm-reject-dialog"
-      >
-        <DialogTitle id="confirm-reject-dialog">Confirm Block Rejection</DialogTitle>
-        <DialogContent>
-          Are you sure you want to block this terminal?
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenConfirmReject(false)} color="primary">
-            Cancel
-          </Button>
-          <Button onClick={handleConfirmReject} color="error">
-            Reject
-          </Button>
-        </DialogActions>
-      </Dialog>
+<Dialog
+  open={openConfirmReject}
+  onClose={() => setOpenConfirmReject(false)}  // Close the Reject dialog
+  aria-labelledby="confirm-reject-dialog"
+>
+  <DialogTitle id="confirm-reject-dialog">Confirm Rejection</DialogTitle>
+  <DialogContent>
+    Are you sure you want to reject this terminal?
+  </DialogContent>
+  <DialogActions>
+    <Button onClick={() => setOpenConfirmReject(false)} color="primary"> {/* Fix: Close Reject dialog */}
+      Cancel
+    </Button>
+    <Button onClick={handleConfirmReject} color="error">
+      Reject
+    </Button>
+  </DialogActions>
+</Dialog>
     </>
   );
 }
