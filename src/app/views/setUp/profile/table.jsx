@@ -137,7 +137,6 @@ export default function ProfileTable() {
     try {
       await instance.delete(`${DELETEPROFILE}${ProfileToDelete}`);
       showToastSuccess("Host deleted successfully");
-      handleAllFilter(); // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Profiles";
       showToastError(errorMessage);
