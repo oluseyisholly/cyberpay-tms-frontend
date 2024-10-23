@@ -6,6 +6,7 @@ import { MatxTheme } from "./components";
 import { AuthProvider } from "./contexts/JWTAuthContext";
 import SettingsProvider from "./contexts/SettingsContext";
 import { DateProvider } from "./contexts/DateRangeContext";
+import { LogoProvider } from "./contexts/LogoContext";
 // ROUTES
 import routes from "./routes";
 // FAKE SERVER
@@ -22,11 +23,13 @@ export default function App() {
       <SettingsProvider>
         <AuthProvider>
           <DateProvider>
+            <LogoProvider>
           <MatxTheme>
             <CssBaseline />
             {content}
             <ToastNotification/>
           </MatxTheme>
+          </LogoProvider>
           </DateProvider>
         </AuthProvider>
       </SettingsProvider>
