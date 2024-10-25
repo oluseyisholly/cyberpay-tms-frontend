@@ -83,6 +83,7 @@ export const GETMERCHANTCARDTYPE = '/dashboard/merchant/cardtype-transactions'
 export const TOPTENERRORS = '/dashboard/top-10-errors'
 export const MERCHANTTOPTENERRORS = '/dashboard/merchant/top-10-errors' 
 export const GETCURRENCY = '/currency/all'  
+export const GETLOGOBYMERCHANTID = `/logos/`
 
 
 // PATCH

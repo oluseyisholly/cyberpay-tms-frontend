@@ -13,7 +13,7 @@ export default function DoughnutChart({ height,  }) {
   const theme = useTheme();
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true);  // Loading state to handle API call
-  const {dateRange, setDateRange} = UseDateRange()
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const processData = (data) => {
     if (!data || !data.length) return [];
 

@@ -14,6 +14,7 @@ import {
   Button,
   DialogActions
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -34,7 +35,7 @@ export default function PendingTerminalTable() {
   const [PendingTerminal, setPendingTerminal] = useState([])
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [filteredPendingTerminal, setFilteredPendingTerminal] = useState([]);
   const [hostToAccept, setHostToAccept] = useState(null);
   const [hostToReject, setHostToReject] = useState(null);

@@ -9,6 +9,7 @@ import {
   CircularProgress
   
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -51,7 +52,7 @@ export default function AuditTrailsTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [loading, setLoading] = useState(false);
   const [audits, setAudits] = useState([]);
   const [filteredAudit, setFilteredAudit] = useState([]);  

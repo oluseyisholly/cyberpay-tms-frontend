@@ -19,6 +19,7 @@ import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
 import { GETVIRTUALACCOUNT } from "app/auth/Constants";
+import dayjs from "dayjs";
 import apiCall2 from "app/utils/apiCall2";
 import {
   showToastError
@@ -80,7 +81,7 @@ export default function VirtualAccountTable() {
   const [filteredVirtualAccounts, setFilteredVirtualAccounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
 

@@ -15,6 +15,7 @@ import {
   DialogTitle,
   Button,
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -54,7 +55,7 @@ const downloadFile = async (url, filename) => {
 
 export default function UpgradeTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddLogo, setOpenAddLogo] = useState(false);
   const [logos, setLogos] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -63,7 +64,7 @@ export default function UpgradeTable() {
   const [banks, setBanks] = useState([]);
   const [filteredLogos, setFilteredLogos] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const { setLogo, logo, bankName, setBankName } = useLogo();
 
 
@@ -208,6 +209,7 @@ export default function UpgradeTable() {
           <TableHead>
             <TableRow>
               <TableCell align="left">Bank Name</TableCell>
+              <TableCell align="left">Bank Code</TableCell>
               <TableCell align="left">For Receipt</TableCell>
               <TableCell align="left">Version</TableCell>
               <TableCell align="left">Download</TableCell>
@@ -231,6 +233,7 @@ export default function UpgradeTable() {
               filteredLogos.map((logo, index) => (
                   <TableRow key={index}>
                     <TableCell align="left">{logo.bankname}</TableCell>
+                    <TableCell align="left">{logo.bankcode}</TableCell>
                     <TableCell align="left">{logo.isreceipt ? 'Yes' : 'No'}</TableCell>
                     <TableCell align="left">{logo.version}</TableCell>
                     <TableCell align="left">
@@ -269,7 +272,7 @@ export default function UpgradeTable() {
           rowsPerPage={rowsPerPage}
           count={logos.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
+          rowsPerPageOptions={[25, 50,100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}

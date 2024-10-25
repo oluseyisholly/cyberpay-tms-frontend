@@ -2,9 +2,13 @@ import React from "react";
 import { StyledModalHeader } from "app/views/styles";
 import { styled } from "@mui/material";
 import Logo from "../../../../assets/zenith-bank.svg"
+import { GETLOGOBYMERCHANTID } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
 import { BorderBottom } from "@mui/icons-material";
 import { useLogo } from "app/contexts/LogoContext";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall2 from "app/utils/apiCall2";
+import { useState, useEffect } from "react";
 const StyledViewBody = styled("div")(() => ({
   paddingBlock: "20px",
   width: " 100%",
@@ -28,12 +32,39 @@ const StyledPrintArea = styled("div")({
 });
 
 const View = ({ transactionData }) => {
-  const { logo, bankName } = useLogo();
-
+  const[logo, setLogo]= useState('')
+  const [bankName, setBankName]= useState('')
   const handlePrint = () => {
     window.print();
   };
-  
+  const handleAllFilter = async () => {
+    
+    const instance = apiCall2({ useFormData: false });
+    
+    try {
+        const response = await instance.get(`${GETLOGOBYMERCHANTID}${transactionData?.terminal_id}`, {
+            
+        });
+        
+        setLogo(response.data.data.download)
+        setBankName(response.data.data.bankname)
+        console.log('hello', logo)
+     
+    } catch (e) {
+      console.error("API call error:", e); // Log the complete error
+
+        const errorMessage =
+            e?.response?.data?.message || "Failed to get transactions";
+        showToastError(errorMessage);
+    } 
+};
+useEffect(() => {
+  if (transactionData?.terminal_id) {
+    handleAllFilter();
+  }
+}, [transactionData]);
+console.log('Full logo URL:', logo ? `${process.env.REACT_APP_BASE_URL}${logo}` : Logo);
+
   return (
     <>
      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
@@ -41,8 +72,12 @@ const View = ({ transactionData }) => {
         <h3 style={{margin: '10px'}}>{"Transactions Receipt"}</h3>
         </div>
        <div style={{margin: '0px'}}>
-        <img src={Logo} alt="zenith logo" style={{width: '30px'}}/>
-       <p style={{margin: '0px'}}>Zenith Bank</p>
+       <img
+            src={logo ? `${process.env.REACT_APP_BASE_URL}${logo}` : Logo}
+            alt="merchant logo"
+            style={{ width: "30px" }}
+          />
+       <p style={{margin: '0px'}}>{bankName}</p>
        </div>
        <div style={{margin: '0px'}}>
        <p style={{margin: '0px'}}>{transactionData?.merchantname}</p>

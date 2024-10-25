@@ -17,6 +17,7 @@ import { StyledTableSection1 } from "app/views/styles";
 import { GETUSERS, MERCHANTSACTIVATE } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import dayjs from "dayjs";
 import { saveAs } from "file-saver";
 import AddBankUser from "./addBankUsers";
 import CustomModal from "app/components/CustomModal";
@@ -30,7 +31,7 @@ export default function BankUsersTable() {
   const [BankUsers, setBankUsers] = useState([])
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [filteredBankUsers, setFilteredBankUsers] = useState([]);
 
  

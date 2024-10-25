@@ -16,6 +16,7 @@ import {
   Button,
   Typography,
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -42,7 +43,7 @@ export default function StockTable() {
   const [TerminalToDelete, setTerminalToDelete] = useState(null)
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadLoading, setUploadLoading] = useState(false);

@@ -15,6 +15,7 @@ import {
   DialogActions,
   Button,
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -58,7 +59,7 @@ import { showToastError, showToastSuccess } from "app/components/Toast/ToastNoti
 
 export default function RecieptTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddReceipt, setOpenAddReceipt] = useState(false);
   const [openEditReceipt, setOpenEditReceipt] = useState(false);
   const [receipts, setReceipts] = useState([])
@@ -68,7 +69,7 @@ export default function RecieptTable() {
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [filteredReceipt, setFilteredReceipt] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
 
@@ -270,7 +271,7 @@ export default function RecieptTable() {
     rowsPerPage={rowsPerPage}
     count={totalrecords} // Use the total number of records
     onPageChange={handleChangePage}
-    rowsPerPageOptions={[5, 10,25]}
+    rowsPerPageOptions={[25, 50, 100]}
     onRowsPerPageChange={handleChangeRowsPerPage}
     nextIconButtonProps={{ "aria-label": "Next Page" }}
     backIconButtonProps={{ "aria-label": "Previous Page" }}
