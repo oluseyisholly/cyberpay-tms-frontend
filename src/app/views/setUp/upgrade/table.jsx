@@ -168,7 +168,6 @@ export default function UpgradeTable() {
   const handleCloseModal = () => {
     setOpenAddUpgrade(false);
     setOpenEditUpgrade(false);
-    handleAllFilter();
   };
 
   const handleEditUpgrade = (key) => {
@@ -186,7 +185,6 @@ export default function UpgradeTable() {
     try {
       await instance.delete(`${DELETEUPGRADE}${UpgradeToDelete}`);
       showToastSuccess( "Upgrade deleted successfully")
-      handleAllFilter(); // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Upgrade";
       showToastError(errorMessage);

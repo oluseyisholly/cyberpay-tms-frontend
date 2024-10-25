@@ -127,8 +127,6 @@ export default function BankUsersTable() {
  
   const handleCloseModal = () => {
     setOpenAddBankUsers(false);
-    setOpenAddBankUsers(false);
-    handleAllFilter()
   };
 
   const ActivateBankUser = async (ActivateBankUserId, action, email, username) => {

@@ -31,7 +31,7 @@ export const TERMINALBLOCKACCEPT= `/terminal/block/accept`
 export const TERMINALUNBLOCK= `/terminal/unblock`
 export const TERMINALBLOCK= `/terminal/block`
 export const CREATESTOCK= `/stock`
-
+export const CREATEVIRTUALACCT= `/virtual-account`
 
 
 
@@ -96,6 +96,8 @@ export const EDITTERMINAL= `/terminal/`
 export const EDITTERMINALACCEPT= `/terminal/accept/`
 export const EDITTERMINALREJECT= `/terminal/reject/`
 export const EDITSTOCK= `/stock/`
+export const EDITVIRTUALACCT= `/virtual-account/`
+
 
 
 

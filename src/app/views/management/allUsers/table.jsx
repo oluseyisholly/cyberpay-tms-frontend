@@ -128,8 +128,7 @@ export default function AllUsersTable() {
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETEUSER}${usersToDelete}`);
-      showToastSuccess("Host deleted successfully");
-      handleAllFilter(); // Refresh data after deletion
+      showToastSuccess("Host deleted successfully, Refresh Page");
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Userss";
       showToastError(errorMessage);

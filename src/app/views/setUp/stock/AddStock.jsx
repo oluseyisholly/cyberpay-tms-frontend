@@ -45,11 +45,11 @@ const AddStock = ({ editable = false, StockData, onClose }) => {
       let response;
       if (editable) {
         response = await instance.patch(`${EDITSTOCK}${StockData.id}`, values); 
-        showToastSuccess(response.data.message || "Host updated successfully");
+        showToastSuccess(response.data.message || "Stock updated successfully, Kindly reload page");
         onClose();
       } else {
         response = await instance.post(CREATESTOCK, values);
-        showToastSuccess(response.data.message || "Stock created successfully");
+        showToastSuccess(response.data.message || "Stock created successfully, Kindly reload page");
         onClose();
       }
     } catch (error) {

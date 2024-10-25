@@ -46,27 +46,7 @@ export default function StockTable() {
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadLoading, setUploadLoading] = useState(false);
   
-  const getStock = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETSTOCK);
-      const sortedStock = response.data.data.sort(
-        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
-      );
-      setStock(sortedStock);
-      setFilteredStock(sortedStock);
-
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all Stocks";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getStock();
-  }, []);
+ 
 
   const [totalrecords, setTotalRecords] = useState(0);
 
@@ -175,8 +155,7 @@ export default function StockTable() {
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETESTOCK}${StockToDelete}`);
-      showToastSuccess( "Terminal deleted successfully");
-      handleAllFilter(); // Refresh data after deletion
+      showToastSuccess( "Terminal deleted successfully, Kindly reload page");
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Terminal";
       showToastError(errorMessage);
@@ -219,6 +198,10 @@ export default function StockTable() {
   const handleFileChange = (event) => {
     setUploadFile(event.target.files[0]);
   };
+
+ 
+
+
   return (
     <>
       <StyledTableSection1>

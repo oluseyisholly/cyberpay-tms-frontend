@@ -141,7 +141,6 @@ export default function PendingTerminalTable() {
     try {
       await instance.post(`${CREATETERMINALACCEPT}/${hostToAccept}`);
       showToastSuccess("Terminal accepted successfully");
-      handleAllFilter(); 
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to accept Terminal";
@@ -156,7 +155,6 @@ export default function PendingTerminalTable() {
     try {
       await instance.post(`${CREATETERMINALREJECT}/${hostToReject}`);
       showToastSuccess("Terminal rejected successfully");
-      handleAllFilter(); // Refresh data after deletion
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to reject Terminal";

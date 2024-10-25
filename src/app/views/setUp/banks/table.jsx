@@ -143,7 +143,6 @@ export default function BankTable() {
     try {
       await instance.delete(`${DELETEBANK}${bankToDelete}`);
       showToastSuccess("Bank deleted successfully");
-      handleAllFilter() // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete bank";
       showToastError(errorMessage);
@@ -156,7 +155,6 @@ export default function BankTable() {
   const handleCloseModal = () => {
     setOpenAddBank(false);
     setOpenEditBank(false);
-    handleAllFilter();
   };
 
   return (
