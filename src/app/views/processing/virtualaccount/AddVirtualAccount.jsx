@@ -24,7 +24,7 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 const banks = [
   {
-    name: "FCMB",
+    name: "fcmb",
   },
   {
     name: "zenith",

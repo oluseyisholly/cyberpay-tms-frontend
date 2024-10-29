@@ -25,7 +25,7 @@ import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETLOGO, DELETELOGO } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
-
+import { useLogo } from "app/contexts/LogoContext";
 const downloadFile = async (url, filename) => {
   try {
     const response = await fetch(url, { method: 'GET' });
@@ -64,6 +64,7 @@ export default function UpgradeTable() {
   const [filteredLogos, setFilteredLogos] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([null, null]);
+  const { setLogo, logo, bankName, setBankName } = useLogo();
 
 
 
@@ -84,6 +85,9 @@ export default function UpgradeTable() {
 
       setLogos(updatedLogos);
       setBanks(response.data.data);
+      setLogo(response.data.data.download)
+      setBankName(response.data.data.bankname)
+      console.log( 'hello', banks)
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get all logos";
       showToastError(errorMessage);

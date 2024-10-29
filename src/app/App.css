@@ -4,3 +4,8 @@
 .tablecellIndex{
   width: 50px;
 }
+@media print {
+  .no-print, .ant-modal-close, .receipt-title {
+    display: none !important;
+  }
+}
