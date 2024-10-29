@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -102,7 +103,7 @@ export default function TransactionTable() {
   const [filteredTransactions, setFilteredTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
  

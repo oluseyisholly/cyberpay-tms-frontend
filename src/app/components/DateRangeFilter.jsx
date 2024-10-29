@@ -13,8 +13,8 @@ const DateRangeFilter = ({
   handleChange,
   options,
   label,
-  value, // This should be an array of moment objects or null
-  maxWidth,
+  value,
+    maxWidth,
 }) => {
   const onDateChange = (dates, dateStrings) => {
     if (handleChange) {
@@ -24,6 +24,7 @@ const DateRangeFilter = ({
 
   return (
     <>
+    
       {label && <label>{label}</label>}
       <StyledRangePicker
         format="YYYY-MM-DD"

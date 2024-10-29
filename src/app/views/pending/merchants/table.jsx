@@ -9,6 +9,7 @@ import {
   TablePagination,
   CircularProgress,
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -27,7 +28,7 @@ export default function PendingMerchantsTable() {
   const [PendingMerchants, setPendingMerchants] = useState([])
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [filteredPendingMerchants, setFilteredPendingMerchants] = useState([]);
 
  

@@ -14,6 +14,7 @@ import {
   DialogTitle,
   Button,
 } from "@mui/material";
+import dayjs from "dayjs";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
@@ -37,7 +38,7 @@ export default function DeleteRequest() {
   const [openConfirmReject, setOpenConfirmReject] = useState(false);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
 

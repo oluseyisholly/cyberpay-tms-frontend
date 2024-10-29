@@ -10,6 +10,7 @@ import {
   CircularProgress, // Import CircularProgress for loading spinner
   Icon,
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -24,13 +25,13 @@ import { CheckCircle } from "@mui/icons-material";
 
 export default function MerchantTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddMerchant, setOpenAddMerchant] = useState(false);
   const [openEditMerchant, setOpenEditMerchant] = useState(false);
   const [loading, setLoading] = useState(false);
   const [merchants, setMerchants] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalRecords, setTotalRecords] = useState(0);
 
   // Loading state for each merchant
@@ -229,7 +230,7 @@ export default function MerchantTable() {
           rowsPerPage={rowsPerPage}
           count={merchants.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
+          rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}

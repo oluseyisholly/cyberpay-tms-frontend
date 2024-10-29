@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Button
 } from "@mui/material";
+import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
@@ -58,9 +59,9 @@ import AddBroadCast from "./addBroadCast";
 
 export default function BroadcastTable() {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([null, null]);
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [loading, setLoading] = useState(false)
   const [broadcast, setBroadcast] = useState([])
   const [filteredBroadCast, setFilteredBroadCast] = useState([])
@@ -260,7 +261,7 @@ export default function BroadcastTable() {
     rowsPerPage={rowsPerPage}
     count={totalrecords} // Use the total number of records
     onPageChange={handleChangePage}
-    rowsPerPageOptions={[5, 10,25]}
+    rowsPerPageOptions={[25, 50,100]}
     onRowsPerPageChange={handleChangeRowsPerPage}
     nextIconButtonProps={{ "aria-label": "Next Page" }}
     backIconButtonProps={{ "aria-label": "Previous Page" }}
