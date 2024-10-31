@@ -27,6 +27,7 @@ import apiCall from "app/utils/apiCall";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { GETHOST, DELETEHOST } from "app/auth/Constants";
 import { saveAs } from "file-saver";
+import { useProfile } from "app/contexts/ProfileContext";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -63,7 +64,7 @@ export default function HostsTable() {
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddHosts, setOpenAddHosts] = useState(false);
   const [openEditHosts, setOpenEditHosts] = useState(false);
-  const [hosts, setHosts]= useState([])
+  const {hosts, setHosts}= useProfile()
   const [selectedHost, setSelectedHost] = useState(null); // State to store selected host data
 const [hostToDelete, setHostToDelete] = useState(null)
 const [openConfirmDelete, setOpenConfirmDelete] = useState(false)

@@ -6,7 +6,6 @@ import { MatxTheme } from "./components";
 import { AuthProvider } from "./contexts/JWTAuthContext";
 import SettingsProvider from "./contexts/SettingsContext";
 import { DateProvider } from "./contexts/DateRangeContext";
-import { LogoProvider } from "./contexts/LogoContext";
 // ROUTES
 import routes from "./routes";
 // FAKE SERVER
@@ -14,6 +13,7 @@ import "../fake-db";
 import { SnackbarProvider } from "notistack";
 import ToastNotification from "./components/Toast/ToastNotification";
 import './App.css'; 
+import { ProfileProvider } from "./contexts/ProfileContext";
 export default function App() {
   const content = useRoutes(routes);
 
@@ -23,13 +23,13 @@ export default function App() {
       <SettingsProvider>
         <AuthProvider>
           <DateProvider>
-            <LogoProvider>
+          <ProfileProvider>
           <MatxTheme>
             <CssBaseline />
             {content}
             <ToastNotification/>
           </MatxTheme>
-          </LogoProvider>
+          </ProfileProvider>
           </DateProvider>
         </AuthProvider>
       </SettingsProvider>

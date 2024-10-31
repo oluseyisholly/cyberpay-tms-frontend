@@ -27,6 +27,7 @@ import apiCall from "app/utils/apiCall";
 import { GETBANK, DELETEBANK } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
+import { useProfile } from "app/contexts/ProfileContext";
 
 
 export default function BankTable() {
@@ -34,7 +35,7 @@ export default function BankTable() {
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddBank, setOpenAddBank] = useState(false);
   const [openEditBank, setOpenEditBank] = useState(false);
-  const [bank, setBank] = useState([]);
+  const {bank, setBank} = useProfile();
   const [selectedBank, setSelectedBank] = useState(null); // 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false); 
   const [bankToDelete, setBankToDelete] = useState(null); // 

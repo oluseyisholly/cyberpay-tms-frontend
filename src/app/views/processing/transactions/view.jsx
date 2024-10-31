@@ -5,7 +5,6 @@ import Logo from "../../../../assets/zenith-bank.svg"
 import { GETLOGOBYMERCHANTID } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
 import { BorderBottom } from "@mui/icons-material";
-import { useLogo } from "app/contexts/LogoContext";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import apiCall2 from "app/utils/apiCall2";
 import { useState, useEffect } from "react";

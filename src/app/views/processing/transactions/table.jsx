@@ -26,7 +26,7 @@ import {
   showToastError
 } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
-
+import { useProfile } from "app/contexts/ProfileContext";
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
@@ -99,7 +99,7 @@ export default function TransactionTable() {
   const [rowsPerPage, setRowsPerPage] = useState(50); // Default to 50 rows per page
   const [openViewTransactions, setOpenViewTransactions] = useState(false);
   const [transactionData, setTransactionData] = useState(null);
-  const [transactions, setTransactions] = useState([]);
+  const {transactions, setTransactions}= useProfile();
   const [filteredTransactions, setFilteredTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -182,15 +182,7 @@ useEffect(() => {
 
 }, [page, rowsPerPage, searchTerm, dateRange]);
 
-// Auto-refresh logic
-useEffect(() => {
-  const timerInterval = getDefaultTimer();
-  const interval = setInterval(() => {
-    Refresh(); // Auto-refresh every X milliseconds from timerInterval
-  }, timerInterval);
 
-  return () => clearInterval(interval); // Cleanup the interval when the component unmounts
-}, []); // Only run once on mount
 const handleChangePage = async (_, newPage) => {
     setPage(newPage);
    

@@ -18,14 +18,14 @@ import { GETCOMMS } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
-
+import { useProfile } from "app/contexts/ProfileContext";
 
 
 export default function CommunicationsTable() {
   const [openAddCommunications, setOpenAddCommunications] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const [Communications, setCommunications] = useState([])
+  const {Communications, setCommunications} = useProfile()
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);

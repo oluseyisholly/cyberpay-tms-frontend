@@ -17,12 +17,13 @@ import apiCall2 from "app/utils/apiCall2";
 import { GETCALLHOME} from "app/auth/Constants";
 import { showToastError} from "app/components/Toast/ToastNotification";
 import AddCallHome from "./addCallHome";
+import { useProfile } from "app/contexts/ProfileContext";
 
 export default function CallHomeTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
  
-  const [CallHome, setCallHome] = useState([])
+  const {CallHome, setCallHome} = useProfile()
   const [loading, setLoading] = useState(false)
  
   const [filteredCallHome, setFilteredCallHome] = useState([]);
