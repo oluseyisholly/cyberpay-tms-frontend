@@ -42,7 +42,7 @@ export default function BankTable() {
   const [loading, setLoading] = useState(false); 
   const [filteredBanks, setFilteredBanks] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState("");
 
  
 

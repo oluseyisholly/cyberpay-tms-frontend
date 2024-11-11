@@ -99,7 +99,7 @@ const AddStock = ({ editable = false, StockData, onClose }) => {
     <>
       <StyledModalHeader>
         <TerminalIcon/>
-        <h3>{editable ? "Edit Host" : "Add Stock"}</h3>
+        <h3>{editable ? "Edit Stock" : "Add Stock"}</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>

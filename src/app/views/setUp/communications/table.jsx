@@ -7,30 +7,42 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
+  IconButton,
+  Icon,
+  Dialog,
+  DialogActions,
+  DialogTitle,
+  DialogContent,
+  Button
 } from "@mui/material";
-import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
+import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETCOMMS } from "app/auth/Constants";
+import { GETCOMMS, DELETECOMMS } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
-import { useProfile } from "app/contexts/ProfileContext";
+import apiCall from "app/utils/apiCall";
+import AddComms from "./addComms";
 
 
 export default function CommunicationsTable() {
-  const [openAddCommunications, setOpenAddCommunications] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [Communications, setCommunications] = useState([])
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState("");
   const [filteredCommunications, setFilteredCommunications] = useState([]);
-
+  const [CommsToDelete, setCommsToDelete] = useState(null)
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [openAddComms, setOpenAddComms] = useState(false);
+  const [openEditComms, setOpenEditComms] = useState(false);
+  const [selectedComms, setSelectedComms] = useState(null);
+ 
   const getCommunications = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -131,7 +143,17 @@ export default function CommunicationsTable() {
       index + 1,
       Communications.id,
       Communications.name,
-      Communications.component1,
+      Communications.commstype,
+      Communications.name,
+      Communications.username,
+      Communications.gateway,
+      Communications.ip,
+      Communications.port,
+      Communications.ipmode,
+      Communications.apn,
+      Communications.remarks,
+      Communications.datecreated,
+      Communications.addedby,
     ]);
 
     const csvContent = [
@@ -143,7 +165,32 @@ export default function CommunicationsTable() {
     saveAs(blob, "Communications.csv");
   };
  
-
+  const handleDeleteClick = (hostId) => {
+    setCommsToDelete(hostId);
+    setOpenConfirmDelete(true);
+  };
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETECOMMS}/${CommsToDelete}`);
+      showToastSuccess("Comms deleted successfully");
+      getCommunications(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete Comms";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setCommsToDelete(null);
+    }
+  };
+  const handleEditComms = (key) => {
+    setSelectedComms(key);
+    setOpenEditComms(true);
+  };
+  const handleCloseModal = () => {
+    setOpenAddComms(false);
+    setOpenEditComms(false);
+  };
  
  
   return (
@@ -166,12 +213,13 @@ export default function CommunicationsTable() {
           text={"download csv"}
           onClick={() => generateCSV(filteredCommunications)}
         />
-        </div>
+        
         <CustomButton
           color={"primary"}
           text={"ADD Communications"}
-          onClick={() => setOpenAddCommunications(true)}
+          onClick={() => setOpenAddComms(true)}
         />
+        </div>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{width: '1400px'}}>
@@ -222,7 +270,7 @@ export default function CommunicationsTable() {
               <TableCell align="left">{Communication.datecreated}</TableCell>
               <TableCell align="left">{Communication.addedby}</TableCell>
              
-                  <TableCell
+              <TableCell
                     sx={{
                       display: "flex",
                       alignItems: "center",
@@ -230,7 +278,16 @@ export default function CommunicationsTable() {
                     }}
                     align="right"
                   >
-                   
+                    <IconButton onClick={() => handleEditComms(Communication)}>
+                    <Icon color="primary" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
+                    <IconButton onClick={() => handleDeleteClick(Communication.id)}>
+                      <Icon color="error" fontSize="medium">
+                        {"delete"}
+                      </Icon>
+                    </IconButton>
                   </TableCell>
                 </TableRow>
              ))
@@ -252,6 +309,34 @@ export default function CommunicationsTable() {
     backIconButtonProps={{ "aria-label": "Previous Page" }}
 />
       </Box>
+      <CustomModal
+        isModalOpen={openAddComms}
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddComms onClose={handleCloseModal} />}
+      />
+      <CustomModal
+        isModalOpen={openEditComms}
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={< AddComms editable={true} CommsData={selectedComms} onClose={handleCloseModal} />}
+        />
+      <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this Comms?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
    
     </>
   );

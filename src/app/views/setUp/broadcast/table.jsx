@@ -23,7 +23,7 @@ import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { GETBROADCAST, DELETEUSER } from "app/auth/Constants";
+import { GETBROADCAST, DELETEBROADCAST } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import AddBroadCast from "./addBroadCast";
 
@@ -61,7 +61,7 @@ export default function BroadcastTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState('');
   const [loading, setLoading] = useState(false)
   const [broadcast, setBroadcast] = useState([])
   const [filteredBroadCast, setFilteredBroadCast] = useState([])
@@ -72,23 +72,29 @@ export default function BroadcastTable() {
   const [selectedBroadCast, setSelectedBroadCast] = useState(null);
   const [totalrecords, setTotalRecords] = useState(0);
 
-  const getBroadCast = async () => {
-    setLoading(true); // Start loading
+  const handleRefresh = async () => {
+    setLoading(true);
     const instance = apiCall2({ useFormData: false });
+
     try {
-      const response = await instance.get(GETBROADCAST);
-      setBroadcast(response.data.data);
+        const response = await instance.get(GETBROADCAST);
+
+      const sortedBroadCast = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+
+      setBroadcast(sortedBroadCast);
+      setFilteredBroadCast(sortedBroadCast);
+      setTotalRecords(response.data.pageInfo.total)
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to get all broadcast";
       showToastError(errorMessage);
     } finally {
-      setLoading(false); // End loading
+      setLoading(false);
     }
   };
-  useEffect(() => {
-    getBroadCast();
-  }, []);
+
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -121,9 +127,10 @@ export default function BroadcastTable() {
   };
 
   useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-  }, [page, rowsPerPage, searchTerm, dateRange]);
   
+      handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+    
+  }, [dateRange, page, rowsPerPage, searchTerm]);
   
   const handleChangePage = async (_, newPage) => {
       setPage(newPage);
@@ -151,9 +158,9 @@ export default function BroadcastTable() {
   const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.delete(`${DELETEUSER}${BroadCastToDelete}`);
-      showToastSuccess("Host deleted successfully");
-      getBroadCast(); // Refresh data after deletion
+      await instance.delete(`${DELETEBROADCAST}/${BroadCastToDelete}`);
+      showToastSuccess("Broadcast deleted successfully");
+      handleRefresh(); // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete BroadCasts";
       showToastError(errorMessage);
@@ -165,6 +172,10 @@ export default function BroadcastTable() {
   const handleEditBroadCast = (key) => {
     setSelectedBroadCast(key);
     setOpenEditBroadCast(true);
+  };
+  const handleCloseModal = () => {
+    setOpenAddBroadCast(false);
+    setOpenEditBroadCast(false);
   };
 
   return (
@@ -191,6 +202,13 @@ export default function BroadcastTable() {
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
         <CustomButton color={"primary"} text={"download csv"} />
+
+        <CustomButton
+          color={"primary"}
+          text={"Add Broadcast"}
+          onClick={() => setOpenAddBroadCast(true)}
+        />
+        
       </Box>
       <Box overflow="auto">
         <StyledTable style={{width: '1200px'}}>
@@ -269,24 +287,14 @@ export default function BroadcastTable() {
       </Box>
       <CustomModal
         isModalOpen={openAddBroadCast}
-        modalWidth={"700px"}
-        onCancel={() => setOpenAddBroadCast(false)}
-        children={
-          <>
-            <AddBroadCast />
-          </>
-        }
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddBroadCast onClose={handleCloseModal} />}
       />
       <CustomModal
         isModalOpen={openEditBroadCast}
-        modalWidth={"700px"}
-        onCancel={() => setOpenEditBroadCast(false)}
-        children={
-          <>
-            <AddBroadCast editable={true} />
-          </>
-        }
-      />
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={< AddBroadCast editable={true} BroadcastData={selectedBroadCast} onClose={handleCloseModal} />}
+        />
       <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}
@@ -294,7 +302,7 @@ export default function BroadcastTable() {
       >
         <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
         <DialogContent>
-          Are you sure you want to delete this host?
+          Are you sure you want to delete this broadcast?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
