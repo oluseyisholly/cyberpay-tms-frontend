@@ -7,6 +7,11 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
+  DialogActions,
+  DialogContent,
+  Dialog, 
+  DialogTitle,
+  Button, IconButton, Icon
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -14,10 +19,14 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETCALLHOME} from "app/auth/Constants";
-import { showToastError} from "app/components/Toast/ToastNotification";
+import { GETCALLHOME, DELETECALLHOME} from "app/auth/Constants";
+import { showToastError, showToastSuccess} from "app/components/Toast/ToastNotification";
 import AddCallHome from "./addCallHome";
 import { useProfile } from "app/contexts/ProfileContext";
+import CustomModal from "app/components/CustomModal";
+import apiCall from "app/utils/apiCall";
+
+
 
 export default function CallHomeTable() {
   const [page, setPage] = useState(0);
@@ -25,10 +34,14 @@ export default function CallHomeTable() {
  
   const {CallHome, setCallHome} = useProfile()
   const [loading, setLoading] = useState(false)
- 
+  const [openAddCallhome, setOpenAddCallhome] = useState(false);
+  const [CallhomeToDelete, setCallhomeToDelete] = useState(null)
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [openEditCallhome, setOpenEditCallhome] = useState(false);
+  const [selectedCallhome, setSelectedCallhome] = useState(null);
   const [filteredCallHome, setFilteredCallHome] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState('');
   const [totalrecords, setTotalRecords] = useState(0);
 
 
@@ -105,7 +118,35 @@ const handleDateRangeFilter = (range) => {
   handleAllFilter(rowsPerPage, searchTerm, range, page);
 };
   
- 
+const handleDeleteClick = (hostId) => {
+  setCallhomeToDelete(hostId);
+  setOpenConfirmDelete(true);
+};
+const handleConfirmDelete = async () => {
+  const instance = apiCall({ useFormData: false });
+  try {
+    await instance.delete(`${DELETECALLHOME}/${CallhomeToDelete}`);
+    showToastSuccess("Call Home deleted successfully");
+    getCallHome(); // Refresh data after deletion
+  } catch (e) {
+    const errorMessage = e?.response?.data?.message || "Failed to delete Callhomes";
+    showToastError(errorMessage);
+  } finally {
+    setOpenConfirmDelete(false);
+    setCallhomeToDelete(null);
+  }
+};
+const handleEditCallhome = (key) => {
+  setSelectedCallhome(key);
+  setOpenEditCallhome(true);
+  getCallHome()
+};
+const handleCloseModal = () => {
+  setOpenAddCallhome(false);
+  setOpenEditCallhome(false);
+  getCallHome()
+};
+
 
   return (
     <>
@@ -122,6 +163,12 @@ const handleDateRangeFilter = (range) => {
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
           <CustomButton color={"primary"} text={"download csv"} />
+
+          <CustomButton
+          color={"primary"}
+          text={"Add CallHome"}
+          onClick={() => setOpenAddCallhome(true)}
+        />
         </div>
 
       </StyledTableSection1>
@@ -160,21 +207,21 @@ const handleDateRangeFilter = (range) => {
                 </TableCell>
               </TableRow>
               ):
-            (filteredCallHome.map((receipt, index) => (
+            (filteredCallHome.map((callhome, index) => (
                 <TableRow key={index}>                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
                   <TableCell align="left">
-                    {receipt.name}
+                    {callhome.name}
                   </TableCell>
-                  <TableCell align="left">{receipt.interval}</TableCell>
-                  <TableCell align="left">{receipt.ip}</TableCell> 
-                  <TableCell align="left">{receipt.port}</TableCell>
-                  <TableCell align="left">{receipt.remotedownloadtime}</TableCell>
-                  <TableCell align="left">{receipt.ifavailable}</TableCell>
-                  <TableCell align="left">{receipt.addedby}</TableCell>
-                  <TableCell align="left">{receipt.datecreated}</TableCell>
-                  <TableCell align="left">{receipt.namecreated}</TableCell>
-                  <TableCell align="left">{receipt.datemodified}</TableCell>
-                  <TableCell align="left">{receipt.namemodified}</TableCell>
+                  <TableCell align="left">{callhome.interval}</TableCell>
+                  <TableCell align="left">{callhome.ip}</TableCell> 
+                  <TableCell align="left">{callhome.port}</TableCell>
+                  <TableCell align="left">{callhome.remotedownloadtime}</TableCell>
+                  <TableCell align="left">{callhome.ifavailable}</TableCell>
+                  <TableCell align="left">{callhome.addedby}</TableCell>
+                  <TableCell align="left">{callhome.datecreated}</TableCell>
+                  <TableCell align="left">{callhome.namecreated}</TableCell>
+                  <TableCell align="left">{callhome.datemodified}</TableCell>
+                  <TableCell align="left">{callhome.namemodified}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -183,10 +230,16 @@ const handleDateRangeFilter = (range) => {
                     }}
                     align="right"
                   >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                 
+                    <IconButton onClick={() => handleEditCallhome(callhome)}>
+                    <Icon color="primary" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
+                    <IconButton onClick={() => handleDeleteClick(callhome.id)}>
+                      <Icon color="error" fontSize="medium">
+                        {"delete"}
+                      </Icon>
+                    </IconButton>
                   </TableCell>
                 </TableRow>
               )))}
@@ -205,7 +258,39 @@ const handleDateRangeFilter = (range) => {
     backIconButtonProps={{ "aria-label": "Previous Page" }}
 />
       </Box>
-
+      <CustomModal
+        isModalOpen={openAddCallhome}
+        modalWidth={"700px"}
+        onCancel={() => setOpenAddCallhome(false)}
+        children={
+          <>
+            <AddCallHome editable={false} onClose={() => setOpenAddCallhome(false)} />
+          </>
+        }
+      />
+       <CustomModal
+        isModalOpen={openEditCallhome}
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={< AddCallHome editable={true} CallHomeData={selectedCallhome} onClose={handleCloseModal} />}
+        />
+      <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this callhome?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
      
     </>
   );

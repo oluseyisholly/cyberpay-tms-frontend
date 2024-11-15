@@ -68,7 +68,7 @@ export default function RecieptTable() {
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [filteredReceipt, setFilteredReceipt] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState("");
   const [totalrecords, setTotalRecords] = useState(0);
 
 

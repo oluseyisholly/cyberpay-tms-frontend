@@ -61,7 +61,7 @@ export default function ProfileTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState("");
   const [loading, setLoading] = useState(false)
   const [Profile, setProfile] = useState([])
   const [filteredProfile, setFilteredProfile] = useState([])
@@ -72,7 +72,28 @@ export default function ProfileTable() {
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [totalrecords, setTotalRecords] = useState(0);
 
-  
+  const handleRefresh = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+        const response = await instance.get(GETPROFILE);
+
+      const sortedProfile = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+
+      setProfile(sortedProfile);
+      setFilteredProfile(sortedProfile);
+      setTotalRecords(response.data.pageInfo.total)
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -137,7 +158,8 @@ export default function ProfileTable() {
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETEPROFILE}${ProfileToDelete}`);
-      showToastSuccess("Host deleted successfully");
+      showToastSuccess("Profile deleted successfully");
+      handleRefresh();
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete Profiles";
       showToastError(errorMessage);

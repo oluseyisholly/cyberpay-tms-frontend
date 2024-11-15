@@ -64,7 +64,7 @@ export default function UpgradeTable() {
   const [banks, setBanks] = useState([]);
   const [filteredLogos, setFilteredLogos] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState("");
 
 
 

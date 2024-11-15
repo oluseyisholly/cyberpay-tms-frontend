@@ -31,6 +31,11 @@ export const TERMINALBLOCKACCEPT= `/terminal/block/accept`
 export const TERMINALUNBLOCK= `/terminal/unblock`
 export const TERMINALBLOCK= `/terminal/block`
 export const CREATESTOCK= `/stock`
+export const CREATEBROADCAST= '/broadcast'
+export const CREATECOMMS= '/comms'
+export const CREATECURRENCY= '/currency'
+export const CREATECALLHOME= '/CallHome'
+
 export const CREATEVIRTUALACCT= `/virtual-account`
 
 
@@ -98,6 +103,10 @@ export const EDITTERMINALACCEPT= `/terminal/accept/`
 export const EDITTERMINALREJECT= `/terminal/reject/`
 export const EDITSTOCK= `/stock/`
 export const EDITVIRTUALACCT= `/virtual-account/`
+export const EDITBROADCAST= `/broadcast`
+export const EDITCOMMS= `/comms`
+export const EDITCURRENCY= `/currency`
+export const EDITCALLHOME= `/CallHome`
 
 
 
@@ -117,6 +126,10 @@ export const DELETETERMINAL= `/terminal/`
 export const DELETESTOCK= `/stock/`
 export const DELETETERMINALREJECT= `/terminal/reject`
 export const DELETETERMINALACCEPT= `/terminal/accept`
+export const DELETEBROADCAST= `/broadcast`
+export const DELETECOMMS= `/comms`
+export const DELETECURRENCY= `/currency`
+export const DELETECALLHOME= `/CallHome`
 
 
 

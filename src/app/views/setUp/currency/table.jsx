@@ -7,6 +7,11 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button, IconButton, Icon
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -14,22 +19,26 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETCURRENCY } from "app/auth/Constants";
+import { GETCURRENCY, DELETECURRENCY } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import apiCall from "app/utils/apiCall";
+import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
-import { useProfile } from "app/contexts/ProfileContext";
-
-
+import AddCurrency from "./addCurrency";
+import CustomModal from "app/components/CustomModal";
 export default function CurrencyTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [Currency, setCurrency] = useState([])
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState("");
   const [filteredCurrency, setFilteredCurrency] = useState([]);
-
+  const [CurrencyToDelete, setCurrencyToDelete] = useState(null)
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [openAddCurrency, setOpenAddCurrency] = useState(false);
+  const [openEditCurrency, setOpenEditCurrency] = useState(false);
+  const [selectedCurrency, setSelectedCurrency] = useState(null);
   const getCurrency = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -48,9 +57,7 @@ export default function CurrencyTable() {
       setLoading(false); // End loading
     }
   };
-  useEffect(() => {
-    getCurrency();
-  }, []);
+
 
   const [totalrecords, setTotalRecords] = useState(0);
 
@@ -123,14 +130,14 @@ export default function CurrencyTable() {
      "S/N",
       "Id",
       "Name",
-      "Key",
+      "Code",
     ];
 
     const rows = Currency.map((Currency,index) => [
       index + 1,
       Currency.id,
       Currency.name,
-      Currency.component1,
+      Currency.code,
     ]);
 
     const csvContent = [
@@ -142,7 +149,33 @@ export default function CurrencyTable() {
     saveAs(blob, "Currency.csv");
   };
  
-
+  const handleDeleteClick = (hostId) => {
+    setCurrencyToDelete(hostId);
+    setOpenConfirmDelete(true);
+  };
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETECURRENCY}/${CurrencyToDelete}`);
+      showToastSuccess("Currency deleted successfully");
+      getCurrency(); // Refresh data after deletion
+    } catch (e) {
+      const errorMessage = e?.response?.data?.message || "Failed to delete Currency";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setCurrencyToDelete(null);
+    }
+  };
+  const handleEditCurrency = (key) => {
+    setSelectedCurrency(key);
+    setOpenEditCurrency(true);
+  };
+  const handleCloseModal = () => {
+    setOpenAddCurrency(false);
+    setOpenEditCurrency(false);
+  };
+ 
  
  
   return (
@@ -164,6 +197,11 @@ export default function CurrencyTable() {
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredCurrency)}
+        />
+         <CustomButton
+          color={"primary"}
+          text={"ADD Currencys"}
+          onClick={() => setOpenAddCurrency(true)}
         />
         </div>
         
@@ -197,19 +235,19 @@ export default function CurrencyTable() {
               </TableCell>
             </TableRow>
             ) : (
-            filteredCurrency.map((Communication, index) => (
+            filteredCurrency.map((Currency, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                  <TableCell align="left">{Communication.name}</TableCell>
-                  <TableCell align="left">{Communication.abbreviation}</TableCell>
-                  <TableCell align="left">{Communication.code}</TableCell>
-              <TableCell align="left">{Communication.addedby}</TableCell>
-              <TableCell align="left">{Communication.namecreated}</TableCell>
-              <TableCell align="left">{Communication.datecreated}</TableCell>
+                  <TableCell align="left">{Currency.name}</TableCell>
+                  <TableCell align="left">{Currency.abbreviation}</TableCell>
+                  <TableCell align="left">{Currency.code}</TableCell>
+              <TableCell align="left">{Currency.addedby}</TableCell>
+              <TableCell align="left">{Currency.namecreated}</TableCell>
+              <TableCell align="left">{Currency.datecreated}</TableCell>
 
               
              
-                  <TableCell
+              <TableCell
                     sx={{
                       display: "flex",
                       alignItems: "center",
@@ -217,7 +255,16 @@ export default function CurrencyTable() {
                     }}
                     align="right"
                   >
-                   
+                    <IconButton onClick={() => handleEditCurrency(Currency)}>
+                    <Icon color="primary" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
+                    <IconButton onClick={() => handleDeleteClick(Currency.id)}>
+                      <Icon color="error" fontSize="medium">
+                        {"delete"}
+                      </Icon>
+                    </IconButton>
                   </TableCell>
                 </TableRow>
              ))
@@ -239,7 +286,34 @@ export default function CurrencyTable() {
     backIconButtonProps={{ "aria-label": "Previous Page" }}
 />
       </Box>
-   
+      <CustomModal
+        isModalOpen={openAddCurrency}
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={<AddCurrency onClose={handleCloseModal} />}
+      />
+      <CustomModal
+        isModalOpen={openEditCurrency}
+        onCancel={handleCloseModal} // Close modal on cancel
+        children={< AddCurrency editable={true} CurrencyData={selectedCurrency} onClose={handleCloseModal} />}
+        />
+      <Dialog
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        aria-labelledby="confirm-delete-dialog"
+      >
+        <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this Comms?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirmDelete(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
