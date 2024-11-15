@@ -25,7 +25,7 @@ export default function CommunicationsTable() {
   const [openAddCommunications, setOpenAddCommunications] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const {Communications, setCommunications} = useProfile()
+  const [Communications, setCommunications] = useState([])
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);

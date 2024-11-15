@@ -18,7 +18,7 @@ const Reciept = () => {
   return (
     <Container>
       <Box className="breadcrumb">
-        <Breadcrumb routeSegments={[{ name: "SetUp" }, { name: "Stock" }]} />
+        <Breadcrumb routeSegments={[{ name: "SetUp" }, { name: "Receipt" }]} />
       </Box>
 
       <RecieptTable/>

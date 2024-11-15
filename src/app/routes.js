@@ -68,6 +68,7 @@ const AuditTrail = Loadable(lazy(() => import("app/views/setUp/auditTrail")));
 
 const Merchant = Loadable(lazy(() => import("app/views/setUp/merchant")));
 
+const Currency = Loadable(lazy(() => import("app/views/setUp/currency")));
 
 
 const Terminal = Loadable(
@@ -159,6 +160,7 @@ const routes = [
       { path: "/setUp/profile", element: <Profile /> },
       { path: "/setUp/reciept", element: <Reciept /> },
       { path: "/setUp/audit-trials", element: <AuditTrail/> },
+      { path: "/setUp/currency", element: <Currency/> }, 
       { path: "/setUp/merchants", element: <Merchant /> },
       { path: "/setUp/terminals" , element: <Terminal /> },
       { path: "/pending/terminal" , element: <PendingTerminal /> },

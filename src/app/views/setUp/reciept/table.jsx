@@ -26,7 +26,6 @@ import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETRECEIPT, DELETERECEIPT } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
-import { useProfile } from "app/contexts/ProfileContext";
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
 //   whiteSpace: "pre",
@@ -62,7 +61,7 @@ export default function RecieptTable() {
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddReceipt, setOpenAddReceipt] = useState(false);
   const [openEditReceipt, setOpenEditReceipt] = useState(false);
-  const {receipts, setReceipts} = useProfile()
+  const [receipts, setReceipts] = useState([])
   const [loading, setLoading] = useState(false)
   const [selectedReceipt, setSelectedReceipt] = useState(null);
   const [receiptToDelete, setReceiptToDelete] = useState(null)

@@ -35,7 +35,7 @@ export default function BankTable() {
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddBank, setOpenAddBank] = useState(false);
   const [openEditBank, setOpenEditBank] = useState(false);
-  const {bank, setBank} = useProfile();
+  const [bank, setBank] = useState([]);
   const [selectedBank, setSelectedBank] = useState(null); // 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false); 
   const [bankToDelete, setBankToDelete] = useState(null); // 

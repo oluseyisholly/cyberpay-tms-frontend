@@ -33,6 +33,8 @@ export const navigations = [
       { name: "Stock", iconText: "SI", path: "/setUp/stock" },
       { name: "Bank Users", iconText: "SI", path: "/setUp/bank-users" },
       { name: "Communications", iconText: "SI", path: "/setUp/communications" },
+      { name: "Currency", iconText: "SI", path: "/setUp/currency" },
+
     ],
   },
   {
