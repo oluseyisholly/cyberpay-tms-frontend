@@ -11,7 +11,7 @@ import apiCall2 from "app/utils/apiCall2";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { CREATEPROFILE, EDITPROFILE, GETCURRENCY } from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
-
+import { useProfile } from "app/contexts/ProfileContext";
 
 
 const StyledFormBody = styled("div")(() => ({
@@ -55,6 +55,7 @@ const validationSchema = Yup.object().shape({
 const AddProfile = ({ editable = false, ProfileData, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [currency, setCurrency] = useState([])
+  const {bank,Communications,CallHome,receipts,logos, hosts, hostKeys, transactions} = useProfile();
 
   const GetCurrency = async () => {
     setLoading(true);
@@ -81,10 +82,61 @@ const AddProfile = ({ editable = false, ProfileData, onClose }) => {
     GetCurrency();
   },[])
   const currencyOptions = currency.map((option) => (
-    <MenuItem key={option.id} value={option.id.toString()}>
-      {option.id.toString()}
+    <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
     </MenuItem>
   ));
+  const BankOptions = bank.map((option) => (
+    <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
+    </MenuItem>
+  ));
+  const CommsOptions = Communications.map((option) => (
+    <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
+    </MenuItem>
+  ));
+ 
+     const CallHomeOptions = CallHome.map((option) => (
+     <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
+     </MenuItem>
+   ));
+   const ReceiptOptions = receipts.map((option) => (
+    <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
+    </MenuItem>
+  ));
+  const LogoOptions = logos.map((option) => (
+    <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
+    </MenuItem>
+  ));
+  const HostsOptions = hosts.map((option) => (
+    <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
+    </MenuItem>
+  ));
+  const HostKeysOptions = hostKeys.map((option) => (
+    <MenuItem key={option.id} value={option.name.toString()}>
+      {option.name.toString()}
+    </MenuItem>
+  ));
+  const CardTypeOptions = transactions.map((option) => (
+    <MenuItem key={option.id} value={option.card_type.toString()}>
+      {option.name.toString()}
+    </MenuItem>
+  ));
+  // const CallHomeOptions = CallHome.map((option) => (
+  //   <MenuItem key={option.id} value={option.name.toString()}>
+  //     {option.name.toString()}
+  //   </MenuItem>
+  // ));
+  // const CallHomeOptions = CallHome.map((option) => (
+  //   <MenuItem key={option.id} value={option.name.toString()}>
+  //     {option.name.toString()}
+  //   </MenuItem>
+  // ));
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); // Set loading state to true when API call starts
     try {
@@ -175,44 +227,64 @@ const AddProfile = ({ editable = false, ProfileData, onClose }) => {
             as={CustomFormInput}
             label=" Name"
           />
-          <Field
-            name="commsid"
-            type="text"
-            as={CustomFormInput}
-            label="Comms"
+           <Field
+            name="bankid"
+            as={CustomSelectInput}
+            options={BankOptions}
+            label="Bank"
+            value={formik.values.name || ""} 
+            onChange={(e) => formik.setFieldValue('bankid', e.target.value)} 
           />
-          <Field
+           <Field
+            name="commsid"
+            as={CustomSelectInput}
+            options={CommsOptions}
+            label="Comms"
+            value={formik.values.name || ""} 
+            onChange={(e) => formik.setFieldValue('commsid', e.target.value)} 
+          />
+           <Field
             name="callhomeid"
-            type="text"
-            as={CustomFormInput}
+            as={CustomSelectInput}
+            options={CallHomeOptions}
             label="Call Home"
+            value={formik.values.name || ""} 
+            onChange={(e) => formik.setFieldValue('callhomeid', e.target.value)} 
           />
           <Field
             name="receiptid"
-            type="text"
-            as={CustomFormInput}
-            label="Reciept ID"
+            as={CustomSelectInput}
+            options={ReceiptOptions}
+            label="Receipt"
+            value={formik.values.name || ""} 
+            onChange={(e) => formik.setFieldValue('receiptid', e.target.value)} 
           />
-          <Field
+           <Field
             name="hostid"
-            type="text"
-            as={CustomFormInput}
-            label="Host ID"
+            as={CustomSelectInput}
+            options={HostsOptions}
+            label="Receipt"
+            value={formik.values.name || ""} 
+            onChange={(e) => formik.setFieldValue('hostid', e.target.value)} 
           />
+            <Field
+            name="hostid"
+            as={CustomSelectInput}
+            options={HostsOptions}
+            label="Receipt"
+            value={formik.values.name || ""} 
+            onChange={(e) => formik.setFieldValue('hostid', e.target.value)} 
+          />
+         
          <Field
             name="currencyid"
             as={CustomSelectInput}
             options={currencyOptions}
             label="Currency ID"
-            value={formik.values.currencyid || ""} 
+            value={formik.values.name || ""} 
             onChange={(e) => formik.setFieldValue('currencyid', e.target.value)} 
           />
-          <Field
-            name="bankid"
-            type="text"
-            as={CustomFormInput}
-            label="Bank ID"
-          />
+        
           <Field
             name="transactiontypesarray"
             type="text"
@@ -276,10 +348,13 @@ const AddProfile = ({ editable = false, ProfileData, onClose }) => {
         
            <Field
             name="cardschemekeytypes"
-            type="text"
-            as={CustomFormInput}
-            label="Card Scheme Key Type"
+            as={CustomSelectInput}
+            label="Card Type"
+            options={currencyOptions}
+            value={formik.values.card_type || ""} 
+            onChange={(e) => formik.setFieldValue('cardschemekeytypes', e.target.value)}
           />
+          
          
            
             

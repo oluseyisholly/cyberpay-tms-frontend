@@ -25,8 +25,8 @@ import AddLogo from "./addLogo";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETLOGO, DELETELOGO } from "app/auth/Constants";
+import { useProfile } from "app/contexts/ProfileContext";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
-import { useLogo } from "app/contexts/LogoContext";
 const downloadFile = async (url, filename) => {
   try {
     const response = await fetch(url, { method: 'GET' });
@@ -57,7 +57,7 @@ export default function UpgradeTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddLogo, setOpenAddLogo] = useState(false);
-  const [logos, setLogos] = useState([]);
+  const {logos, setLogos} = useProfile();
   const [loading, setLoading] = useState(false);
   const [logoToDelete, setLogoToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
@@ -65,7 +65,6 @@ export default function UpgradeTable() {
   const [filteredLogos, setFilteredLogos] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
-  const { setLogo, logo, bankName, setBankName } = useLogo();
 
 
 
@@ -86,8 +85,6 @@ export default function UpgradeTable() {
 
       setLogos(updatedLogos);
       setBanks(response.data.data);
-      setLogo(response.data.data.download)
-      setBankName(response.data.data.bankname)
       console.log( 'hello', banks)
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get all logos";

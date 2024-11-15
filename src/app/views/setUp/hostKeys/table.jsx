@@ -27,6 +27,7 @@ import { showToastError, showToastSuccess } from "app/components/Toast/ToastNoti
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { saveAs } from "file-saver";
+import { useProfile } from "app/contexts/ProfileContext";
 
 
 export default function HostKeysTable() {
@@ -34,7 +35,7 @@ export default function HostKeysTable() {
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddHostKeys, setOpenAddHostKeys] = useState(false);
   const [openEditHostKeys, setOpenEditHostKeys] = useState(false);
-  const [hostKeys, setHostKeys] = useState([])
+  const {hostKeys, setHostKeys} = useProfile()
   const [loading, setLoading] = useState(false);
   const [selectedHostKeys, setSelectedHostKeys] = useState(null); // State to store selected keys data
   const [hostKeysToDelete, setHostKeysToDelete] = useState(null)
