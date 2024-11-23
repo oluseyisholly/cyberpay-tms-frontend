@@ -58,7 +58,6 @@ export default function Sidenav({ children }) {
     sessionStorage.getItem("merchantuserRole");
   const userType = sessionStorage.getItem("userType");
 
-  console.log(userRole)
 
   // Check if the current user is a merchant
   const isMerchant = userRole === "merchant";

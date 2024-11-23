@@ -117,10 +117,7 @@ export const anchorOrigin = {
 export function extractErrorValues(errors) {
   let extractedValues = "";
 
-  console.log(errors);
-
   errors.forEach((error, index) => {
-    console.log(error);
     extractedValues = extractedValues + `${index ? "; " : ""} ${error}`;
   });
 
