@@ -13,7 +13,7 @@ import {
   DialogContent,
   DialogTitle,
   CircularProgress,
-  Button
+  Button,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -23,7 +23,10 @@ import { StyledTable } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETUSERS, DELETEUSER } from "app/auth/Constants";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -53,18 +56,16 @@ import { showToastError, showToastSuccess } from "app/components/Toast/ToastNoti
 //   },
 // }));
 
-
-
 export default function AllUsersTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
-  const [loading, setLoading] = useState(false)
-  const [users, setUsers] = useState([])
-  const [filteredUsers, setFilteredUsers] = useState([])
-  const [usersToDelete, setUsersToDelete] = useState(null)
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const [users, setUsers] = useState([]);
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [usersToDelete, setUsersToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
@@ -121,17 +122,22 @@ export default function AllUsersTable() {
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
+
   const handleDeleteClick = (hostId) => {
     setUsersToDelete(hostId);
     setOpenConfirmDelete(true);
   };
+
   const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETEUSER}${usersToDelete}`);
-      showToastSuccess("Host deleted successfully, Refresh Page");
+      showToastSuccess("User deleted successfully");
+      // Fetch data with updated rowsPerPage
+      handleAllFilter(rowsPerPage, searchTerm, dateRange);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete Userss";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete Userss";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -167,8 +173,8 @@ export default function AllUsersTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">N</TableCell>
-            <TableCell align="left">Id</TableCell>
+              <TableCell align="left">N</TableCell>
+              <TableCell align="left">Id</TableCell>
               <TableCell align="left">User Name</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>
@@ -180,22 +186,22 @@ export default function AllUsersTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
-                <TableCell colSpan={4} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
-              ):
-            (users.map((user, index) => (
+            ) : (
+              users.map((user, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{index+ 1}</TableCell>
+                  <TableCell align="left">{index + 1}</TableCell>
                   <TableCell align="left">{user.id}</TableCell>
                   <TableCell align="left">{user.username}</TableCell>
                   <TableCell align="left">{user.fullname}</TableCell>
@@ -212,7 +218,6 @@ export default function AllUsersTable() {
                     }}
                     align="right"
                   >
-                    
                     <IconButton onClick={() => handleDeleteClick(user.id)}>
                       <Icon color="red" fontSize="medium">
                         {"delete"}
@@ -220,7 +225,8 @@ export default function AllUsersTable() {
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              )))}
+              ))
+            )}
           </TableBody>
         </StyledTable>
 
@@ -244,7 +250,7 @@ export default function AllUsersTable() {
       >
         <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
         <DialogContent>
-          Are you sure you want to delete this host?
+          Are you sure you want to delete this User?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmDelete(false)} color="primary">

@@ -293,7 +293,6 @@ const handleDateRangeFilter = (range) => {
               <TableCell align="left" className="tablecell">Date/Time</TableCell>
               <TableCell align="left" className="tablecell">Trans. Status</TableCell>
               <TableCell align="left" className="tablecell">Actions</TableCell>
-              <TableCell align="left" className="tablecell"></TableCell>
               
 
             </TableRow>
@@ -301,13 +300,13 @@ const handleDateRangeFilter = (range) => {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : transactions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>

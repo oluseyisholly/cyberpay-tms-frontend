@@ -53,8 +53,12 @@ export default function Sidenav({ children }) {
   };
 
   // Retrieve user role and user type from session storage
-  const userRole = sessionStorage.getItem("userRole") || sessionStorage.getItem("merchantuserRole");
+  const userRole =
+    sessionStorage.getItem("userRole") ||
+    sessionStorage.getItem("merchantuserRole");
   const userType = sessionStorage.getItem("userType");
+
+  console.log(userRole)
 
   // Check if the current user is a merchant
   const isMerchant = userRole === "merchant";
@@ -63,26 +67,31 @@ export default function Sidenav({ children }) {
   const filteredNavigations = navigations
     .map((navItem) => {
       if (navItem.name === "SetUp" && navItem.children) {
-        if (userType === "maker") {
+        if (userType === "maker" && userRole === "user") {
           return navItem; // Show "SetUp" module for "maker"
         }
         return null; // Hide for other userTypes
       }
 
       if (navItem.name === "Host Management" && navItem.children) {
-        if (userType === "maker") {
+        if (userType === "maker" && userRole === "user") {
           return navItem; // Show "Host Management" for "maker"
         }
         return null; // Hide for other userTypes
       }
 
-      if (navItem.name === "Management" && navItem.children) {
-        navItem.children = navItem.children.filter((childItem) => {
-          if (["All Users", "New User", "Admin User"].includes(childItem.name)) {
-            return userRole === "admin"; // Show these pages only to admins
-          }
-          return true; // Show other pages to everyone
-        });
+      if (navItem.name === "Management" && navItem.children && navItem.role === 'admin') {
+        if (userRole === "admin") {
+          return navItem; // Show "Host Management" for "maker"
+        }
+        return null; // Hide for other userTypes
+      }
+
+      if (navItem.name === "Management" && navItem.children && navItem.role !== 'admin') {
+        if (userRole !== "admin") {
+          return navItem; // Show "Host Management" for "maker"
+        }
+        return null; // Hide for other userTypes
       }
 
       if (navItem.name === "Pending" && userType !== "checker") {

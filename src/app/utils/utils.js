@@ -113,3 +113,36 @@ export const anchorOrigin = {
   vertical: "top",
   horizontal: "right",
 };
+
+export function extractErrorValues(errors) {
+  let extractedValues = "";
+
+  console.log(errors);
+
+  errors.forEach((error, index) => {
+    console.log(error);
+    extractedValues = extractedValues + `${index ? "; " : ""} ${error}`;
+  });
+
+  return extractedValues;
+}
+
+export function errorResolver(error) {
+  if (
+    error?.response?.data?.statusCode == 400 &&
+    error?.response?.data?.validationErrors
+  )
+    return extractErrorValues(error?.response?.data?.validationErrors);
+
+  if (error?.response?.data?.message) return error?.response?.data?.message;
+
+  return "Operation failed";
+}
+
+export function seperateDateTime(isoString, mode = "date") {
+  const dateObj = new Date(isoString);
+
+  return mode !== "date"
+    ? dateObj.toTimeString().split(" ")[0]
+    : dateObj.toISOString().split("T")[0];
+}

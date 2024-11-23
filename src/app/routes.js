@@ -129,6 +129,10 @@ const ChangePassword = Loadable(
 const ChangemerchantPassword = Loadable(
   lazy(() => import("app/views/dashboard/merchantDashboard/changePassword"))
 );
+
+const AllAdmin = Loadable(
+  lazy(() => import("app/views/management/allAdmin"))
+);
 const routes = [
   {
     element: (
@@ -178,7 +182,7 @@ const routes = [
       { path: "/processing/banktransfer" , element: <BankTransfer /> },
       { path: "processing/merchantBankTransfer" , element: <MerchantBankTransfer/> },
       { path: "/processing/virtualaccount" , element: <VirtualAccount /> },
-      { path: "/management/users/all" , element: <AllUsers /> },
+      { path: "/management/users/all" , element: <AllUsers />},
       { path: "/setUp/upgrade" , element: <Upgrade /> },
       { path: "/setUp/host-keys" , element: <HostKeys /> },
       { path: "/setUp/hosts" , element: <Host /> },
@@ -189,7 +193,9 @@ const routes = [
       { path: "/management/users/new" , element: <NewUser /> },
       { path: "/management/admin-users/new" , element: <AdminUser /> },
       { path: "/management/change-password" , element: <ChangePassword /> },
-      { path: "/merchant/change-password" , element: <ChangemerchantPassword/> }
+      { path: "/merchant/change-password" , element: <ChangemerchantPassword/> },
+      { path: "/management/admin/all" , element: <AllAdmin/> }
+
       
 
     ],

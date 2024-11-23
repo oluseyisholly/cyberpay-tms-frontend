@@ -35,11 +35,7 @@ export const CREATEBROADCAST= '/broadcast'
 export const CREATECOMMS= '/comms'
 export const CREATECURRENCY= '/currency'
 export const CREATECALLHOME= '/CallHome'
-
 export const CREATEVIRTUALACCT= `/virtual-account`
-
-
-
 
 
 // GET
@@ -55,6 +51,7 @@ export const GETMERCHANTTRANSACTIONREPORT = '/transactions/merchant/report';
 export const GETMERCHANTS = '/merchants/all';
 export const GETPENDINGMERCHANTS = '/merchants/pending';
 export const GETUSERS = 'users/all'
+export const GETADMIN = 'users/admin'
 export const GETPENDINGUSERS = '/users/bankUsers/pending' 
 export const GETBANKTRANSFER = '/bank-transactions/all' 
 export const GETBANKTRANSFERREPORT = '/bank-transactions/report'
