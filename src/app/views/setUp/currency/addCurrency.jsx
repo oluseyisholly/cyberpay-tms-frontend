@@ -56,7 +56,6 @@ const AddCurrency = ({ editable = false, CurrencyData, onClose }) => {
   const [loading , setLoading] = useState(false)
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); 
-    console.log("Form submitted with values:", values); // Debug line
 
     try {
       const instance = apiCall({ useFormData: false });

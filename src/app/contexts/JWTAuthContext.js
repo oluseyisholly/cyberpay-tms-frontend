@@ -77,7 +77,6 @@ export const AuthProvider = ({ children }) => {
       return { success: true, role }; // Return the role for further navigation handling
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Login failed";
-      console.log('err', error);
       showToastError(errorMessage);
       return { success: false, error: errorMessage };
        // Return the error for handling in JwtLogin
@@ -105,7 +104,6 @@ export const AuthProvider = ({ children }) => {
       return { success: true, role }; // Return the role for further navigation handling
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Login failed";
-      console.log('err', error);
       showToastError(errorMessage);
       return { success: false, error: errorMessage };
        // Return the error for handling in JwtLogin

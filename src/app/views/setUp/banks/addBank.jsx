@@ -37,7 +37,7 @@ const validationSchema = Yup.object().shape({
   remarks: Yup.string().required("required"),
 });
 
-const AddBank = ({ editable = false, bankData, onClose }) => {
+const AddBank = ({ editable = false, bankData, onClose, handleGetAllBanks }) => {
   const [loading, setLoading] = useState(false); // State for loading status
 
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -50,10 +50,13 @@ const AddBank = ({ editable = false, bankData, onClose }) => {
         response = await instance.patch(`${EDITBANK}${bankData.id}`, values); // EDITBANK should be the edit endpoint
         showToastSuccess(response.data.message || "Bank updated successfully");
         onClose();
+        handleGetAllBanks();
+
       } else {
         response = await instance.post(CREATEBANK, values);
         showToastSuccess(response.data.message || "Bank created successfully");
         onClose();
+        handleGetAllBanks();
       }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
@@ -116,17 +119,17 @@ const AddBank = ({ editable = false, bankData, onClose }) => {
         <StyledButtonWrapper>
           
         <LoadingButton
-                      type="submit"
-                      color="primary"
-                      loading={loading}
-                      variant="contained"
-                      sx={{ my: 2 }}
-                      onClick={formik.handleSubmit}
-                      disabled={loading} // Disable button when loading
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={formik.handleSubmit}
+            disabled={loading} // Disable button when loading
 
-                    >
-                      Submit
-                    </LoadingButton>
+          >
+            Submit
+          </LoadingButton>
           
         </StyledButtonWrapper>
       </FormikProvider>

@@ -152,7 +152,6 @@ export default function StockTable() {
     setOpenConfirmDelete(true);
   };
   const handleConfirmDelete = async () => {
-    console.log('hello')
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETESTOCK}${StockToDelete}`);

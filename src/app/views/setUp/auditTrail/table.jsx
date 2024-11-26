@@ -73,6 +73,7 @@ export default function AuditTrailsTable() {
     }
   };
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+    if(!dateRange ) return
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
   
@@ -164,7 +165,6 @@ useEffect(() => {
         value={searchTerm}
         handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
       />
-      <CustomButton color={"primary"} text={"download csv"} />
     </Box>
     <Box overflow="auto">
       <StyledTable>

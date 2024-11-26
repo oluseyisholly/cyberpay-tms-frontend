@@ -75,7 +75,6 @@ export default function MerchantLogin() {
 
     try {
       const response = await merchantLogin(values.username, values.password, loginAttempts);
-      console.log()
       if (response.success) {
         const role = sessionStorage.getItem("merchantuserRole");
         if (role === "merchant") {

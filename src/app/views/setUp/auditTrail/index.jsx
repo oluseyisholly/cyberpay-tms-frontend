@@ -18,7 +18,7 @@ const AuditTrails = () => {
   return (
     <Container>
       <Box className="breadcrumb">
-        <Breadcrumb routeSegments={[{ name: "SetUp" }, { name: "Stock" }]} />
+        <Breadcrumb routeSegments={[{ name: "SetUp" }, { name: "Audit Trails" }]} />
       </Box>
 
       <AuditTrailsTable/>

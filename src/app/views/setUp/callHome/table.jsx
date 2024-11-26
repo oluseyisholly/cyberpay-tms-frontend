@@ -1,4 +1,4 @@
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   TableRow,
@@ -9,9 +9,11 @@ import {
   CircularProgress,
   DialogActions,
   DialogContent,
-  Dialog, 
+  Dialog,
   DialogTitle,
-  Button, IconButton, Icon
+  Button,
+  IconButton,
+  Icon,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -19,34 +21,32 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETCALLHOME, DELETECALLHOME} from "app/auth/Constants";
-import { showToastError, showToastSuccess} from "app/components/Toast/ToastNotification";
+import { GETCALLHOME, DELETECALLHOME } from "app/auth/Constants";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import AddCallHome from "./addCallHome";
 import { useProfile } from "app/contexts/ProfileContext";
 import CustomModal from "app/components/CustomModal";
 import apiCall from "app/utils/apiCall";
 
-
-
 export default function CallHomeTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
- 
-  const {CallHome, setCallHome} = useProfile()
-  const [loading, setLoading] = useState(false)
+
+  const { CallHome, setCallHome } = useProfile();
+  const [loading, setLoading] = useState(false);
   const [openAddCallhome, setOpenAddCallhome] = useState(false);
-  const [CallhomeToDelete, setCallhomeToDelete] = useState(null)
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [CallhomeToDelete, setCallhomeToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openEditCallhome, setOpenEditCallhome] = useState(false);
   const [selectedCallhome, setSelectedCallhome] = useState(null);
   const [filteredCallHome, setFilteredCallHome] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [dateRange, setDateRange] = useState('');
+  const [dateRange, setDateRange] = useState("");
   const [totalrecords, setTotalRecords] = useState(0);
 
-
-
- 
   const getCallHome = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -54,7 +54,8 @@ export default function CallHomeTable() {
       const response = await instance.get(GETCALLHOME);
       setCallHome(response.data.data);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all CallHome";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all CallHome";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
@@ -63,121 +64,126 @@ export default function CallHomeTable() {
   useEffect(() => {
     getCallHome();
   }, []);
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETCALLHOME, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETCALLHOME, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-        const sortedCallHome = response.data.data.sort(
-            (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-        );
+      const sortedCallHome = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
 
-        setCallHome(sortedCallHome);
-        setFilteredCallHome(sortedCallHome);
-        setTotalRecords(response.data.pageInfo.total)
+      setCallHome(sortedCallHome);
+      setFilteredCallHome(sortedCallHome);
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-        const errorMessage =
-            e?.response?.data?.message || "Failed to get CallHome";
-        showToastError(errorMessage);
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get CallHome";
+      showToastError(errorMessage);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
-useEffect(() => {
-  handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-}, [page, rowsPerPage, searchTerm, dateRange]);
+  };
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  }, [page, rowsPerPage, searchTerm, dateRange]);
 
-
-const handleChangePage = async (_, newPage) => {
+  const handleChangePage = async (_, newPage) => {
     setPage(newPage);
-   
-};
+  };
 
-const handleChangeRowsPerPage = async (event) => {
-  const newRowsPerPage = +event.target.value;
-  setRowsPerPage(newRowsPerPage);
-  setPage(0);
-};
-const handleSearch = (term) => {
-  setSearchTerm(term);
-  handleAllFilter(rowsPerPage, term, dateRange, page);
-};
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+  };
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange, page);
+  };
 
-const handleDateRangeFilter = (range) => {
-  setDateRange(range);
-  handleAllFilter(rowsPerPage, searchTerm, range, page);
-};
-  
-const handleDeleteClick = (hostId) => {
-  setCallhomeToDelete(hostId);
-  setOpenConfirmDelete(true);
-};
-const handleConfirmDelete = async () => {
-  const instance = apiCall({ useFormData: false });
-  try {
-    await instance.delete(`${DELETECALLHOME}/${CallhomeToDelete}`);
-    showToastSuccess("Call Home deleted successfully");
-    getCallHome(); // Refresh data after deletion
-  } catch (e) {
-    const errorMessage = e?.response?.data?.message || "Failed to delete Callhomes";
-    showToastError(errorMessage);
-  } finally {
-    setOpenConfirmDelete(false);
-    setCallhomeToDelete(null);
-  }
-};
-const handleEditCallhome = (key) => {
-  setSelectedCallhome(key);
-  setOpenEditCallhome(true);
-  getCallHome()
-};
-const handleCloseModal = () => {
-  setOpenAddCallhome(false);
-  setOpenEditCallhome(false);
-  getCallHome()
-};
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range, page);
+  };
 
+  const handleGetAllCallHome = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  };
+
+  const handleDeleteClick = (hostId) => {
+    setCallhomeToDelete(hostId);
+    setOpenConfirmDelete(true);
+  };
+  const handleConfirmDelete = async () => {
+    const instance = apiCall({ useFormData: false });
+    try {
+      await instance.delete(`${DELETECALLHOME}/${CallhomeToDelete}`);
+      showToastSuccess("Call Home deleted successfully");
+      // getCallHome(); // Refresh data after deletion
+      handleGetAllCallHome();
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete Callhomes";
+      showToastError(errorMessage);
+    } finally {
+      setOpenConfirmDelete(false);
+      setCallhomeToDelete(null);
+    }
+  };
+  const handleEditCallhome = (key) => {
+    setSelectedCallhome(key);
+    setOpenEditCallhome(true);
+  };
+  const handleCloseModal = () => {
+    setOpenAddCallhome(false);
+    setOpenEditCallhome(false);
+  };
 
   return (
     <>
       <StyledTableSection1>
         <div>
-        <DateRangeFilter
-          maxWidth={"250px"}
-          value={dateRange}
-          handleChange={handleDateRangeFilter}
-        />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-        />
+          <DateRangeFilter
+            maxWidth={"250px"}
+            value={dateRange}
+            handleChange={handleDateRangeFilter}
+          />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            value={searchTerm}
+            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          />
           <CustomButton color={"primary"} text={"download csv"} />
 
           <CustomButton
-          color={"primary"}
-          text={"Add CallHome"}
-          onClick={() => setOpenAddCallhome(true)}
-        />
+            color={"primary"}
+            text={"Add CallHome"}
+            onClick={() => setOpenAddCallhome(true)}
+          />
         </div>
-
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable style={{ width: "1400px" }}>
           <TableHead>
             <TableRow>
-            <TableCell align="left">N</TableCell>
-              
+              <TableCell align="left">N</TableCell>
+
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">Interval</TableCell>
               <TableCell align="left">IP</TableCell>
@@ -194,7 +200,7 @@ const handleCloseModal = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
                 <TableCell colSpan={8} align="center">
                   <CircularProgress />
@@ -206,16 +212,20 @@ const handleCloseModal = () => {
                   No data to show
                 </TableCell>
               </TableRow>
-              ):
-            (filteredCallHome.map((callhome, index) => (
-                <TableRow key={index}>                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+            ) : (
+              filteredCallHome.map((callhome, index) => (
+                <TableRow key={index}>
+                  {" "}
                   <TableCell align="left">
-                    {callhome.name}
+                    {index + 1 + page * rowsPerPage}
                   </TableCell>
+                  <TableCell align="left">{callhome.name}</TableCell>
                   <TableCell align="left">{callhome.interval}</TableCell>
-                  <TableCell align="left">{callhome.ip}</TableCell> 
+                  <TableCell align="left">{callhome.ip}</TableCell>
                   <TableCell align="left">{callhome.port}</TableCell>
-                  <TableCell align="left">{callhome.remotedownloadtime}</TableCell>
+                  <TableCell align="left">
+                    {callhome.remotedownloadtime}
+                  </TableCell>
                   <TableCell align="left">{callhome.ifavailable}</TableCell>
                   <TableCell align="left">{callhome.addedby}</TableCell>
                   <TableCell align="left">{callhome.datecreated}</TableCell>
@@ -231,7 +241,7 @@ const handleCloseModal = () => {
                     align="right"
                   >
                     <IconButton onClick={() => handleEditCallhome(callhome)}>
-                    <Icon color="primary" fontSize="medium">
+                      <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
@@ -242,37 +252,49 @@ const handleCloseModal = () => {
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              )))}
+              ))
+            )}
           </TableBody>
         </StyledTable>
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
       <CustomModal
         isModalOpen={openAddCallhome}
-        modalWidth={"700px"}
+        modalWidth={"500px"}
         onCancel={() => setOpenAddCallhome(false)}
         children={
           <>
-            <AddCallHome editable={false} onClose={() => setOpenAddCallhome(false)} />
+            <AddCallHome
+              editable={false}
+              onClose={() => setOpenAddCallhome(false)}
+              handleGetAllCallHome = {handleGetAllCallHome}
+            />
           </>
         }
       />
-       <CustomModal
+      <CustomModal
         isModalOpen={openEditCallhome}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={< AddCallHome editable={true} CallHomeData={selectedCallhome} onClose={handleCloseModal} />}
-        />
+        children={
+          <AddCallHome
+            editable={true}
+            CallHomeData={selectedCallhome}
+            onClose={handleCloseModal}
+            handleGetAllCallHome = {handleGetAllCallHome}
+          />
+        }
+      />
       <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}
@@ -291,7 +313,6 @@ const handleCloseModal = () => {
           </Button>
         </DialogActions>
       </Dialog>
-     
     </>
   );
 }

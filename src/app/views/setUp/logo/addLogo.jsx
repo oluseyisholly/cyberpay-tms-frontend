@@ -2,13 +2,16 @@ import { MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import React, { useState } from "react";
-import ImageIcon from '@mui/icons-material/Image';
+import ImageIcon from "@mui/icons-material/Image";
 import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
-import { CREATELOGO } from "app/auth/Constants"; 
+import { CREATELOGO } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { LoadingButton } from "@mui/lab";
 
 const StyledFormBody = styled("div")(() => ({
@@ -38,7 +41,7 @@ const isReceiptOptions = [
   { label: "No", value: "false" },
 ];
 
-const AddLogo = ({ onClose, allbanks }) => {
+const AddLogo = ({ onClose, allbanks, handleGetAllLogo }) => {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -56,6 +59,7 @@ const AddLogo = ({ onClose, allbanks }) => {
       const response = await instance.post(CREATELOGO, formData);
       showToastSuccess(response.data.message || "Logo created successfully");
       onClose();
+      await handleGetAllLogo();
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);
@@ -80,9 +84,11 @@ const AddLogo = ({ onClose, allbanks }) => {
   });
 
   const handleBankChange = (event) => {
-    const selectedBank = allbanks.find(bank => bank.bankname === event.target.value);
-    formik.setFieldValue("bankname", selectedBank.bankname);
-    formik.setFieldValue("bankcode", selectedBank.bankcode);
+    const selectedBank = allbanks.find(
+      (bank) => bank.name === event.target.value
+    );
+    formik.setFieldValue("bankname", selectedBank.name);
+    formik.setFieldValue("bankcode", selectedBank.code);
   };
 
   const handleFileChange = (event) => {
@@ -90,8 +96,8 @@ const AddLogo = ({ onClose, allbanks }) => {
   };
 
   const bankOptions = allbanks.map((item) => (
-    <MenuItem key={item.bankcode} value={item.bankname}>
-      {item.bankname}
+    <MenuItem key={item.bankcode} value={item.name}>
+      {item.name}
     </MenuItem>
   ));
 
@@ -123,6 +129,7 @@ const AddLogo = ({ onClose, allbanks }) => {
             type="text"
             as={CustomFormInput}
             label="Bank Code"
+            disabled={true}
             readOnly
           />
           <Field
@@ -142,24 +149,20 @@ const AddLogo = ({ onClose, allbanks }) => {
             type="text"
             as={CustomSelectInput}
             label="Is Receipt"
-            options={isReceiptOptions.map(option => (
+            options={isReceiptOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}
               </MenuItem>
             ))}
           />
-          <label htmlFor="logo">
-           Logo
-          </label>
+          <label htmlFor="logo">Logo</label>
           <input
             id="logo"
             name="logo"
             type="file"
             onChange={handleFileChange}
             accept="image/*"
-            
           />
-          
         </StyledFormBody>
         <StyledButtonWrapper>
           <LoadingButton

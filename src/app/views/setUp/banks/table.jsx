@@ -25,10 +25,12 @@ import AddBank from "./addBank";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETBANK, DELETEBANK } from "app/auth/Constants";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
 import { useProfile } from "app/contexts/ProfileContext";
-
 
 export default function BankTable() {
   const [page, setPage] = useState(0);
@@ -36,17 +38,14 @@ export default function BankTable() {
   const [openAddBank, setOpenAddBank] = useState(false);
   const [openEditBank, setOpenEditBank] = useState(false);
   const [bank, setBank] = useState([]);
-  const [selectedBank, setSelectedBank] = useState(null); // 
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false); 
-  const [bankToDelete, setBankToDelete] = useState(null); // 
-  const [loading, setLoading] = useState(false); 
+  const [selectedBank, setSelectedBank] = useState(null); //
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [bankToDelete, setBankToDelete] = useState(null); //
+  const [loading, setLoading] = useState(false);
   const [filteredBanks, setFilteredBanks] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("");
 
- 
-
- 
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -64,12 +63,10 @@ export default function BankTable() {
       const sortedBanks = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
-
       setBank(sortedBanks);
       setFilteredBanks(sortedBanks);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get banks";
+      const errorMessage = e?.response?.data?.message || "Failed to get banks";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -90,6 +87,10 @@ export default function BankTable() {
     handleAllFilter(rowsPerPage, searchTerm, range);
   };
 
+  const handleGetAllBanks = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  };
+
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
@@ -103,15 +104,8 @@ export default function BankTable() {
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
 
- 
-
   const generateCSV = (banks) => {
-    const headers = [
-      "S/N",
-      "Id",
-      "Name",
-      "Code",
-    ];
+    const headers = ["S/N", "Id", "Name", "Code"];
 
     const rows = banks.map((bank, index) => [
       index + 1,
@@ -129,7 +123,6 @@ export default function BankTable() {
     saveAs(blob, "banks.csv");
   };
 
-
   const handleEditBank = (bank) => {
     setSelectedBank(bank);
     setOpenEditBank(true);
@@ -145,8 +138,10 @@ export default function BankTable() {
     try {
       await instance.delete(`${DELETEBANK}${bankToDelete}`);
       showToastSuccess("Bank deleted successfully");
+      handleGetAllBanks();
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete bank";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete bank";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -163,21 +158,21 @@ export default function BankTable() {
     <>
       <StyledTableSection1>
         <div>
-        <DateRangeFilter
+          {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
-        />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-        />
-        <CustomButton
+        /> */}
+          <CustomSearchInput
+            maxWidth={"300px"}
+            value={searchTerm}
+            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          />
+          {/* <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredBanks)}
-        />
+        /> */}
         </div>
 
         <CustomButton
@@ -209,10 +204,8 @@ export default function BankTable() {
                   No data to show
                 </TableCell>
               </TableRow>
-              ) :
-             (
-              filteredBanks
-              .map((bank, index) => (
+            ) : (
+              filteredBanks.map((bank, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{bank.id}</TableCell>
                   <TableCell align="left">{bank.name}</TableCell>
@@ -249,7 +242,7 @@ export default function BankTable() {
           rowsPerPage={rowsPerPage}
           count={bank.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[25,50,100]}
+          rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}
@@ -258,13 +251,20 @@ export default function BankTable() {
       <CustomModal
         isModalOpen={openAddBank}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddBank onClose={handleCloseModal} />}
+        children={<AddBank onClose={handleCloseModal} handleGetAllBanks = {handleGetAllBanks}/>}
       />
 
       <CustomModal
         isModalOpen={openEditBank}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddBank editable={true} bankData={selectedBank} onClose={handleCloseModal} />}
+        children={
+          <AddBank
+            editable={true}
+            bankData={selectedBank}
+            onClose={handleCloseModal}
+            handleGetAllBanks = {handleGetAllBanks}
+          />
+        }
       />
 
       {/* Confirmation Dialog for Deletion */}

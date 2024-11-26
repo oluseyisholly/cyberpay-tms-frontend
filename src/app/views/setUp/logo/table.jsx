@@ -24,12 +24,15 @@ import CustomModal from "app/components/CustomModal";
 import AddLogo from "./addLogo";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { GETLOGO, DELETELOGO } from "app/auth/Constants";
+import { GETLOGO, DELETELOGO, GETBANK } from "app/auth/Constants";
 import { useProfile } from "app/contexts/ProfileContext";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 const downloadFile = async (url, filename) => {
+
+
   try {
     const response = await fetch(url, { method: 'GET' });
+
     
     if (!response.ok) {
       throw new Error('Network response was not ok.');
@@ -57,7 +60,7 @@ export default function UpgradeTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddLogo, setOpenAddLogo] = useState(false);
-  const {logos, setLogos} = useProfile();
+  const [logos, setLogos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [logoToDelete, setLogoToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
@@ -67,6 +70,29 @@ export default function UpgradeTable() {
   const [dateRange, setDateRange] = useState("");
 
 
+  const GetBanks = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+        const response = await instance.get(GETBANK);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+   
+
+      setBanks(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  
 
 
   const getLogos = async () => {
@@ -74,18 +100,9 @@ export default function UpgradeTable() {
     const instance = apiCall2({ useFormData: false });
     try {
       const response = await instance.get(GETLOGO);
-
-      const updatedLogos = response.data.data.map(logo => {
-        const logoIndex = logo.download.indexOf('/logo');
-        if (logoIndex !== -1) {
-          logo.download = logo.download.substring(logoIndex);
-        }
-        return logo;
-      });
-
-      setLogos(updatedLogos);
-      setBanks(response.data.data);
-      console.log( 'hello', banks)
+      
+      setLogos(response.data.data);
+      // setBanks(response.data.data);
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to get all logos";
       showToastError(errorMessage);
@@ -96,6 +113,7 @@ export default function UpgradeTable() {
 
   useEffect(() => {
     getLogos();
+    GetBanks()
   }, []);
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
@@ -155,7 +173,6 @@ export default function UpgradeTable() {
 
   const handleCloseModal = () => {
     setOpenAddLogo(false);
-    getLogos();
   };
 
   const handleDeleteClick = (logoId) => {
@@ -168,7 +185,7 @@ export default function UpgradeTable() {
     try {
       await instance.delete(`${DELETELOGO}${logoToDelete}`);
       showToastSuccess("Logo deleted successfully");
-      getLogos(); // Refresh data after deletion
+      await getLogos(); // Refresh data after deletion
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete logo";
       showToastError(errorMessage);
@@ -178,22 +195,17 @@ export default function UpgradeTable() {
     }
   };
 
+
   return (
     <>
       <StyledTableSection1>
         <div>
-         
-        <DateRangeFilter
-          maxWidth={"250px"}
-          value={dateRange}
-          handleChange={handleDateRangeFilter}
-        />
+        
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-          <CustomButton color={"primary"} text={"Download CSV"} />
         </div>
         <CustomButton
           color={"primary"}
@@ -227,7 +239,7 @@ export default function UpgradeTable() {
                 </TableCell>
               </TableRow>
             ): (
-              filteredLogos.map((logo, index) => (
+              logos.map((logo, index) => (
                   <TableRow key={index}>
                     <TableCell align="left">{logo.bankname}</TableCell>
                     <TableCell align="left">{logo.bankcode}</TableCell>
@@ -235,7 +247,7 @@ export default function UpgradeTable() {
                     <TableCell align="left">{logo.version}</TableCell>
                     <TableCell align="left">
                       <IconButton
-                        onClick={() => downloadFile(`${logo.download}`, `${logo.filename}`)}
+                        onClick={() => downloadFile(`${process.env.REACT_APP_BASE_URL + '/' + logo.download}`, `${logo.filename}`)}
                       >
                         <Icon color="red" fontSize="medium">
                           {"file_download"}
@@ -278,7 +290,7 @@ export default function UpgradeTable() {
       <CustomModal
         isModalOpen={openAddLogo}
         onCancel={() => setOpenAddLogo(false)}
-        children={<AddLogo onClose={handleCloseModal} allbanks={banks} />}
+        children={<AddLogo onClose={handleCloseModal} allbanks={banks} handleGetAllLogo = {getLogos} />}
       />
       <Dialog
         open={openConfirmDelete}
