@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const apiCall = ({useFormData}) => {
+export const apiCall = ({ useFormData }) => {
   const instance = axios.create({
     baseURL: process.env.REACT_APP_BASE_URL,
     // env: {
@@ -12,7 +12,6 @@ export const apiCall = ({useFormData}) => {
   // Set up axios request interceptors
   instance.interceptors.request.use(
     function (config) {
-       
       config.baseURL = process.env.REACT_APP_BASE_URL;
 
       const token = sessionStorage.getItem("token");
@@ -21,7 +20,9 @@ export const apiCall = ({useFormData}) => {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
         "X-XSS-Protection": "1; mode=block",
-        "Content-Type": useFormData ? 'multipart/form-data' : "application/json" ,
+        "Content-Type": useFormData
+          ? "multipart/form-data"
+          : "application/json",
         "Cross-Origin-Embedder-Policy": "require-corp",
         "Content-Security-Policy":
           "script-src 'self' 'unsafe-inline' kit.fontawesome.com code.jquery.com cdn.jsdelivr.net embed.tawk.to static-v.tawk.to stackpath.bootstrapcdn.com cdn.datatables.net pharmmall.azurewebsites.net https://standard.paystack.co https://merchant-api.staging.cyberpay.ng",
@@ -48,17 +49,23 @@ export const apiCall = ({useFormData}) => {
       return config;
     },
     function (error) {
+      if (error?.response?.status === 401) {
+        sessionStorage.removeItem("token");
+
+        error = {
+          message: "Unauthorized",
+        };
+
+        window.location.replace("/");
+        return Promise.reject(error);
+      }
+
       if (updateOnlineStatus() === "offline") {
         error = {
           message:
             "You are currently offline. Kindly turn on your network or try again",
         };
         return Promise.reject(error);
-      }
-
-      if (error?.response?.status === 401) {
-        sessionStorage.removeItem("token");
-        window.location.replace("/");
       }
 
       return Promise.reject(error);

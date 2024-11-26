@@ -1,15 +1,18 @@
-import { styled } from "@mui/material";
+import { MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import React from "react";
 import CustomFormInput from "app/components/CustomInput";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { CREATEUSER } from "app/auth/Constants";
 import { useState } from "react";
 import { LoadingButton } from "@mui/lab";
-
-
+import CustomSelectInput from "app/components/CustomSelectInput";
+import { errorResolver } from "app/utils/utils";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -25,30 +28,23 @@ const StyledButtonWrapper = styled("div")(() => ({
 
 const validationSchema = Yup.object().shape({
   fullname: Yup.string().required(" required"),
-  email: Yup.string().required(" required"),
+  email: Yup.string().email().required(" required"),
   username: Yup.string().required(" required"),
   phonenumber: Yup.string().required(" required"),
   usertype: Yup.string().required(" required"),
 });
 
 const Form = () => {
-  const [loading, setLoading]= useState(false)
+  const [loading, setLoading] = useState(false);
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
-  
-    
-       const response = await instance.post(CREATEUSER, values);
-        showToastSuccess(
-          response.data.message || "Receipt created successfully"
-        );
-        window.location.reload();
 
-      
+      const response = await instance.post(CREATEUSER, values);
+      showToastSuccess(response.data.message || "User created successfully");
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Operation failed";
-      showToastError(errorMessage);
+      showToastError(errorResolver(error));
     } finally {
       setLoading(false); // Reset loading state
       setSubmitting(false); // Reset form submitting state
@@ -58,22 +54,23 @@ const Form = () => {
   const formik = useFormik({
     initialValues: {
       fullname: "",
-        username: "",
-        email: "",
-        phonenumber: "",
-        usertype: ""
+      username: "",
+      email: "",
+      phonenumber: "",
+      usertype: "",
     },
     onSubmit: handleSubmit,
     validationSchema,
   });
 
-
-  
-
+  const userTypeOptionsJsx = userTypeOptions.map((item) => (
+    <MenuItem key={item?.value} value={item?.value}>
+      {item?.label}
+    </MenuItem>
+  ));
 
   return (
     <>
-
       <FormikProvider value={formik}>
         <StyledFormBody>
           <Field
@@ -97,27 +94,38 @@ const Form = () => {
           />
           <Field
             name="usertype"
-            type="text"
-            as={CustomFormInput}
+            as={CustomSelectInput}
+            options={userTypeOptionsJsx}
             label="User Type"
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-        <LoadingButton
+          <LoadingButton
             type="submit"
             color="primary"
             loading={loading}
             variant="contained"
             sx={{ my: 2 }}
-            onClick={() => formik.handleSubmit()} 
+            onClick={() => formik.handleSubmit()}
             disabled={loading}
           >
             Submit
-          </LoadingButton> 
-          </StyledButtonWrapper>
+          </LoadingButton>
+        </StyledButtonWrapper>
       </FormikProvider>
     </>
   );
 };
+
+const userTypeOptions = [
+  {
+    label: "Checker",
+    value: "checker",
+  },
+  {
+    label: "Maker",
+    value: "maker",
+  },
+];
 
 export default Form;

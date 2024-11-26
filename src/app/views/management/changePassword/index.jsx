@@ -18,7 +18,7 @@ const ChangePassword = () => {
     <Container>
       <Box className="breadcrumb">
         <Breadcrumb
-          routeSegments={[{ name: "Management" }, { name: "New User" }]}
+          routeSegments={[{ name: "Management" }, { name: "Change Password" }]}
         />
       </Box>
 

@@ -46,7 +46,7 @@ const AuthContext = createContext({
   ...initialState,
   method: "JWT",
   merchantLogin: ()=>{},
-  login: () => {},
+  login: async () => {},
   logout: () => {},
   register: () => {}
 });

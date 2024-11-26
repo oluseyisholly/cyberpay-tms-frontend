@@ -16,6 +16,7 @@ import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import { GETBANKTRANSFER, GETBANKTRANSFERREPORT} from "app/auth/Constants";
 import { showToastError} from "app/components/Toast/ToastNotification";
+import { seperateDateTime } from "app/utils/utils";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -189,13 +190,13 @@ const HandleDownloadCSV = async () => {
           <TableBody>
           {loading ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : BankTransfer.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
@@ -213,11 +214,11 @@ const HandleDownloadCSV = async () => {
                   <TableCell align="left">{receipt.payer_account_name}</TableCell>
                   <TableCell align="left">{receipt.details}</TableCell>
                   <TableCell align="left">{receipt.reference}</TableCell>
-                  <TableCell align="left">{receipt.created_at.slice(0,10)}</TableCell>
-                  <TableCell align="left">{receipt.created_at.slice(11,19)}</TableCell>
-                  <TableCell align="left">{receipt.paid_at.slice(0,10)}</TableCell>
-                  <TableCell align="left">{receipt.paid_at.slice(11,19)}</TableCell>
-                  <TableCell
+                  <TableCell align="left">{seperateDateTime(receipt.created_at, 'date') }</TableCell>
+                  <TableCell align="left">{seperateDateTime(receipt.created_at, 'time')}</TableCell>
+                  <TableCell align="left">{seperateDateTime(receipt.paid_at, 'date') }</TableCell>
+                  <TableCell align="left">{seperateDateTime(receipt.paid_at, 'time') }</TableCell>
+                  {/* <TableCell
                     sx={{
                       display: "flex",
                       alignItems: "center",
@@ -225,11 +226,11 @@ const HandleDownloadCSV = async () => {
                     }}
                     align="right"
                   >
-                    {/* <IconButton>
+                    <IconButton>
                       <VisibilityIcon />
-                    </IconButton> */}
+                    </IconButton>
                  
-                  </TableCell>
+                  </TableCell> */}
                 </TableRow>
               )))}
           </TableBody>

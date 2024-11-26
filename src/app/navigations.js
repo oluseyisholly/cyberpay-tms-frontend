@@ -59,12 +59,22 @@ export const navigations = [
   {
     name: "Management",
     icon: "people",
+    role: "admin",
     children: [
-      { name: "All Users", iconText: "SI", path: "/management/users/all " },
-      { name: "Modiify Details", iconText: "SI", path: "/management/modify-details" },
-      { name: "New User", iconText: "SI", path: "/management/users/new " },
-      { name: "Admin User", iconText: "SI", path: "/management/admin-users/new " },
-      { name: "Change Password", iconText: "SI", path: "/management/change-password " },
+      {id: 1,  name: "All Users", iconText: "SI", path: "/management/users/all"},
+      { id: 2, name: "All Admin", iconText: "SI", path: "/management/admin/all"},
+      { id: 4, name: "New User", iconText: "SI", path: "/management/users/new" },
+      { id: 5, name: "Admin User", iconText: "SI", path: "/management/admin-users/new" },
+      { id: 6, name: "Change Password", iconText: "SI", path: "/management/change-password"},
+    ],
+  },
+
+  {
+    name: "Management",
+    icon: "people",
+    children: [
+      { id: 3, name: "Modify Details", iconText: "SI", path: "/management/modify-details" },
+      { id: 6, name: "Change Password", iconText: "SI", path: "/management/change-password"},
     ],
   },
   // { label: "PAGES", type: "label" },
