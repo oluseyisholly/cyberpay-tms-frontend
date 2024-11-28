@@ -18,13 +18,12 @@ const InputWrapper = styled("div")(() => ({
   "& .MuiInputLabel-root.Mui-disabled": {},
 
   "& label": {
-    fontSize: "14px",
-    marginBlock: "4px",
+    marginBlock: "1px",
   },
 
   "& .MuiInputBase-input": {
     height: "5px",
-    padding: "11.44px 14px",
+    padding: "10.44px 14px",
   },
 }));
 

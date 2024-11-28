@@ -189,22 +189,22 @@ export default function HostKeysTable() {
     <>
       <StyledTableSection1>
         <div>
-            <DateRangeFilter
+            {/* <DateRangeFilter
               maxWidth={"250px"}
               value={dateRange}
               handleChange={handleDateRangeFilter}
-            />
+            /> */}
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
               handleSearch(e.target.value);
             }}
           />
-          <CustomButton
+          {/* <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredHostKeys)}
-        />
+        /> */}
         </div>
         <CustomButton
           color={"primary"}

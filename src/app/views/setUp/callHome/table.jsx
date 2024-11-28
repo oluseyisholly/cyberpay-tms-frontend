@@ -159,17 +159,17 @@ export default function CallHomeTable() {
     <>
       <StyledTableSection1>
         <div>
-          <DateRangeFilter
+          {/* <DateRangeFilter
             maxWidth={"250px"}
             value={dateRange}
             handleChange={handleDateRangeFilter}
-          />
+          /> */}
           <CustomSearchInput
             maxWidth={"300px"}
             value={searchTerm}
             handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
           />
-          <CustomButton color={"primary"} text={"download csv"} />
+          {/* <CustomButton color={"primary"} text={"download csv"} /> */}
 
           <CustomButton
             color={"primary"}
@@ -202,13 +202,13 @@ export default function CallHomeTable() {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : CallHome.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>

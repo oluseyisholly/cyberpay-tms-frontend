@@ -134,6 +134,10 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
     handleAllFilter(rowsPerPage, searchTerm, range);
   };
 
+  const handleGetAllHosts = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  }
+
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
   };
@@ -193,7 +197,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
     try {
       await instance.delete(`${DELETEHOST}${hostToDelete}`);
       showToastSuccess("Host deleted successfully");
-      getHosts(); // Refresh data after deletion
+      handleGetAllHosts()
     } catch (e) {
       const errorMessage = e?.response?.data?.message || "Failed to delete hosts";
       showToastError(errorMessage);
@@ -206,21 +210,21 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
     <>
       <StyledTableSection1>
         <div>
-        <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
-        />
+        /> */}
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-        <CustomButton
+        {/* <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredHost)}
-        />
+        /> */}
         </div>
         <CustomButton
           color={"primary"}
@@ -238,18 +242,19 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
               <TableCell align="left">Ip</TableCell>
               <TableCell align="left">port</TableCell>
               <TableCell align="left">ssl</TableCell>
+              <TableCell align="left"></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
           {loading ? (
               <TableRow>
-                <TableCell colSpan={4} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : hosts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
@@ -307,13 +312,13 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
       <CustomModal
         isModalOpen={openAddHosts}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddHosts onClose={handleCloseModal} />}
+        children={<AddHosts onClose={handleCloseModal} handleGetAllHosts={handleGetAllHosts} />}
       />
 
       <CustomModal
         isModalOpen={openEditHosts}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddHosts editable={true} hostData={selectedHost} onClose={handleCloseModal} />}
+        children={<AddHosts editable={true} hostData={selectedHost} onClose={handleCloseModal} handleGetAllHosts={handleGetAllHosts} />}
         />
        <Dialog
         open={openConfirmDelete}
