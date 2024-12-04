@@ -109,7 +109,7 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
       setBanks(response.data.data);
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
+        e?.response?.data?.message || "Failed to get all Banks";
       showToastError(errorMessage);
     } finally {
       setLoading(false);

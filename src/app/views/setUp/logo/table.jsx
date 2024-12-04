@@ -26,33 +26,34 @@ import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETLOGO, DELETELOGO, GETBANK } from "app/auth/Constants";
 import { useProfile } from "app/contexts/ProfileContext";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
+import DialogModal from "app/components/DialogModal";
 const downloadFile = async (url, filename) => {
-
-
   try {
-    const response = await fetch(url, { method: 'GET' });
+    const response = await fetch(url, { method: "GET" });
 
-    
     if (!response.ok) {
-      throw new Error('Network response was not ok.');
+      throw new Error("Network response was not ok.");
     }
-    
+
     const blob = await response.blob();
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     const objectURL = URL.createObjectURL(blob);
-    
+
     link.href = objectURL;
     link.download = filename;
     document.body.appendChild(link);
     link.click();
-    
+
     // Clean up
     document.body.removeChild(link);
     URL.revokeObjectURL(objectURL);
   } catch (error) {
-    console.error('File download error:', error);
-    showToastError('Failed to download file');
+    console.error("File download error:", error);
+    showToastError("Failed to download file");
   }
 };
 
@@ -69,18 +70,16 @@ export default function UpgradeTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("");
 
-
   const GetBanks = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETBANK);
+      const response = await instance.get(GETBANK);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
-   
 
       setBanks(sortedCurrency);
     } catch (e) {
@@ -92,19 +91,17 @@ export default function UpgradeTable() {
     }
   };
 
-  
-
-
   const getLogos = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
     try {
       const response = await instance.get(GETLOGO);
-      
+
       setLogos(response.data.data);
       // setBanks(response.data.data);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all logos";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all logos";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
@@ -113,7 +110,7 @@ export default function UpgradeTable() {
 
   useEffect(() => {
     getLogos();
-    GetBanks()
+    GetBanks();
   }, []);
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
@@ -136,8 +133,7 @@ export default function UpgradeTable() {
       setLogos(sortedLogos);
       setFilteredLogos(sortedLogos);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get Logos";
+      const errorMessage = e?.response?.data?.message || "Failed to get Logos";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -187,7 +183,8 @@ export default function UpgradeTable() {
       showToastSuccess("Logo deleted successfully");
       await getLogos(); // Refresh data after deletion
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete logo";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete logo";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -195,17 +192,15 @@ export default function UpgradeTable() {
     }
   };
 
-
   return (
     <>
       <StyledTableSection1>
         <div>
-        
-        <CustomSearchInput
-          maxWidth={"300px"}
-          value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-        />
+          <CustomSearchInput
+            maxWidth={"300px"}
+            value={searchTerm}
+            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          />
         </div>
         <CustomButton
           color={"primary"}
@@ -232,44 +227,53 @@ export default function UpgradeTable() {
                   <CircularProgress />
                 </TableCell>
               </TableRow>
-            )  : logos.length === 0 ? (
+            ) : logos.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
-            ): (
+            ) : (
               logos.map((logo, index) => (
-                  <TableRow key={index}>
-                    <TableCell align="left">{logo.bankname}</TableCell>
-                    <TableCell align="left">{logo.bankcode}</TableCell>
-                    <TableCell align="left">{logo.isreceipt ? 'Yes' : 'No'}</TableCell>
-                    <TableCell align="left">{logo.version}</TableCell>
-                    <TableCell align="left">
-                      <IconButton
-                        onClick={() => downloadFile(`${process.env.REACT_APP_BASE_URL + '/' + logo.download}`, `${logo.filename}`)}
-                      >
-                        <Icon color="red" fontSize="medium">
-                          {"file_download"}
-                        </Icon>
-                      </IconButton>
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        flexDirection: "row",
-                      }}
-                      align="right"
+                <TableRow key={index}>
+                  <TableCell align="left">{logo.bankname}</TableCell>
+                  <TableCell align="left">{logo.bankcode}</TableCell>
+                  <TableCell align="left">
+                    {logo.isreceipt ? "Yes" : "No"}
+                  </TableCell>
+                  <TableCell align="left">{logo.version}</TableCell>
+                  <TableCell align="left">
+                    <IconButton
+                      onClick={() =>
+                        downloadFile(
+                          `${
+                            process.env.REACT_APP_BASE_URL + "/" + logo.download
+                          }`,
+                          `${logo.filename}`
+                        )
+                      }
                     >
-                      <IconButton onClick={() => handleDeleteClick(logo.id)}>
-                        <Icon color="error" fontSize="medium">
-                          {"delete"}
-                        </Icon>
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))
+                      <Icon color="red" fontSize="medium">
+                        {"file_download"}
+                      </Icon>
+                    </IconButton>
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      flexDirection: "row",
+                    }}
+                    align="right"
+                  >
+                    <IconButton onClick={() => handleDeleteClick(logo.id)}>
+                      <Icon color="error" fontSize="medium">
+                        {"delete"}
+                      </Icon>
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))
             )}
           </TableBody>
         </StyledTable>
@@ -281,7 +285,7 @@ export default function UpgradeTable() {
           rowsPerPage={rowsPerPage}
           count={logos.length}
           onPageChange={handleChangePage}
-          rowsPerPageOptions={[25, 50,100]}
+          rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
           nextIconButtonProps={{ "aria-label": "Next Page" }}
           backIconButtonProps={{ "aria-label": "Previous Page" }}
@@ -290,8 +294,15 @@ export default function UpgradeTable() {
       <CustomModal
         isModalOpen={openAddLogo}
         onCancel={() => setOpenAddLogo(false)}
-        children={<AddLogo onClose={handleCloseModal} allbanks={banks} handleGetAllLogo = {getLogos} />}
+        children={
+          <AddLogo
+            onClose={handleCloseModal}
+            allbanks={banks}
+            handleGetAllLogo={getLogos}
+          />
+        }
       />
+
       <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}
@@ -310,6 +321,8 @@ export default function UpgradeTable() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      
     </>
   );
 }

@@ -22,9 +22,7 @@ import CustomModal from "app/components/CustomModal";
 import View from "./view";
 import { GETTRANSACTION, GETTRANSACTIONREPORT } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import {
-  showToastError
-} from "app/components/Toast/ToastNotification";
+import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
 import { useProfile } from "app/contexts/ProfileContext";
 // STYLED COMPONENT
@@ -99,19 +97,17 @@ export default function TransactionTable() {
   const [rowsPerPage, setRowsPerPage] = useState(50); // Default to 50 rows per page
   const [openViewTransactions, setOpenViewTransactions] = useState(false);
   const [transactionData, setTransactionData] = useState(null);
-  const {transactions, setTransactions}= useProfile();
+  const { transactions, setTransactions } = useProfile();
   const [filteredTransactions, setFilteredTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
- 
-
   const Refresh = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
-  
+
     try {
       const response = await instance.get(GETTRANSACTION, {
         params: {
@@ -122,16 +118,17 @@ export default function TransactionTable() {
           page: page + 1, // API might expect a 1-based index for pages
         },
       });
-  
+
       const sortedTransactions = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
-  
+
       setTransactions(sortedTransactions);
       setFilteredTransactions(sortedTransactions);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get transactions";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get transactions";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -140,69 +137,70 @@ export default function TransactionTable() {
   useEffect(() => {
     const timerInterval = getDefaultTimer();
     const interval = setInterval(() => {
-      Refresh(); 
+      Refresh();
     }, timerInterval);
-  
-    return () => clearInterval(interval); // 
-  }, [searchTerm, dateRange, rowsPerPage, page]);  
- 
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
-    
+
+    return () => clearInterval(interval); //
+  }, [searchTerm, dateRange, rowsPerPage, page]);
+
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
-    
+
     try {
-        const response = await instance.get(GETTRANSACTION, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETTRANSACTION, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-        const sortedTransactions = response.data.data.sort(
-            (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-        );
+      const sortedTransactions = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
 
-        setTransactions(sortedTransactions);
-        setFilteredTransactions(sortedTransactions);
-        setTotalRecords(response.data.pageInfo.total)
+      setTransactions(sortedTransactions);
+      setFilteredTransactions(sortedTransactions);
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-        const errorMessage =
-            e?.response?.data?.message || "Failed to get transactions";
-        showToastError(errorMessage);
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get transactions";
+      showToastError(errorMessage);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
-useEffect(() => {
-  handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  };
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  }, [page, rowsPerPage, searchTerm, dateRange]);
 
-}, [page, rowsPerPage, searchTerm, dateRange]);
-
-
-const handleChangePage = async (_, newPage) => {
+  const handleChangePage = async (_, newPage) => {
     setPage(newPage);
-   
-};
+  };
 
-const handleChangeRowsPerPage = async (event) => {
-  const newRowsPerPage = +event.target.value;
-  setRowsPerPage(newRowsPerPage);
-  setPage(0);
-};
-const handleSearch = (term) => {
-  setSearchTerm(term);
-  handleAllFilter(rowsPerPage, term, dateRange, page);
-};
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+  };
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange, page);
+  };
 
-const handleDateRangeFilter = (range) => {
-  setDateRange(range);
-  handleAllFilter(rowsPerPage, searchTerm, range, page);
-};
- const openViewModal = (data) => {
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range, page);
+  };
+  const openViewModal = (data) => {
     setTransactionData(data);
     setOpenViewTransactions(true);
   };
@@ -217,15 +215,20 @@ const handleDateRangeFilter = (range) => {
         },
         responseType: "blob", // Set responseType to blob to handle binary data (CSV)
       });
-  
-      const blob = new Blob([response.data], { type: response.headers['content-type'] });
+
+      const blob = new Blob([response.data], {
+        type: response.headers["content-type"],
+      });
       const url = window.URL.createObjectURL(blob);
-      
+
       // Download the file with a relevant filename
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `transactions_${new Date().toISOString()}.csv`);
-      
+      link.setAttribute(
+        "download",
+        `transactions_${new Date().toISOString()}.csv`
+      );
+
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -259,42 +262,70 @@ const handleDateRangeFilter = (range) => {
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-          <CustomButton
+        <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={HandleDownloadCSV}
         />
-         <CustomButton
+        <CustomButton
           color={"primary"}
           text={"Refresh"}
           onClick={handleManualRefresh}
         />
-       
-        
       </Box>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
-             <TableRow>
-              <TableCell align="left" className="tablecellIndex">N</TableCell>
-              <TableCell align="left" style={{width: '100px'}}>Tid</TableCell>
-              <TableCell align="left" className="tablecell" >RRN</TableCell>
-              <TableCell align="left"  style={{width: '100px'}}>Amount</TableCell>
-              <TableCell align="left" className="tablecell">Response</TableCell>
-              <TableCell align="left" className="tablecell">Mid</TableCell>
-              <TableCell align="left" className="tablecell">Merchant</TableCell>
-              <TableCell align="left" className="tablecell">Pan</TableCell>
-             
-              <TableCell align="left"  style={{width: '100px'}}>AuthCode</TableCell>
-              <TableCell align="left"  style={{width: '100px'}}>Card Expiry</TableCell>
-              <TableCell align="left" className="tablecell">Issuing Bank</TableCell>
-              <TableCell align="left" style={{width: '100px'}}>Stan</TableCell>
-              <TableCell align="left" className="tablecell">Payment Met.</TableCell>
-              <TableCell align="left" className="tablecell">Date/Time</TableCell>
-              <TableCell align="left" className="tablecell">Trans. Status</TableCell>
-              <TableCell align="left" className="tablecell">Actions</TableCell>
-              
+            <TableRow>
+              <TableCell align="left" className="tablecellIndex">
+                N
+              </TableCell>
+              <TableCell align="left" style={{ width: "100px" }}>
+                Tid
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                RRN
+              </TableCell>
+              <TableCell align="left" style={{ width: "100px" }}>
+                Amount
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Response
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Mid
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Merchant
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Pan
+              </TableCell>
 
+              <TableCell align="left" style={{ width: "100px" }}>
+                AuthCode
+              </TableCell>
+              <TableCell align="left" style={{ width: "100px" }}>
+                Card Expiry
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Issuing Bank
+              </TableCell>
+              <TableCell align="left" style={{ width: "100px" }}>
+                Stan
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Payment Met.
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Date/Time
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Trans. Status
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Actions
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -312,92 +343,90 @@ const handleDateRangeFilter = (range) => {
               </TableRow>
             ) : (
               filteredTransactions.map((transaction, index) => (
-                  <TableRow key={index}>
-                    <TableCell align="left">
-                      {index + 1 + page * rowsPerPage}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.terminal_id, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.rrn, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
+                <TableRow key={index}>
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.terminal_id, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.rrn, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
                     ₦{highlightText(transaction.amount, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
+                  </TableCell>
+                  <TableCell align="left">
                     <CustomButton
-                        height={"22px"}
-                        text={
-                          transaction?.transactionstatus === "PENDING" 
-                            ? "91" 
-                            : transaction?.response_code
-                        }                        
-                        color={
-                          transaction?.response_code === "00"
-                            ? "success"
-                            : transaction?.response_code === ""
-                            ? "secondary"
-                            : "error"
-                        }
-                      />
-                    </TableCell>
-                   
-                    <TableCell align="left">
-                      {highlightText(transaction.merchant_id, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.merchantname, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.masked_pan, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.auth_code, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.card_expiry, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.issuingbank, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.stan, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.paymentmethod, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.date_trans, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.transactionstatus, searchTerm)}
-                    </TableCell>
-                    
-                   
-                    <TableCell align="">
+                      height={"22px"}
+                      text={
+                        transaction?.transactionstatus === "PENDING"
+                          ? "91"
+                          : transaction?.response_code
+                      }
+                      color={
+                        transaction?.response_code === "00"
+                          ? "success"
+                          : transaction?.response_code === ""
+                          ? "secondary"
+                          : "error"
+                      }
+                    />
+                  </TableCell>
+
+                  <TableCell align="left">
+                    {highlightText(transaction.merchant_id, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.merchantname, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.masked_pan, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.auth_code, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.card_expiry, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.issuingbank, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.stan, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.paymentmethod, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.date_trans, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.transactionstatus, searchTerm)}
+                  </TableCell>
+
+                  <TableCell align="">
                     <IconButton onClick={() => openViewModal(transaction)}>
                       <VisibilityIcon />
                     </IconButton>
                   </TableCell>
-                  </TableRow>
-                ))
+                </TableRow>
+              ))
             )}
           </TableBody>
         </StyledTable>
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
-
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
 
       <CustomModal
@@ -405,8 +434,6 @@ const handleDateRangeFilter = (range) => {
         onCancel={() => setOpenViewTransactions(false)}
         children={<View transactionData={transactionData} />}
       />
-
-      
     </>
   );
 }

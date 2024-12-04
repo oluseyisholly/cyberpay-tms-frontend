@@ -7,7 +7,7 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
-  IconButton
+  IconButton,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -18,63 +18,65 @@ import { StyledTableSection1 } from "app/views/styles";
 import { GETPENDINGUSERS, BANKUSERSVERIFY } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError,showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
-
-
+import CustomModal from "app/components/CustomModal";
+import View from "./view";
+import { Visibility } from "@mui/icons-material";
 
 export default function PendingBankUsersTable() {
   const [openAddPendingBankUsers, setOpenAddPendingBankUsers] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const [PendingBankUsers, setPendingBankUsers] = useState([])
+  const [PendingBankUsers, setPendingBankUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [filteredPendingBankUsers, setFilteredPendingBankUsers] = useState([]);
-
-
+  const [bankUserData, setBankUserData] = useState({});
+  const [openViewBankUser, setOpenViewBankUser] = useState(false);
 
   const [totalrecords, setTotalRecords] = useState(0);
 
- 
-
-
- 
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETPENDINGUSERS, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETPENDINGUSERS, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-      const sortedPendingBankUsers =response.data.data.sort(
+      const sortedPendingBankUsers = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
-  
+
       setPendingBankUsers(sortedPendingBankUsers);
       setFilteredPendingBankUsers(sortedPendingBankUsers);
-      setTotalRecords(response.data.pageInfo.total)
-
-
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get PendingBankUsers";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get PendingBankUsers";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  
-  
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange);
   }, [rowsPerPage, searchTerm, dateRange]);
@@ -87,6 +89,10 @@ export default function PendingBankUsersTable() {
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range);
+  };
+
+  const handleGetAllBankUser = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   };
 
   const handleChangePage = (_, newPage) => {
@@ -102,14 +108,9 @@ export default function PendingBankUsersTable() {
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
   const generateCSV = (PendingBankUsers) => {
-    const headers = [
-     "S/N",
-      "Id",
-      "Name",
-      "Key",
-    ];
+    const headers = ["S/N", "Id", "Name", "Key"];
 
-    const rows = PendingBankUsers.map((PendingBankUsers,index) => [
+    const rows = PendingBankUsers.map((PendingBankUsers, index) => [
       index + 1,
       PendingBankUsers.id,
       PendingBankUsers.name,
@@ -124,141 +125,101 @@ export default function PendingBankUsersTable() {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "PendingBankUsers.csv");
   };
+
   
-  const VerifyBankUser = async ( email, username) => {
-    const instance = apiCall({ useFormData: false });
-  
-    try {
-      const response = await instance.post(BANKUSERSVERIFY, {
-        email: email,
-        username: username,
-      });
-  
-      if (response.status === 200 || 201) {
-        showToastSuccess("User verified successfully");
-        // Reload the merchant list to update the status
-        handleAllFilter(rowsPerPage, searchTerm, dateRange);
-      }
-    } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to activate merchant";
-      showToastError(errorMessage);
-    }
-  };
 
  
- 
+
+  const openViewModal = (data) => {
+    setBankUserData(data);
+    setOpenViewBankUser(true);
+  };
+
   return (
     <>
       <StyledTableSection1>
         <div>
-            <DateRangeFilter
-              maxWidth={"250px"}
-              value={dateRange}
-              handleChange={handleDateRangeFilter}
-            />
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
               handleSearch(e.target.value);
             }}
           />
-          <CustomButton
-          color={"primary"}
-          text={"download csv"}
-          onClick={() => generateCSV(filteredPendingBankUsers)}
-        />
         </div>
-        {/* <CustomButton
-          color={"primary"}
-          text={"ADD PendingBankUsers"}
-          onClick={() => setOpenAddPendingBankUsers(true)}
-        /> */}
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-            
-            <TableCell align="left">N</TableCell>
+              <TableCell align="left">S/N</TableCell>
               <TableCell align="left">UserName</TableCell>
               <TableCell align="left">FullName</TableCell>
               <TableCell align="left">Role</TableCell>
               <TableCell align="left">BankName</TableCell>
-              <TableCell align="left">Usertype</TableCell>
               <TableCell align="left">Email</TableCell>
               <TableCell align="left">Actions</TableCell>
-              <TableCell width={"20px"}></TableCell>
-              
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
-              <TableCell colSpan={4} align="center">
-                <CircularProgress />
-              </TableCell>
-            </TableRow>
-          ) : PendingBankUsers.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={8} align="center">
-                No data to show
-              </TableCell>
-            </TableRow>
+                <TableCell colSpan={20} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : PendingBankUsers.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={20} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
             ) : (
-            filteredPendingBankUsers.map((user, index) => (
+              filteredPendingBankUsers.map((user, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
+                  </TableCell>
                   <TableCell align="left">{user.username}</TableCell>
                   <TableCell align="left">{user.fullname}</TableCell>
                   <TableCell align="left">{user.role}</TableCell>
                   <TableCell align="left">{user.bankname}</TableCell>
-                  <TableCell align="left">{user.usertype}</TableCell>
-              <TableCell align="left">{user.email}</TableCell>
-              <TableCell align="left">
-                  <IconButton
-                    onClick={() =>
-                      VerifyBankUser( user.email, user.username)
-                    }
-                  >
-                    {user.status === "approved" ? (
-                      <CustomButton color="error" text="Reject" />
-                    ) : (
-                      <CustomButton color="primary" text="Verify" />
-                    )}
-                  </IconButton>
-                  </TableCell>
-             
-                  <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                   
+                  <TableCell align="left">{user.email}</TableCell>
+                  <TableCell align="left">
+                    <IconButton onClick={() => openViewModal(user)}>
+                      <Visibility />
+                    </IconButton>
                   </TableCell>
                 </TableRow>
-             ))
-            ) 
-            }
+              ))
+            )}
           </TableBody>
         </StyledTable>
 
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
-   
+
+      <CustomModal
+        isModalOpen={openViewBankUser}
+        onCancel={() => setOpenViewBankUser(false)}
+        children={
+          <View
+            bankUserData={bankUserData}
+            onClose={() => setOpenViewBankUser(false)}
+            getbankUsers={handleGetAllBankUser}
+          />
+        }
+      />
     </>
   );
 }

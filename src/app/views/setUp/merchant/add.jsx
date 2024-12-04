@@ -7,18 +7,24 @@ import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
-import { CREATEMERCHANTS } from "app/auth/Constants";
+import { CREATEMERCHANTS, EDITMERCHANTS } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { useState } from "react";
 import { LoadingButton } from "@mui/lab";
+import { errorResolver } from "app/utils/utils";
+import { useEffect } from "react";
+import { verifyData } from "app/utils/constant";
 
 const StyledFormBody = styled("div")(() => ({
-    display: "grid",
-    gap: "10px",
-    columnGap: "30px",
-    gridTemplateColumns: "repeat(2, 1fr)",
-    marginBlock: "30px",
+  display: "grid",
+  gap: "10px",
+  columnGap: "30px",
+  gridTemplateColumns: "repeat(2, 1fr)",
+  marginBlock: "30px",
 }));
 
 const StyledButtonWrapper = styled("div")(() => ({
@@ -32,8 +38,8 @@ const validationSchema = Yup.object().shape({
   username: Yup.string().required("User Name is required"),
   email: Yup.string().required("Email is required"),
   phonenumber: Yup.string()
-  .matches(/^[+]?[0-9\s-]{10,15}$/, "Phone number is not valid")
-  .required("Phone Number is required"),
+    .matches(/^[+]?[0-9\s-]{10,15}$/, "Phone number is not valid")
+    .required("Phone Number is required"),
   dob: Yup.string().required("Date of Birth is required"),
   address: Yup.string().required("Address is required"),
   lga: Yup.string().required("LGA is required"),
@@ -51,7 +57,12 @@ const validationSchema = Yup.object().shape({
   merchantid: Yup.string().required("Merchant ID is required"),
 });
 
-const AddMerchant = ({ onClose }) => {
+const AddMerchant = ({
+  onClose,
+  handleGetAllMerchant,
+  editable = false,
+  merchantData,
+}) => {
   const [loading, setLoading] = useState(false); // State for loading status
 
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -59,17 +70,35 @@ const AddMerchant = ({ onClose }) => {
     try {
       const instance = apiCall({ useFormData: false });
 
-      const response = await instance.post(CREATEMERCHANTS, values);
-      showToastSuccess(response.data.message || "Merchant created successfully");
-      onClose();
+      if (editable) {
+        const response = await instance.patch(`${EDITMERCHANTS}${merchantData.id}` , values);
+        showToastSuccess(
+          response.data.message || "Merchant Edited successfully"
+        );
+        handleGetAllMerchant();
+        onClose();
+      } else {
+        const response = await instance.post(CREATEMERCHANTS, values);
+        showToastSuccess(
+          response.data.message || "Merchant created successfully"
+        );
+        handleGetAllMerchant();
+        onClose();
+      }
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Operation failed";
-      showToastError(errorMessage);
+      // const errorMessage = error?.response?.data?.message || "Operation failed";
+      showToastError(errorResolver(error));
     } finally {
       setLoading(false); // Reset loading state
       setSubmitting(false); // Reset form submitting state
     }
   };
+
+  useEffect(() => {
+    if (editable && merchantData) {
+      formik.setValues({ ...merchantData });
+    }
+  }, [editable, merchantData]);
 
   const formik = useFormik({
     initialValues: {
@@ -101,7 +130,7 @@ const AddMerchant = ({ onClose }) => {
     <>
       <StyledModalHeader>
         <ImageIcon />
-        <h3>Add Merchant</h3>
+        <h3>{editable ? "Edit" : "Add"} Merchant</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>
@@ -117,12 +146,14 @@ const AddMerchant = ({ onClose }) => {
             type="text"
             as={CustomFormInput}
             label="User Name"
+            disabled={editable}
           />
           <Field
             name="email"
             type="text"
             as={CustomFormInput}
             label="Email Address"
+            disabled={editable}
           />
           <Field
             name="phonenumber"
@@ -142,24 +173,9 @@ const AddMerchant = ({ onClose }) => {
             as={CustomFormInput}
             label="Address"
           />
-          <Field
-            name="lga"
-            type="text"
-            as={CustomFormInput}
-            label="LGA"
-          />
-          <Field
-            name="state"
-            type="text"
-            as={CustomFormInput}
-            label="State"
-          />
-          <Field
-            name="city"
-            type="text"
-            as={CustomFormInput}
-            label="City"
-          />
+          <Field name="lga" type="text" as={CustomFormInput} label="LGA" />
+          <Field name="state" type="text" as={CustomFormInput} label="State" />
+          <Field name="city" type="text" as={CustomFormInput} label="City" />
           <Field
             name="businessaddress"
             type="text"
@@ -196,18 +212,8 @@ const AddMerchant = ({ onClose }) => {
             as={CustomFormInput}
             label="Bank Code"
           />
-          <Field
-            name="nin"
-            type="text"
-            as={CustomFormInput}
-            label="NIN"
-          />
-          <Field
-            name="bvn"
-            type="text"
-            as={CustomFormInput}
-            label="BVN"
-          />
+          <Field name="nin" type="text" as={CustomFormInput} label="NIN" />
+          <Field name="bvn" type="text" as={CustomFormInput} label="BVN" />
           <Field
             name="cac"
             type="text"
@@ -230,7 +236,7 @@ const AddMerchant = ({ onClose }) => {
             variant="contained"
             sx={{ my: 2 }}
             onClick={formik.handleSubmit}
-            disabled={loading} // Disable button when loading
+            disabled = {  ((loading || merchantData?.status !== verifyData?.rejected) && editable)}
           >
             Submit
           </LoadingButton>
