@@ -140,7 +140,6 @@ export default function PendingMerchantsTable() {
         const validationErrors = e.response.data.validationErrors;
         const formattedErrors = validationErrors.join(", ");
         const statuses = e?.response?.statusCode
-    console.log(validationErrors, statuses)
         showToastError(formattedErrors);
       } else {
         showToastError(errorMessage);

@@ -44,7 +44,7 @@ const sslOptions = ssl.map((option) => (
   </MenuItem>
 ));
 
-const AddHosts = ({ editable = false, hostData, onClose }) => {
+const AddHosts = ({ editable = false, hostData, onClose, handleGetAllHosts}) => {
   const [loading, setLoading] = useState(false)
  
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -57,10 +57,12 @@ const AddHosts = ({ editable = false, hostData, onClose }) => {
         response = await instance.patch(`${EDITHOST}${hostData.id}`, values); 
         showToastSuccess(response.data.message || "Host updated successfully");
         onClose();
+        handleGetAllHosts();
       } else {
         response = await instance.post(CREATEHOST, values);
         showToastSuccess(response.data.message || "Host created successfully");
         onClose();
+        handleGetAllHosts();
       }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";

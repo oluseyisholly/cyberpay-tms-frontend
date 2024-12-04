@@ -22,6 +22,7 @@ const InputWrapper = styled("div")(() => ({
 
   "& .MuiInputBase-input": {
     height: "10px",
+    
   },
 }));
 

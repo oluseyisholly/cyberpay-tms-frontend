@@ -1,3 +1,4 @@
+import { MenuItem } from "@mui/material";
 import { differenceInSeconds } from "date-fns";
 import { useSnackbar } from "notistack";
 
@@ -123,6 +124,13 @@ export function extractErrorValues(errors) {
 
   return extractedValues;
 }
+
+export const mapOptions = (data, labelField) =>
+  data.map((option) => (
+    <MenuItem key={option.id} value={option[labelField]}>
+      {option[labelField]}
+    </MenuItem>
+  ));
 
 export function errorResolver(error) {
   if (

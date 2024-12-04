@@ -35,7 +35,7 @@ const validationSchema = Yup.object().shape({
   remarks: Yup.string().required(" required")
 });
 
-const AddStock = ({ editable = false, StockData, onClose }) => {
+const AddStock = ({ editable = false, StockData, onClose, handleGetAllStocks}) => {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -45,12 +45,14 @@ const AddStock = ({ editable = false, StockData, onClose }) => {
       let response;
       if (editable) {
         response = await instance.patch(`${EDITSTOCK}${StockData.id}`, values); 
-        showToastSuccess(response.data.message || "Stock updated successfully, Kindly reload page");
+        showToastSuccess(response.data.message || "Stock updated successfully");
         onClose();
+        handleGetAllStocks();
       } else {
         response = await instance.post(CREATESTOCK, values);
         showToastSuccess(response.data.message || "Stock created successfully, Kindly reload page");
         onClose();
+        handleGetAllStocks();
       }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
@@ -58,6 +60,7 @@ const AddStock = ({ editable = false, StockData, onClose }) => {
     } finally {
       setLoading(false); 
       setSubmitting(false); 
+      
     }
   };
 

@@ -220,21 +220,21 @@ const handleDateRangeFilter = (range) => {
         }}
         width="100%"
       >
-        <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
-        />
+        /> */}
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-        <CustomButton
+        {/* <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredVirtualAccounts)}
-        />
+        /> */}
         <CustomButton
           color={"primary"}
           text={"ADD Virtual Account"}

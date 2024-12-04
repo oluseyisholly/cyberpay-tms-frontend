@@ -52,11 +52,10 @@ const validationSchema = Yup.object().shape({
 //   </MenuItem>
 // ));
 
-const AddCurrency = ({ editable = false, CurrencyData, onClose }) => {
+const AddCurrency = ({ editable = false, CurrencyData, onClose, getAllCurrencies }) => {
   const [loading , setLoading] = useState(false)
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); 
-    console.log("Form submitted with values:", values); // Debug line
 
     try {
       const instance = apiCall({ useFormData: false });
@@ -65,10 +64,13 @@ const AddCurrency = ({ editable = false, CurrencyData, onClose }) => {
         response = await instance.patch(`${EDITCURRENCY}/${CurrencyData.id}`, values); 
         showToastSuccess(response.data.message || "Currency updated successfully, Kindly reload page");
         onClose();
+        getAllCurrencies();
       } else {
         response = await instance.post(CREATECURRENCY, values);
         showToastSuccess(response.data.message || "Currency created successfully, Kindly reload page");
         onClose();
+        getAllCurrencies();
+
       }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
@@ -107,7 +109,7 @@ const AddCurrency = ({ editable = false, CurrencyData, onClose }) => {
     <>
       <StyledModalHeader>
         <WifiCalling3Icon />
-        <h3>{editable ? "Edit Call Home" : "Add Call Home"}</h3>
+        <h3>{editable ? "Edit Currencies" : "Add Currencies"}</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>

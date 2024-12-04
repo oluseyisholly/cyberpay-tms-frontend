@@ -47,7 +47,6 @@ const View = ({ transactionData }) => {
         
         setLogo(response.data.data.download)
         setBankName(response.data.data.bankname)
-        console.log('hello', logo)
      
     } catch (e) {
       console.error("API call error:", e); // Log the complete error
@@ -62,7 +61,6 @@ useEffect(() => {
     handleAllFilter();
   }
 }, [transactionData]);
-console.log('Full logo URL:', logo ? `${process.env.REACT_APP_BASE_URL}${logo}` : Logo);
 
   return (
     <>

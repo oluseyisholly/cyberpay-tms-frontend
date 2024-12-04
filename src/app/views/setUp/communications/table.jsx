@@ -13,7 +13,7 @@ import {
   DialogActions,
   DialogTitle,
   DialogContent,
-  Button
+  Button,
 } from "@mui/material";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
@@ -23,26 +23,28 @@ import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
 import { GETCOMMS, DELETECOMMS } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
 import apiCall from "app/utils/apiCall";
 import AddComms from "./addComms";
 
-
 export default function CommunicationsTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const [Communications, setCommunications] = useState([])
+  const [Communications, setCommunications] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("");
   const [filteredCommunications, setFilteredCommunications] = useState([]);
-  const [CommsToDelete, setCommsToDelete] = useState(null)
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [CommsToDelete, setCommsToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openAddComms, setOpenAddComms] = useState(false);
   const [openEditComms, setOpenEditComms] = useState(false);
   const [selectedComms, setSelectedComms] = useState(null);
- 
+
   const getCommunications = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -53,9 +55,9 @@ export default function CommunicationsTable() {
       );
       setCommunications(sortedCommunications);
       setFilteredCommunications(sortedCommunications);
-
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all Communicationss";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Communicationss";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
@@ -67,44 +69,42 @@ export default function CommunicationsTable() {
 
   const [totalrecords, setTotalRecords] = useState(0);
 
- 
-
-
- 
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETCOMMS, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETCOMMS, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-      const sortedCommunications =response.data.data.sort(
+      const sortedCommunications = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
-  
+
       setCommunications(sortedCommunications);
       setFilteredCommunications(sortedCommunications);
-      setTotalRecords(response.data.pageInfo.total)
-
-
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get Communications";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get Communications";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  
-  
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange);
   }, [rowsPerPage, searchTerm, dateRange]);
@@ -131,15 +131,15 @@ export default function CommunicationsTable() {
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
-  const generateCSV = (Communications) => {
-    const headers = [
-     "S/N",
-      "Id",
-      "Name",
-      "Key",
-    ];
 
-    const rows = Communications.map((Communications,index) => [
+  const handleGetAllComms = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  };
+
+  const generateCSV = (Communications) => {
+    const headers = ["S/N", "Id", "Name", "Key"];
+
+    const rows = Communications.map((Communications, index) => [
       index + 1,
       Communications.id,
       Communications.name,
@@ -164,7 +164,7 @@ export default function CommunicationsTable() {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "Communications.csv");
   };
- 
+
   const handleDeleteClick = (hostId) => {
     setCommsToDelete(hostId);
     setOpenConfirmDelete(true);
@@ -174,9 +174,10 @@ export default function CommunicationsTable() {
     try {
       await instance.delete(`${DELETECOMMS}/${CommsToDelete}`);
       showToastSuccess("Comms deleted successfully");
-      getCommunications(); // Refresh data after deletion
+      handleGetAllComms();
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete Comms";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete Comms";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -191,41 +192,40 @@ export default function CommunicationsTable() {
     setOpenAddComms(false);
     setOpenEditComms(false);
   };
- 
- 
+
   return (
     <>
       <StyledTableSection1>
         <div>
-            <DateRangeFilter
-              maxWidth={"250px"}
-              value={dateRange}
-              handleChange={handleDateRangeFilter}
-            />
+          {/* <DateRangeFilter
+            maxWidth={"250px"}
+            value={dateRange}
+            handleChange={handleDateRangeFilter}
+          /> */}
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
               handleSearch(e.target.value);
             }}
           />
+          {/* <CustomButton
+            color={"primary"}
+            text={"download csv"}
+            onClick={() => generateCSV(filteredCommunications)}
+          /> */}
+
           <CustomButton
-          color={"primary"}
-          text={"download csv"}
-          onClick={() => generateCSV(filteredCommunications)}
-        />
-        
-        <CustomButton
-          color={"primary"}
-          text={"ADD Communications"}
-          onClick={() => setOpenAddComms(true)}
-        />
+            color={"primary"}
+            text={"ADD Communications"}
+            onClick={() => setOpenAddComms(true)}
+          />
         </div>
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable style={{ width: "1400px" }}>
           <TableHead>
             <TableRow>
-            <TableCell align="left">N</TableCell>
+              <TableCell align="left">N</TableCell>
               <TableCell align="left">Comms. Type</TableCell>
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">UserName</TableCell>
@@ -238,26 +238,27 @@ export default function CommunicationsTable() {
               <TableCell align="left">Created at</TableCell>
               <TableCell align="left">Added by</TableCell>
               <TableCell width={"20px"}></TableCell>
-              
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
-              <TableCell colSpan={8} align="center">
-                <CircularProgress />
-              </TableCell>
-            </TableRow>
-          ) : Communications.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={8} align="center">
-                No data to show
-              </TableCell>
-            </TableRow>
+                <TableCell colSpan={8} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : Communications.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
             ) : (
-            filteredCommunications.map((Communication, index) => (
+              filteredCommunications.map((Communication, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
+                  </TableCell>
                   <TableCell align="left">{Communication.commstype}</TableCell>
                   <TableCell align="left">{Communication.name}</TableCell>
                   <TableCell align="left">{Communication.username}</TableCell>
@@ -265,12 +266,14 @@ export default function CommunicationsTable() {
                   <TableCell align="left">{Communication.ip}</TableCell>
                   <TableCell align="left">{Communication.port}</TableCell>
                   <TableCell align="left">{Communication.ipmode}</TableCell>
-              <TableCell align="left">{Communication.apn}</TableCell>
-              <TableCell align="left">{Communication.remarks}</TableCell>
-              <TableCell align="left">{Communication.datecreated}</TableCell>
-              <TableCell align="left">{Communication.addedby}</TableCell>
-             
-              <TableCell
+                  <TableCell align="left">{Communication.apn}</TableCell>
+                  <TableCell align="left">{Communication.remarks}</TableCell>
+                  <TableCell align="left">
+                    {Communication.datecreated}
+                  </TableCell>
+                  <TableCell align="left">{Communication.addedby}</TableCell>
+
+                  <TableCell
                     sx={{
                       display: "flex",
                       alignItems: "center",
@@ -279,46 +282,59 @@ export default function CommunicationsTable() {
                     align="right"
                   >
                     <IconButton onClick={() => handleEditComms(Communication)}>
-                    <Icon color="primary" fontSize="medium">
+                      <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
-                    <IconButton onClick={() => handleDeleteClick(Communication.id)}>
+                    <IconButton
+                      onClick={() => handleDeleteClick(Communication.id)}
+                    >
                       <Icon color="error" fontSize="medium">
                         {"delete"}
                       </Icon>
                     </IconButton>
                   </TableCell>
                 </TableRow>
-             ))
-            ) 
-            }
+              ))
+            )}
           </TableBody>
         </StyledTable>
 
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
       <CustomModal
         isModalOpen={openAddComms}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddComms onClose={handleCloseModal} />}
+        children={
+          <AddComms
+            onClose={handleCloseModal}
+            handleGetAllComms={handleGetAllComms}
+          />
+        }
       />
       <CustomModal
         isModalOpen={openEditComms}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={< AddComms editable={true} CommsData={selectedComms} onClose={handleCloseModal} />}
-        />
+        children={
+          <AddComms
+            editable={true}
+            CommsData={selectedComms}
+            onClose={handleCloseModal}
+            handleGetAllComms={handleGetAllComms}
+          />
+        }
+      />
       <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}
@@ -337,7 +353,6 @@ export default function CommunicationsTable() {
           </Button>
         </DialogActions>
       </Dialog>
-   
     </>
   );
 }

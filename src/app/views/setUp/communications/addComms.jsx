@@ -56,11 +56,10 @@ const validationSchema = Yup.object().shape({
 //   </MenuItem>
 // ));
 
-const AddComms = ({ editable = false, CommsData, onClose }) => {
+const AddComms = ({ editable = false, CommsData, onClose,handleGetAllComms }) => {
   const [loading , setLoading] = useState(false)
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true); 
-    console.log("Form submitted with values:", values); // Debug line
 
     try {
       const instance = apiCall({ useFormData: false });
@@ -69,10 +68,13 @@ const AddComms = ({ editable = false, CommsData, onClose }) => {
         response = await instance.patch(`${EDITCOMMS}/${CommsData.id}`, values); 
         showToastSuccess(response.data.message || "Comms updated successfully, Kindly reload page");
         onClose();
+        handleGetAllComms();
+
       } else {
         response = await instance.post(CREATECOMMS, values);
         showToastSuccess(response.data.message || "Comms created successfully, Kindly reload page");
         onClose();
+        handleGetAllComms();
       }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
@@ -121,7 +123,7 @@ const AddComms = ({ editable = false, CommsData, onClose }) => {
     <>
       <StyledModalHeader>
         <WifiCalling3Icon />
-        <h3>{editable ? "Edit Call Home" : "Add Call Home"}</h3>
+        <h3>{editable ? "Edit Communications" : "Add Communications"}</h3>
       </StyledModalHeader>
 
       <FormikProvider value={formik}>

@@ -9,9 +9,10 @@ import CustomSelectInput from "app/components/CustomSelectInput";
 import apiCall from "app/utils/apiCall";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
-import { CREATEPROFILE, EDITPROFILE, GETBANK, GETCOMMS, GETCURRENCY, GETRECEIPT, GETCALLHOME, GETLOGO, GETPROFILE, GETKEYS} from "app/auth/Constants";
+import { CREATEPROFILE, EDITPROFILE, GETBANK, GETCOMMS, GETCURRENCY, GETRECEIPT, GETCALLHOME, GETLOGO, GETKEYS, GETHOST} from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
 import { useProfile } from "app/contexts/ProfileContext";
+import { errorResolver } from "app/utils/utils";
 
 
 const StyledFormBody = styled("div")(() => ({
@@ -38,9 +39,9 @@ const validationSchema = Yup.object().shape({
   switchkeyid: Yup.string().required("required"),
   currencyid: Yup.string().required("required"),
   bankid: Yup.string().required("required"),
-  transactiontypesarray: Yup.string().required("required"),
-  hostarray: Yup.string().required("required"),
-  remarks: Yup.string().required("required"),
+  // transactiontypesarray: Yup.string().required("required"),
+  // hostarray: Yup.string().required("required"),
+  // remarks: Yup.string().required("required"),
   host2id: Yup.string().required("required"),
   fswitchkeyid: Yup.string().required("required"),
   rlogoid: Yup.string().required("required"),
@@ -52,7 +53,7 @@ const validationSchema = Yup.object().shape({
 });
 
 
-const AddProfile = ({ editable = false, ProfileData, onClose }) => {
+const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh }) => {
   const [loading, setLoading] = useState(false);
   const [currency, setCurrency] = useState([])
   const [bank, setBank] = useState([]);
@@ -180,7 +181,7 @@ const AddProfile = ({ editable = false, ProfileData, onClose }) => {
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETPROFILE);
+        const response = await instance.get(GETHOST);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -274,15 +275,17 @@ const AddProfile = ({ editable = false, ProfileData, onClose }) => {
         response = await instance.patch(`${EDITPROFILE}${ProfileData.id}`, values); // 
         showToastSuccess(response.data.message || "Profile updated successfully");
         onClose();
+        handleTableRefresh();
+
      
       } else {
         response = await instance.post(CREATEPROFILE, values);
         showToastSuccess(response.data.message || "Profile created successfully");
         onClose();
+        handleTableRefresh();
       }
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Operation failed";
-      showToastError(errorMessage);
+      showToastError(errorResolver(error))
     } finally {
       setLoading(false); // Reset loading state
       setSubmitting(false); // Reset form submitting state
@@ -355,26 +358,27 @@ const AddProfile = ({ editable = false, ProfileData, onClose }) => {
             label=" Name"
           />
           <Field name="bankid" as={CustomSelectInput} options={BankOptions} label="Bank" />
-          <Field name="commsid" as={CustomSelectInput} options={CommsOptions} label="Comms" />
+          <Field name="commsid" as={CustomSelectInput} options={CommsOptions} label="Communications" />
           <Field name="callhomeid" as={CustomSelectInput} options={CallHomeOptions} label="Call Home" />
           <Field name="receiptid" as={CustomSelectInput} options={ReceiptOptions} label="Receipt" />
           <Field name="currencyid" as={CustomSelectInput} options={currencyOptions} label="Currency" />
-          <Field name="rlogoid" as={CustomSelectInput} options={LogoOptions} label="Logo R" />
-          <Field name="blogoid" as={CustomSelectInput} options={BLogoOptions} label="Logo B" />
-          <Field name="hostid" as={CustomSelectInput} options={HostsOptions} label="Host" />
-          <Field name="host2id" as={CustomSelectInput} options={Hosts2Options} label="Host 2" />
-          <Field name="switchkeyid" as={CustomSelectInput} options={HostKeysOptions} label="Switch Key" />
-          <Field name="fswitchkeyid" as={CustomSelectInput} options={HostKeysOptions} label="F Switch Key" />
-          <Field name="transactiontypesarray" as={CustomSelectInput} options={transactionArrayOptions} label="Transaction Type" />
-          <Field name="hostarray" as={CustomSelectInput} options={hostArrayOptions} label="Host Array" />
+          <Field name="rlogoid" as={CustomSelectInput} options={LogoOptions} label="Reciept Logo" />
+          <Field name="blogoid" as={CustomSelectInput} options={BLogoOptions} label="Background Logo" />
+          <Field name="hostid" as={CustomSelectInput} options={HostsOptions} label="EMV Host" />
+          <Field name="host2id" as={CustomSelectInput} options={Hosts2Options} label="USSD Host" />
+          <Field name="switchkeyid" as={CustomSelectInput} options={HostKeysOptions} label="EMV HOST Key" />
+          <Field name="fswitchkeyid" as={CustomSelectInput} options={HostKeysOptions} label="USSD Switch Key" />
+          {/* <Field name="transactiontypesarray" as={CustomSelectInput} options={transactionArrayOptions} label="Transaction Type" /> */}
+          {/* <Field name="hostarray" as={CustomSelectInput} options={hostArrayOptions} label="Host Array" /> */}
           <Field name="vas" as={CustomSelectInput} options={vasArrayOptions} label="VAS" />
-          <Field name="tmspay" as={CustomSelectInput} options={tmspayArrayOptions} label="TMS pay" />
-          <Field name="cardschemekeytypes" as={CustomSelectInput} options={cardSchemeKeyOptions} label="Card Scheme Key" />
+          <Field name="tmspay" as={CustomSelectInput} options={tmspayArrayOptions} label="TMS PAY" />
+          <Field name="cardschemekeytypes" as={CustomSelectInput} options={cardSchemeKeyOptions} label="Card Type" />
           <Field
             name="remarks"
             type="text"
             as={CustomFormInput}
             label="Remarks"
+            asterisk={false}
           />
 
         </StyledFormBody>

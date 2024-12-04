@@ -95,6 +95,7 @@ export default function ProfileTable() {
     }
   };
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+    if(!dateRange ) return
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
@@ -129,6 +130,11 @@ export default function ProfileTable() {
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage, searchTerm, dateRange]);
+
+  const handleTableRefresh = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+
+  }
   
   
   const handleChangePage = async (_, newPage) => {
@@ -175,7 +181,6 @@ export default function ProfileTable() {
   const handleCloseModal = () => {
     setOpenAddProfile(false);
     setOpenEditProfile(false);
-    
   };
 
   return (
@@ -191,17 +196,17 @@ export default function ProfileTable() {
         }}
         width="100%"
       >
-        <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
-        />
+        /> */}
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-        <CustomButton color={"primary"} text={"download csv"} />
+        {/* <CustomButton color={"primary"} text={"download csv"} /> */}
         <CustomButton
           color={"primary"}
           text={"Add Profile"}
@@ -279,13 +284,13 @@ export default function ProfileTable() {
       <CustomModal
         isModalOpen={openAddProfile}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddProfile onClose={handleCloseModal} />}
+        children={<AddProfile onClose={handleCloseModal}   handleTableRefresh= {handleTableRefresh} />}
       />
 
       <CustomModal
         isModalOpen={openEditProfile}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddProfile editable={true} ProfileData={selectedProfile} onClose={handleCloseModal} />}
+        children={<AddProfile editable={true} ProfileData={selectedProfile} handleTableRefresh= {handleTableRefresh} onClose={handleCloseModal} />}
       />
       <Dialog
         open={openConfirmDelete}

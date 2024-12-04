@@ -90,6 +90,7 @@ export default function RecieptTable() {
     getReceipts();
   }, []);
   const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+    if(!dateRange ) return
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
@@ -113,7 +114,7 @@ export default function RecieptTable() {
         setTotalRecords(response.data.pageInfo.total)
     } catch (e) {
         const errorMessage =
-            e?.response?.data?.message || "Failed to get R";
+            e?.response?.data?.message || "Failed to get Receipts";
         showToastError(errorMessage);
     } finally {
         setLoading(false);
@@ -147,7 +148,6 @@ export default function RecieptTable() {
   const handleCloseModal = () => {
     setOpenAddReceipt(false);
     setOpenEditReceipt(false);
-    getReceipts();
   };
 
   const handleEditReceipt = (receipt) => {
@@ -178,17 +178,16 @@ export default function RecieptTable() {
     <>
       <StyledTableSection1>
         <div>
-        <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
-        />
+        /> */}
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-          <CustomButton color={"primary"} text={"download csv"} />
         </div>
 
         <CustomButton
@@ -252,7 +251,7 @@ export default function RecieptTable() {
                       </Icon>
                     </IconButton>
                     <IconButton onClick={() => handleDeleteClick(receipt.id)}>
-                      <Icon color="red" fontSize="medium">
+                      <Icon color="error" fontSize="medium">
                         {"delete"}
                       </Icon>
                     </IconButton>
