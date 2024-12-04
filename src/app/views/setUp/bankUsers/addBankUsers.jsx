@@ -57,8 +57,6 @@ const AddBankUser = ({
   const [loading, setLoading] = useState(false);
   const [banks, setBanks] = useState([]);
 
-  console.log(bankUserData?.approved !== verifyData?.false || !editable);
-  console.log(loading);
 
   const GetBanks = async () => {
     setLoading(true);
