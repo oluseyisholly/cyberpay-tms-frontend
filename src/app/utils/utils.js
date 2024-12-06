@@ -127,7 +127,7 @@ export function extractErrorValues(errors) {
 
 export const mapOptions = (data, labelField, valueField = null) =>
   data.map((option) => (
-    <MenuItem key={option.id} value={option[valueField || labelField]}>
+    <MenuItem key={option.id} value={String(option[valueField || labelField])}>
       {option[labelField]}
     </MenuItem>
   ));

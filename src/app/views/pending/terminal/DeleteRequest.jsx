@@ -22,9 +22,16 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { GETDELETEREQUESTTERMINAL, DELETETERMINALREJECT,  DELETETERMINALACCEPT}  from "app/auth/Constants";
+import {
+  GETDELETEREQUESTTERMINAL,
+  DELETETERMINALREJECT,
+  DELETETERMINALACCEPT,
+} from "app/auth/Constants";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
+import { Visibility } from "@mui/icons-material";
+import View from "./view";
+import CustomModal from "app/components/CustomModal";
 
 export default function DeleteRequest() {
   const [page, setPage] = useState(0);
@@ -33,7 +40,7 @@ export default function DeleteRequest() {
   const [Terminal, setTerminal] = useState([]);
   const [hostToAccept, setHostToAccept] = useState(null);
   const [hostToReject, setHostToReject] = useState(null);
- 
+
   const [openConfirmAccept, setOpenConfirmAccept] = useState(false);
   const [openConfirmReject, setOpenConfirmReject] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -41,34 +48,39 @@ export default function DeleteRequest() {
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
   const [filteredTerminal, setFilteredTerminal] = useState([]);
+  const [selectedTerminal, setSelectedTerminal] = useState(null); // State to store selected Terminal data
+  const [openViewTerminal, setOpenViewTerminal] = useState(false);
 
-  
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETDELETEREQUESTTERMINAL, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1,
-            },
-        });
+      const response = await instance.get(GETDELETEREQUESTTERMINAL, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1,
+        },
+      });
 
-      const sortedTerminal =response.data.data.sort(
+      const sortedTerminal = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
-  
+
       setTerminal(sortedTerminal);
       setFilteredTerminal(sortedTerminal);
-      setTotalRecords(response.data.pageInfo.total)
-
-
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get Terminal";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get Terminal";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -79,7 +91,6 @@ export default function DeleteRequest() {
     handleAllFilter(rowsPerPage, searchTerm, dateRange);
   }, [rowsPerPage, searchTerm, dateRange]);
 
- 
   const handleSearch = (term) => {
     setSearchTerm(term);
     handleAllFilter(rowsPerPage, term, dateRange);
@@ -102,15 +113,8 @@ export default function DeleteRequest() {
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
 
-  
-  const handleAcceptClick = (hostId) => {
-    setHostToAccept(hostId);
-    setOpenConfirmAccept(true);
-  };
-
-  const handleRejectClick = (hostId) => {
-    setHostToReject(hostId);
-    setOpenConfirmReject(true);
+  const handleGetAllTerminal = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   };
 
 
@@ -142,57 +146,50 @@ export default function DeleteRequest() {
       setHostToReject(null);
     }
   };
- 
+
+  const openViewModal = (data) => {
+    setSelectedTerminal(data);
+    setOpenViewTerminal(true);
+  };
+
   return (
     <>
-      <StyledTableSection1> 
-      <h1>Delete Request Terminal</h1>
+      <StyledTableSection1>
+        <h1>Delete Request Terminal</h1>
 
-      <div>
-            <DateRangeFilter
-              maxWidth={"250px"}
-              value={dateRange}
-              handleChange={handleDateRangeFilter}
-            />
+        <div>
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
               handleSearch(e.target.value);
             }}
           />
-          
         </div>
-
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{ width: "1400px" }}>
+        <StyledTable style={{ width: "100%" }}>
           <TableHead>
             <TableRow>
-              <TableCell align="left">N</TableCell>
+              <TableCell align="left">SN</TableCell>
               <TableCell align="left">Merchant Name</TableCell>
               <TableCell align="left">Serial</TableCell>
               <TableCell align="left">Terminal ID</TableCell>
               <TableCell align="left">Merchant ID</TableCell>
-              <TableCell align="left">Manufacturer</TableCell>
-              <TableCell align="left">Model</TableCell>
-              <TableCell align="left">Profile ID</TableCell>
+              
               <TableCell align="left">Added by</TableCell>
-              <TableCell align="left">Merchant Address</TableCell>
-              <TableCell align="left">Local Govt</TableCell>
               <TableCell>Actions</TableCell>
-              <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : Terminal.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
@@ -206,14 +203,7 @@ export default function DeleteRequest() {
                   <TableCell align="left">{Terminal.serialnumber}</TableCell>
                   <TableCell align="left">{Terminal.tid}</TableCell>
                   <TableCell align="left">{Terminal.mid}</TableCell>
-                  <TableCell align="left">
-                    {Terminal.terminalmanufacturer}
-                  </TableCell>
-                  <TableCell align="left">{Terminal.terminalmodel}</TableCell>
-                  <TableCell align="left">{Terminal.profileid}</TableCell>
                   <TableCell align="left">{Terminal.addedby}</TableCell>
-                  <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-                  <TableCell align="left">{Terminal.lga}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -222,18 +212,8 @@ export default function DeleteRequest() {
                     }}
                     align="right"
                   >
-                   
-                   <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                    <Button style={{background: 'green', color: 'white'}}>
-                        Accept
-                      </Button>
-                    </IconButton>
-                    <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Button color="warning"               variant="contained"
-                      >
-                        Reject
-                      </Button>
-                      
+                    <IconButton onClick={() => openViewModal(Terminal)}>
+                      <Visibility />
                     </IconButton>
                   </TableCell>
                 </TableRow>
@@ -255,13 +235,28 @@ export default function DeleteRequest() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
-     
+
+      <CustomModal
+        isModalOpen={openViewTerminal}
+        onCancel={() => setOpenViewTerminal(false)}
+        children={
+          <View
+            terminalData={selectedTerminal}
+            onClose={() => setOpenViewTerminal(false)}
+            getTerminals={handleGetAllTerminal}
+            type="delete"
+          />
+        }
+      />
+
       <Dialog
         open={openConfirmAccept}
         onClose={() => setOpenConfirmAccept(false)}
         aria-labelledby="confirm-accept-dialog"
       >
-        <DialogTitle id="confirm-accept-dialog">Confirm Delete Acceptance</DialogTitle>
+        <DialogTitle id="confirm-accept-dialog">
+          Confirm Delete Acceptance
+        </DialogTitle>
         <DialogContent>
           Are you sure you want to accept the delete of this terminal?
         </DialogContent>
@@ -279,7 +274,9 @@ export default function DeleteRequest() {
         onClose={() => setOpenConfirmReject(false)}
         aria-labelledby="confirm-reject-dialog"
       >
-        <DialogTitle id="confirm-reject-dialog">Confirm Delte Rejection</DialogTitle>
+        <DialogTitle id="confirm-reject-dialog">
+          Confirm Delte Rejection
+        </DialogTitle>
         <DialogContent>
           Are you sure you want to reject the delet of this terminal?
         </DialogContent>
