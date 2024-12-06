@@ -1,28 +1,40 @@
-import {MenuItem, styled } from "@mui/material";
-import { Field, FormikProvider, useFormik, } from "formik";
+import { MenuItem, styled } from "@mui/material";
+import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import React,{useState,useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import ImageIcon from "@mui/icons-material/Image";
 import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
 import apiCall from "app/utils/apiCall";
 import apiCall2 from "app/utils/apiCall2";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
-import { CREATEPROFILE, EDITPROFILE, GETBANK, GETCOMMS, GETCURRENCY, GETRECEIPT, GETCALLHOME, GETLOGO, GETKEYS, GETHOST} from "app/auth/Constants";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
+import {
+  CREATEPROFILE,
+  EDITPROFILE,
+  GETBANK,
+  GETCOMMS,
+  GETCURRENCY,
+  GETRECEIPT,
+  GETCALLHOME,
+  GETLOGO,
+  GETKEYS,
+  GETHOST,
+} from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
 import { useProfile } from "app/contexts/ProfileContext";
-import { errorResolver } from "app/utils/utils";
-
+import { errorResolver, mapOptions } from "app/utils/utils";
 
 const StyledFormBody = styled("div")(() => ({
-    display: "grid",
-    gap: "10px",
-    columnGap: "30px",
-    gridTemplateColumns: "repeat(2, 1fr)",
-    marginBlock: "30px",
-  
-  }));
+  display: "grid",
+  gap: "10px",
+  columnGap: "30px",
+  gridTemplateColumns: "repeat(2, 1fr)",
+  marginBlock: "30px",
+}));
 
 const StyledButtonWrapper = styled("div")(() => ({
   display: "flex",
@@ -49,15 +61,18 @@ const validationSchema = Yup.object().shape({
   vas: Yup.string().required("required"),
   tmspay: Yup.string().required("required"),
   cardschemekeytypes: Yup.string().required("required"),
-
 });
 
-
-const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh }) => {
+const AddProfile = ({
+  editable = false,
+  ProfileData,
+  onClose,
+  handleTableRefresh,
+}) => {
   const [loading, setLoading] = useState(false);
-  const [currency, setCurrency] = useState([])
+  const [currency, setCurrency] = useState([]);
   const [bank, setBank] = useState([]);
-  const [comms, setComms] = useState([])
+  const [comms, setComms] = useState([]);
   const [receipts, setReceipts] = useState([]);
   const [logos, setLogos] = useState([]);
   const [CallHome, setCallHome] = useState([]);
@@ -66,7 +81,7 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
 
   const formatArray = (array) =>
     array.map((item, index) => ({ id: index, name: item }));
-  
+
   // Existing options arrays formatted as objects
   const transactionTypesArray = formatArray(["N/A"]);
   const hostArray = formatArray(["N/A"]);
@@ -79,12 +94,11 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETCURRENCY);
+      const response = await instance.get(GETCURRENCY);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
-   
 
       setCurrency(sortedCurrency);
     } catch (e) {
@@ -100,12 +114,11 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETCOMMS);
+      const response = await instance.get(GETCOMMS);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
-   
 
       setComms(sortedCurrency);
     } catch (e) {
@@ -121,12 +134,11 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETBANK);
+      const response = await instance.get(GETBANK);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
-   
 
       setBank(sortedCurrency);
     } catch (e) {
@@ -142,7 +154,7 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETRECEIPT);
+      const response = await instance.get(GETRECEIPT);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -156,13 +168,13 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
       setLoading(false);
     }
   };
-  
+
   const GetCallHome = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETCALLHOME);
+      const response = await instance.get(GETCALLHOME);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -181,7 +193,7 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETHOST);
+      const response = await instance.get(GETHOST);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -200,7 +212,7 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETKEYS);
+      const response = await instance.get(GETKEYS);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -219,7 +231,7 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETLOGO);
+      const response = await instance.get(GETLOGO);
 
       const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -233,59 +245,68 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
       setLoading(false);
     }
   };
-  useEffect(()=>{
+  useEffect(() => {
     GetCurrency();
     GetComms();
     GetBanks();
-    GetReceipts()
-    GetCallHome()
+    GetReceipts();
+    GetCallHome();
     GetLogo();
-    GetHosts()
-    GetHostKeys()
-  },[])
-  const mapOptions = (data, labelField) =>
-    data.map((option) => (
-      <MenuItem key={option.id} value={option[labelField]}>
-        {option[labelField]}
-      </MenuItem>
-    ));
-    const currencyOptions = mapOptions(currency, "name");
-   const BankOptions = mapOptions(bank, "name");
-   const CommsOptions = mapOptions(comms, "name");
-   const CallHomeOptions = mapOptions(CallHome, "name");
-   const ReceiptOptions = mapOptions(receipts, "name");
-   const LogoOptions = mapOptions(logos, "bankname");
-   const BLogoOptions = mapOptions(logos, "bankname");
-   const HostsOptions = mapOptions(hosts, "name");
-   const Hosts2Options = mapOptions(hosts, "name");
-   const HostKeysOptions = mapOptions(hostKeys, "name");
-   const transactionArrayOptions = mapOptions(transactionTypesArray, "name");
-   const hostArrayOptions = mapOptions(hostArray, "name");
-   const vasArrayOptions = mapOptions(vasArray, "name");
-   const tmspayArrayOptions = mapOptions(tmspayArray, "name");
-   const cardSchemeKeyOptions = mapOptions(cardSchemeKeyTypes, "name");
+    GetHosts();
+    GetHostKeys();
+  }, []);
+  // const mapOptions = (data, labelField) =>
+  //   data.map((option) => (
+  //     <MenuItem key={option.id} value={option[labelField]}>
+  //       {option[labelField]}
+  //     </MenuItem>
+  //   ));
+  const currencyOptions = mapOptions(currency, "abbreviation", "id");
+  const BankOptions = mapOptions(bank, "name", "id");
+  const CommsOptions = mapOptions(comms, "name", "id");
+  const CallHomeOptions = mapOptions(CallHome, "name", "id");
+  const ReceiptOptions = mapOptions(receipts, "name", "id");
+  const LogoOptions = mapOptions(logos, "bankname", "id");
+  const BLogoOptions = mapOptions(logos, "bankname", "id");
+  const HostsOptions = mapOptions(hosts, "name", "id");
+  const Hosts2Options = mapOptions(hosts, "name", "id");
+  const HostKeysOptions = mapOptions(hostKeys, "name", "id");
+  const transactionArrayOptions = mapOptions(
+    transactionTypesArray,
+    "name",
+    "id"
+  );
+  const hostArrayOptions = mapOptions(hostArray, "name", "id");
+  const vasArrayOptions = mapOptions(vasArray, "name", "id");
+  const tmspayArrayOptions = mapOptions(tmspayArray, "name", "id");
+  const cardSchemeKeyOptions = mapOptions(cardSchemeKeyTypes, "name", "id");
 
   const handleSubmit = async (values, { setSubmitting }) => {
-    setLoading(true); 
+    setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
 
       let response;
       if (editable) {
-        response = await instance.patch(`${EDITPROFILE}${ProfileData.id}`, values); // 
-        showToastSuccess(response.data.message || "Profile updated successfully");
+        response = await instance.patch(
+          `${EDITPROFILE}${ProfileData.id}`,
+          values
+        ); //
+        showToastSuccess(
+          response.data.message || "Profile updated successfully"
+        );
         onClose();
         handleTableRefresh();
-
-     
       } else {
         response = await instance.post(CREATEPROFILE, values);
-        showToastSuccess(response.data.message || "Profile created successfully");
+        showToastSuccess(
+          response.data.message || "Profile created successfully"
+        );
         onClose();
         handleTableRefresh();
       }
     } catch (error) {
-      showToastError(errorResolver(error))
+      showToastError(errorResolver(error));
     } finally {
       setLoading(false); // Reset loading state
       setSubmitting(false); // Reset form submitting state
@@ -293,25 +314,24 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
   };
   const formik = useFormik({
     initialValues: {
-  name: "",
-  commsid: "",
-  callhomeid: "",
-  receiptid: "",
-  hostid: "",
-  switchkeyid: "",
-  currencyid: "",
-  bankid: "",
-  transactiontypesarray: "",
-  hostarray: "",
-  remarks: "",
-  host2id: "",
-  fswitchkeyid: "",
-  rlogoid: "",
-  blogoid: "",
-  vas: "",
-  tmspay: "",
-  cardschemekeytypes: "",
-  
+      name: "",
+      commsid: "",
+      callhomeid: "",
+      receiptid: "",
+      hostid: "",
+      switchkeyid: "",
+      currencyid: "",
+      bankid: "",
+      transactiontypesarray: "",
+      hostarray: "",
+      remarks: "",
+      host2id: "",
+      fswitchkeyid: "",
+      rlogoid: "",
+      blogoid: "",
+      vas: "",
+      tmspay: "",
+      cardschemekeytypes: "",
     },
     onSubmit: handleSubmit,
     validationSchema,
@@ -330,17 +350,16 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
         transactiontypesarray: ProfileData.transactiontypesarray,
         hostarray: ProfileData.hostarray,
         remarks: ProfileData.remarks,
-        host2id:  ProfileData.host2id,
-        fswitchkeyid:  ProfileData.fswitchkeyid,
-        rlogoid:  ProfileData.rlogoid,
-        blogoid:  ProfileData.blogoid,
-        vas:  ProfileData.vas,
-        tmspay:  ProfileData.tmspay,
-        cardschemekeytypes:  ProfileData.cardschemekeytypes,
+        host2id: ProfileData.host2id,
+        fswitchkeyid: ProfileData.fswitchkeyid,
+        rlogoid: ProfileData.rlogoid,
+        blogoid: ProfileData.blogoid,
+        vas: ProfileData.vas,
+        tmspay: ProfileData.tmspay,
+        cardschemekeytypes: ProfileData.cardschemekeytypes,
       });
     }
   }, [editable, ProfileData]);
-
 
   return (
     <>
@@ -351,28 +370,93 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
 
       <FormikProvider value={formik}>
         <StyledFormBody>
+          <Field name="name" type="text" as={CustomFormInput} label=" Name" />
           <Field
-            name="name"
-            type="text"
-            as={CustomFormInput}
-            label=" Name"
+            name="bankid"
+            as={CustomSelectInput}
+            options={BankOptions}
+            label="Bank"
           />
-          <Field name="bankid" as={CustomSelectInput} options={BankOptions} label="Bank" />
-          <Field name="commsid" as={CustomSelectInput} options={CommsOptions} label="Communications" />
-          <Field name="callhomeid" as={CustomSelectInput} options={CallHomeOptions} label="Call Home" />
-          <Field name="receiptid" as={CustomSelectInput} options={ReceiptOptions} label="Receipt" />
-          <Field name="currencyid" as={CustomSelectInput} options={currencyOptions} label="Currency" />
-          <Field name="rlogoid" as={CustomSelectInput} options={LogoOptions} label="Reciept Logo" />
-          <Field name="blogoid" as={CustomSelectInput} options={BLogoOptions} label="Background Logo" />
-          <Field name="hostid" as={CustomSelectInput} options={HostsOptions} label="EMV Host" />
-          <Field name="host2id" as={CustomSelectInput} options={Hosts2Options} label="USSD Host" />
-          <Field name="switchkeyid" as={CustomSelectInput} options={HostKeysOptions} label="EMV HOST Key" />
-          <Field name="fswitchkeyid" as={CustomSelectInput} options={HostKeysOptions} label="USSD Switch Key" />
+          <Field
+            name="commsid"
+            as={CustomSelectInput}
+            options={CommsOptions}
+            label="Communications"
+          />
+          <Field
+            name="callhomeid"
+            as={CustomSelectInput}
+            options={CallHomeOptions}
+            label="Call Home"
+          />
+          <Field
+            name="receiptid"
+            as={CustomSelectInput}
+            options={ReceiptOptions}
+            label="Receipt"
+          />
+          <Field
+            name="currencyid"
+            as={CustomSelectInput}
+            options={currencyOptions}
+            label="Currency"
+          />
+          <Field
+            name="rlogoid"
+            as={CustomSelectInput}
+            options={LogoOptions}
+            label="Reciept Logo"
+          />
+          <Field
+            name="blogoid"
+            as={CustomSelectInput}
+            options={BLogoOptions}
+            label="Background Logo"
+          />
+          <Field
+            name="hostid"
+            as={CustomSelectInput}
+            options={HostsOptions}
+            label="EMV Host"
+          />
+          <Field
+            name="host2id"
+            as={CustomSelectInput}
+            options={Hosts2Options}
+            label="USSD Host"
+          />
+          <Field
+            name="switchkeyid"
+            as={CustomSelectInput}
+            options={HostKeysOptions}
+            label="EMV HOST Key"
+          />
+          <Field
+            name="fswitchkeyid"
+            as={CustomSelectInput}
+            options={HostKeysOptions}
+            label="USSD Switch Key"
+          />
           {/* <Field name="transactiontypesarray" as={CustomSelectInput} options={transactionArrayOptions} label="Transaction Type" /> */}
           {/* <Field name="hostarray" as={CustomSelectInput} options={hostArrayOptions} label="Host Array" /> */}
-          <Field name="vas" as={CustomSelectInput} options={vasArrayOptions} label="VAS" />
-          <Field name="tmspay" as={CustomSelectInput} options={tmspayArrayOptions} label="TMS PAY" />
-          <Field name="cardschemekeytypes" as={CustomSelectInput} options={cardSchemeKeyOptions} label="Card Type" />
+          <Field
+            name="vas"
+            as={CustomSelectInput}
+            options={vasArrayOptions}
+            label="VAS"
+          />
+          <Field
+            name="tmspay"
+            as={CustomSelectInput}
+            options={tmspayArrayOptions}
+            label="TMS PAY"
+          />
+          <Field
+            name="cardschemekeytypes"
+            as={CustomSelectInput}
+            options={cardSchemeKeyOptions}
+            label="Card Type"
+          />
           <Field
             name="remarks"
             type="text"
@@ -380,21 +464,19 @@ const AddProfile = ({ editable = false, ProfileData, onClose, handleTableRefresh
             label="Remarks"
             asterisk={false}
           />
-
         </StyledFormBody>
         <StyledButtonWrapper>
-        <LoadingButton
-          type="submit"
-          color="primary"
-          loading={loading}
-          variant="contained"
-          sx={{ my: 2 }}
-          onClick={formik.handleSubmit}
-          disabled={loading} // Disable button when loading
-
-        >
-          Submit
-        </LoadingButton>
+          <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={formik.handleSubmit}
+            disabled={loading} // Disable button when loading
+          >
+            Submit
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>

@@ -8,11 +8,12 @@ import {
   TablePagination,
   CircularProgress,
   IconButton,
-  Icon, Dialog,
+  Icon,
+  Dialog,
   DialogContent,
   DialogTitle,
   Button,
-  DialogActions
+  DialogActions,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -20,19 +21,27 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
-import { GETPENDINGTERMINAL, CREATETERMINALACCEPT, CREATETERMINALREJECT } from "app/auth/Constants";
+import {
+  GETPENDINGTERMINAL,
+  CREATETERMINALACCEPT,
+  CREATETERMINALREJECT,
+} from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver";
-
-
+import { Visibility } from "@mui/icons-material";
+import CustomModal from "app/components/CustomModal";
+import View from "./view";
 
 export default function PendingTerminalTable() {
   const [openAddPendingTerminal, setOpenAddPendingTerminal] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-  const [PendingTerminal, setPendingTerminal] = useState([])
+  const [PendingTerminal, setPendingTerminal] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
@@ -41,43 +50,47 @@ export default function PendingTerminalTable() {
   const [hostToReject, setHostToReject] = useState(null);
   const [openConfirmAccept, setOpenConfirmAccept] = useState(false);
   const [openConfirmReject, setOpenConfirmReject] = useState(false);
+  const [openViewTerminal, setOpenViewTerminal] = useState(false);
+  const [selectedTerminal, setSelectedTerminal] = useState(null); // State to store selected Terminal data
 
   const [totalrecords, setTotalRecords] = useState(0);
 
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETPENDINGTERMINAL, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETPENDINGTERMINAL, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-      const sortedPendingTerminal =response.data.data.sort(
+      const sortedPendingTerminal = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
-  
+
       setPendingTerminal(sortedPendingTerminal);
       setFilteredPendingTerminal(sortedPendingTerminal);
-      setTotalRecords(response.data.pageInfo.total)
-
-
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get PendingTerminal";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get PendingTerminal";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  
-  
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange);
   }, [rowsPerPage, searchTerm, dateRange]);
@@ -90,6 +103,10 @@ export default function PendingTerminalTable() {
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range);
+  };
+
+  const handleGetAllTerminal = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   };
 
   const handleChangePage = (_, newPage) => {
@@ -105,14 +122,9 @@ export default function PendingTerminalTable() {
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
   const generateCSV = (PendingTerminal) => {
-    const headers = [
-     "S/N",
-      "Id",
-      "Name",
-      "Key",
-    ];
+    const headers = ["S/N", "Id", "Name", "Key"];
 
-    const rows = PendingTerminal.map((PendingTerminal,index) => [
+    const rows = PendingTerminal.map((PendingTerminal, index) => [
       index + 1,
       PendingTerminal.id,
       PendingTerminal.name,
@@ -127,7 +139,6 @@ export default function PendingTerminalTable() {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "PendingTerminal.csv");
   };
- 
 
   const handleAcceptClick = (hostId) => {
     setHostToAccept(hostId);
@@ -137,6 +148,12 @@ export default function PendingTerminalTable() {
     setHostToReject(hostId);
     setOpenConfirmReject(true);
   };
+
+  const openViewModal = (data) => {
+    setSelectedTerminal(data);
+    setOpenViewTerminal(true);
+  };
+
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
@@ -168,24 +185,14 @@ export default function PendingTerminalTable() {
   return (
     <>
       <StyledTableSection1>
-      <h1>Pending Terminal</h1>
+        <h1>Pending Terminal</h1>
         <div>
-            <DateRangeFilter
-              maxWidth={"250px"}
-              value={dateRange}
-              handleChange={handleDateRangeFilter}
-            />
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
               handleSearch(e.target.value);
             }}
           />
-          <CustomButton
-          color={"primary"}
-          text={"download csv"}
-          onClick={() => generateCSV(filteredPendingTerminal)}
-        />
         </div>
         {/* <CustomButton
           color={"primary"}
@@ -194,7 +201,7 @@ export default function PendingTerminalTable() {
         /> */}
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{ width: "1400px" }}>
+        <StyledTable style={{ width: "100%" }}>
           <TableHead>
             <TableRow>
               <TableCell align="left">N</TableCell>
@@ -202,12 +209,7 @@ export default function PendingTerminalTable() {
               <TableCell align="left">Serial</TableCell>
               <TableCell align="left">Terminal ID</TableCell>
               <TableCell align="left">Merchant ID</TableCell>
-              <TableCell align="left">Manufacturer</TableCell>
-              <TableCell align="left">Model</TableCell>
-              <TableCell align="left">Profile ID</TableCell>
               <TableCell align="left">Added by</TableCell>
-              <TableCell align="left">Merchant Address</TableCell>
-              <TableCell align="left">Local Govt</TableCell>
               <TableCell>Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -215,13 +217,13 @@ export default function PendingTerminalTable() {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : PendingTerminal.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
@@ -235,14 +237,7 @@ export default function PendingTerminalTable() {
                   <TableCell align="left">{Terminal.serialnumber}</TableCell>
                   <TableCell align="left">{Terminal.tid}</TableCell>
                   <TableCell align="left">{Terminal.mid}</TableCell>
-                  <TableCell align="left">
-                    {Terminal.terminalmanufacturer}
-                  </TableCell>
-                  <TableCell align="left">{Terminal.terminalmodel}</TableCell>
-                  <TableCell align="left">{Terminal.profileid}</TableCell>
                   <TableCell align="left">{Terminal.addedby}</TableCell>
-                  <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-                  <TableCell align="left">{Terminal.lga}</TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -251,22 +246,19 @@ export default function PendingTerminalTable() {
                     }}
                     align="right"
                   >
-                   
-                   <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
-                    <Button 
-                    color="success"               variant="contained" 
-                    >
+                    {/* <IconButton onClick={() => handleAcceptClick(Terminal.id)}>
+                      <Button color="success" variant="contained">
                         Accept
                       </Button>
                     </IconButton>
                     <IconButton onClick={() => handleRejectClick(Terminal.id)}>
-                      <Button 
-                      color="warning"               variant="contained">
+                      <Button color="warning" variant="contained">
                         Reject
                       </Button>
-                      
+                    </IconButton> */}
+                    <IconButton onClick={() => openViewModal(Terminal)}>
+                      <Visibility />
                     </IconButton>
-                 
                   </TableCell>
                 </TableRow>
               ))
@@ -287,6 +279,18 @@ export default function PendingTerminalTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+      <CustomModal
+        isModalOpen={openViewTerminal}
+        onCancel={() => setOpenViewTerminal(false)}
+        children={
+          <View
+            terminalData={selectedTerminal}
+            onClose={() => setOpenViewTerminal(false)}
+            getTerminals={handleGetAllTerminal}
+            type={'index'}
+          />
+        }
+      />
       <Dialog
         open={openConfirmAccept}
         onClose={() => setOpenConfirmAccept(false)}

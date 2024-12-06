@@ -1,7 +1,5 @@
-
 import React from "react";
-// import { Stack } from "@mui/material";
-import { Box } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import { Container } from "app/views/styles";
 import PendingTerminalTable from "./table";
@@ -26,10 +24,12 @@ const PendingTerminal = () => {
         />
       </Box>
 
-      <PendingTerminalTable />
-      <EditRequest />
-      <BlockRequest />
-      <DeleteRequest />
+      <Stack spacing={3}>
+        <PendingTerminalTable />
+        <EditRequest />
+        <BlockRequest />
+        <DeleteRequest />
+      </Stack>
 
       {/* <Stack spacing={3}>
       <SimpleCard title="Simple Form">

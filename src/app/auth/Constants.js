@@ -17,6 +17,7 @@ export const MERCHANTLOGIN = '/merchants/login' ;
 export const MERCHANTSVERIFY = '/merchants/verify';
 export const CREATEBANKUSERS = '/users/bank-users';
 export const BANKUSERSVERIFY = '/users/bank-users/verify';
+export const BANKUSERSACTIVATE = '/users/bank-users/activate';
 export const MERCHANTSACTIVATE = '/merchants/activate';
 export const CREATEMERCHANTS = '/merchants'; 
 export const CREATEPROFILE= '/profile'
@@ -104,6 +105,10 @@ export const EDITBROADCAST= `/broadcast`
 export const EDITCOMMS= `/comms`
 export const EDITCURRENCY= `/currency`
 export const EDITCALLHOME= `/CallHome`
+export const EDITMERCHANTS= `/merchants/`
+export const EDITBANKUSER= `/users/bank-users/`
+
+
 
 
 
@@ -127,6 +132,8 @@ export const DELETEBROADCAST= `/broadcast`
 export const DELETECOMMS= `/comms`
 export const DELETECURRENCY= `/currency`
 export const DELETECALLHOME= `/CallHome`
+export const DELETEMERCHANTS= `/merchants/`
+
 
 
 

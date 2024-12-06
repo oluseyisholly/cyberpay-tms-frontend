@@ -19,23 +19,38 @@ import CustomModal from "app/components/CustomModal";
 import AddMerchant from "./add";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { GETMERCHANTS, MERCHANTSACTIVATE } from "app/auth/Constants";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
-import { CheckCircle } from "@mui/icons-material";
+import {
+  GETMERCHANTS,
+  MERCHANTSACTIVATE,
+  DELETEMERCHANTS,
+} from "app/auth/Constants";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import { CheckCircle, Visibility } from "@mui/icons-material";
+import { errorResolver } from "app/utils/utils";
+import View from "./view";
+import VerificationStatus from "app/views/status";
+import DialogModal from "app/components/DialogModal";
 
 export default function MerchantTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddMerchant, setOpenAddMerchant] = useState(false);
+  const [openViewMerchant, setOpenViewMerchant] = useState(false);
   const [openEditMerchant, setOpenEditMerchant] = useState(false);
   const [loading, setLoading] = useState(false);
   const [merchants, setMerchants] = useState([]);
+  const [merchantData, setMerchantData] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalRecords, setTotalRecords] = useState(0);
+  const [merchantToDelete, setMerchantToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
   // Loading state for each merchant
-  const [loadingMerchantIds, setLoadingMerchantIds] = useState([]);
 
   const getMerchants = async (per_page, searchQuery, dateRange, page = 0) => {
     setLoading(true);
@@ -73,6 +88,10 @@ export default function MerchantTable() {
     getMerchants(rowsPerPage, term, dateRange);
   };
 
+  const handleGetAllMerchant = () => {
+    getMerchants(rowsPerPage, searchTerm, dateRange, page);
+  };
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     getMerchants(rowsPerPage, searchTerm, range);
@@ -95,60 +114,53 @@ export default function MerchantTable() {
     getMerchants();
   };
 
-  const ActivateMerchant = async (merchantId, action, email, username) => {
+  const handleDeleteClick = (logoId) => {
+    setMerchantToDelete(logoId);
+    setOpenConfirmDelete(true);
+  };
+
+  const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
-    setLoadingMerchantIds((prev) => [...prev, merchantId]);
-  
     try {
-      const response = await instance.post(MERCHANTSACTIVATE, {
-        id: merchantId,
-        active: action,
-        email,
-        username,
-      });
-  
-      if (response.status === 200 || response.status === 201) {
-        if (action) {
-          // This means you are activating the merchant
-          showToastSuccess("Merchant verifying request sent successfully");
-        } else {
-          // This means you are blocking the merchant
-          showToastSuccess("Merchant block request sent successfully");
-        }
-  
-        // Only refresh the merchant list if activating
-        if (action) {
-          getMerchants(rowsPerPage, searchTerm, dateRange);
-        }
-      }
+      await instance.delete(`${DELETEMERCHANTS}${merchantToDelete}`);
+      showToastSuccess("Merchant deleted successfully");
+      handleGetAllMerchant(); // Refresh data after deletion
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to change merchant status";
+        e?.response?.data?.message || "Failed to delete Merchant";
       showToastError(errorMessage);
     } finally {
-      setLoadingMerchantIds((prev) =>
-        prev.filter((id) => id !== merchantId)
-      );
+      setOpenConfirmDelete(false);
+      setMerchantToDelete(null);
     }
   };
-  
+
+  const openViewModal = (data) => {
+    setMerchantData(data);
+    setOpenViewMerchant(true);
+  };
+
+  const handleEditMerchants = (merchant) => {
+    setMerchantData(merchant);
+    setOpenEditMerchant(true);
+  };
 
   return (
     <>
       <StyledTableSection1>
         <div>
-          <DateRangeFilter
+          {/* <DateRangeFilter
             maxWidth={"250px"}
             value={dateRange}
             handleChange={handleDateRangeFilter}
-          />
+          /> */}
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
               handleSearch(e.target.value);
             }}
           />
-          <CustomButton color={"primary"} text={"download csv"} />
+          {/* <CustomButton color={"primary"} text={"download csv"} /> */}
         </div>
         <CustomButton
           color={"primary"}
@@ -160,7 +172,7 @@ export default function MerchantTable() {
         <StyledTable style={{ width: "1400px" }}>
           <TableHead>
             <TableRow>
-              <TableCell align="left">N</TableCell>
+              <TableCell align="left">SN</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>
@@ -168,7 +180,8 @@ export default function MerchantTable() {
               <TableCell align="left">NIN</TableCell>
               <TableCell align="left">BVN</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
-              <TableCell align="left">Status</TableCell>
+              <TableCell align="left">Verfication Status</TableCell>
+              <TableCell align="left">Blocked Status</TableCell>
               <TableCell align="left">Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -186,29 +199,31 @@ export default function MerchantTable() {
                   <TableCell align="left">{merchant.nin}</TableCell>
                   <TableCell align="left">{merchant.bvn}</TableCell>
                   <TableCell align="left">{merchant.merchantid}</TableCell>
-                  <TableCell align="left">{merchant.status}</TableCell>
                   <TableCell align="left">
-                    <IconButton
-                      onClick={() =>
-                        ActivateMerchant(
-                          merchant.id,
-                          !merchant.active, // Negate the current status for toggling
-                          merchant.email,
-                          merchant.username
-                        )
-                      }
-                      disabled={loadingMerchantIds.includes(merchant.id)}
-                    >
-                      {loadingMerchantIds.includes(merchant.id) ? (
-                        <CircularProgress size={24} />
-                      ) : merchant.active ? (
-                        <CustomButton color="error" text="Block" />
-                      ) : (
-                        <CustomButton color="primary" text="Activate" />
-                      )}
-                    </IconButton>
+                    <VerificationStatus value={merchant.status} />{" "}
                   </TableCell>
                   <TableCell
+                    sx={{ color: merchant.active ? "red" : "grey" }}
+                    align="left"
+                  >
+                    {merchant.active ? "active" : "Inactive"}
+                  </TableCell>
+                  <TableCell align="left">
+                    <IconButton onClick={() => openViewModal(merchant)}>
+                      <Visibility />
+                    </IconButton>
+                    <IconButton onClick={() => handleEditMerchants(merchant)}>
+                      <Icon color="primary" fontSize="medium">
+                        {"edit"}
+                      </Icon>
+                    </IconButton>
+                    <IconButton onClick={() => handleDeleteClick(merchant.id)}>
+                      <Icon color="error" fontSize="medium">
+                        {"delete"}
+                      </Icon>
+                    </IconButton>
+                  </TableCell>
+                  {/* <TableCell
                     sx={{
                       display: "flex",
                       alignItems: "center",
@@ -216,8 +231,8 @@ export default function MerchantTable() {
                     }}
                     align="right"
                   >
-                    {/* Optional additional action buttons */}
-                  </TableCell>
+                  </TableCell> */}
+                  <TableCell align=""></TableCell>
                 </TableRow>
               ))}
           </TableBody>
@@ -241,13 +256,46 @@ export default function MerchantTable() {
         isModalOpen={openAddMerchant}
         modalWidth={"700px"}
         onCancel={() => setOpenAddMerchant(false)}
-        children={<AddMerchant />}
+        children={
+          <AddMerchant
+            onClose={handleCloseModal}
+            handleGetAllMerchant={handleGetAllMerchant}
+          />
+        }
       />
       <CustomModal
         isModalOpen={openEditMerchant}
         modalWidth={"700px"}
         onCancel={() => setOpenEditMerchant(false)}
-        children={<AddMerchant onClose={handleCloseModal} />}
+        children={
+          <AddMerchant
+            handleGetAllMerchant={handleGetAllMerchant}
+            editable={true}
+            onClose={handleCloseModal}
+            merchantData={merchantData}
+          />
+        }
+      />
+
+      <CustomModal
+        isModalOpen={openViewMerchant}
+        onCancel={() => setOpenViewMerchant(false)}
+        children={
+          <View
+            merchantData={merchantData}
+            onClose={() => setOpenViewMerchant(false)}
+            getMerchants={handleGetAllMerchant}
+          />
+        }
+      />
+
+      <DialogModal
+        open={openConfirmDelete}
+        onClose={() => setOpenConfirmDelete(false)}
+        title={"Confirm Delete"}
+        content={"Are you sure you want to delete this Merchant?"}
+        handleCancel={() => setOpenConfirmDelete(false)}
+        handleConfirmDelete={handleConfirmDelete}
       />
     </>
   );

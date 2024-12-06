@@ -125,9 +125,9 @@ export function extractErrorValues(errors) {
   return extractedValues;
 }
 
-export const mapOptions = (data, labelField) =>
+export const mapOptions = (data, labelField, valueField = null) =>
   data.map((option) => (
-    <MenuItem key={option.id} value={option[labelField]}>
+    <MenuItem key={option.id} value={String(option[valueField || labelField])}>
       {option[labelField]}
     </MenuItem>
   ));
@@ -145,8 +145,8 @@ export function errorResolver(error) {
 }
 
 export function seperateDateTime(isoString, mode = "date") {
+  if(!isoString) return ''
   const dateObj = new Date(isoString);
-
   return mode !== "date"
     ? dateObj.toTimeString().split(" ")[0]
     : dateObj.toISOString().split("T")[0];

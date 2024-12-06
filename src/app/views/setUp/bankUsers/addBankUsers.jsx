@@ -1,15 +1,28 @@
 import { Icon, MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import React, {useState} from "react";
+import React, { useState } from "react";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
-import { CREATEBANKUSERS } from "app/auth/Constants";
+import {
+  CREATEBANKUSERS,
+  EDITBANK,
+  EDITBANKUSER,
+  GETBANK,
+  MODIFYUSER,
+} from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { LoadingButton } from "@mui/lab";
+import { mapOptions } from "app/utils/utils";
+import { useEffect } from "react";
+import apiCall2 from "app/utils/apiCall2";
+import { verifyData } from "app/utils/constant";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -28,56 +41,73 @@ const validationSchema = Yup.object().shape({
   username: Yup.string().required(" required"),
   phonenumber: Yup.string().required(" required"),
   email: Yup.string()
-    .email("Invalid email address") 
+    .email("Invalid email address")
     .required("Email is required"),
-  bankname: Yup.string().required("Email is required"),
+  code: Yup.string().required("Email is required"),
 });
 
-const banks = [
-  {
-    name: "Zenith",
-    code: "059",
-  },
-  {
-    name: "Access",
-    code: "050",
-  },
-  {
-    name: "WEMA",
-    code: "051",
-  },
-];
+//Get Bank Options
 
-const bankOptions = banks.map((item) => (
-  <MenuItem key={item?.code} value={item?.name}>
-    {item?.name}
-  </MenuItem>
-));
-
-const AddBankUser = ({ editable = false, onClose }) => {
+const AddBankUser = ({
+  editable = false,
+  onClose,
+  handleGetAllBankUsers,
+  bankUserData,
+}) => {
   const [loading, setLoading] = useState(false);
+  const [banks, setBanks] = useState([]);
+
+
+  const GetBanks = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETBANK);
+
+      setBanks(response.data.data);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Banks";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetBanks();
+  }, []);
+
+  useEffect(() => {
+    if (editable && bankUserData) {
+      formik.setValues({ ...bankUserData });
+    }
+  }, [editable, bankUserData]);
 
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
-  
-      // Convert string values to booleans
-      const formattedValues = {
-        ...values,
-        showbarcode: values.showbarcode === "true",
-        showlogo: values.showlogo === "true",
-        saveforreceipt: values.saveforreceipt === "true",
-      };
-  
-      let response;
- 
-        response = await instance.post(CREATEBANKUSERS, formattedValues);
-        showToastSuccess(
-          response.data.message || "Bank user created successfully"
+
+      if (editable) {
+        const response = await instance.patch(
+          `${EDITBANKUSER}${bankUserData.id}`,
+          values
         );
+        showToastSuccess(
+          response.data.message || "Bank User Edited successfully"
+        );
+        handleGetAllBankUsers();
         onClose();
-    
+      } else {
+        const response = await instance.post(CREATEBANKUSERS, values);
+        showToastSuccess(
+          response.data.message || "Bank User created successfully"
+        );
+        handleGetAllBankUsers();
+        onClose();
+      }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);
@@ -93,10 +123,19 @@ const AddBankUser = ({ editable = false, onClose }) => {
       phonenumber: "",
       email: "",
       bankname: "",
+      code: "",
     },
     onSubmit: handleSubmit,
     validationSchema,
   });
+
+  useEffect(() => {
+    if (!formik.values.code) return;
+    const result = banks.find((item) => item?.code == formik.values?.code);
+    formik.setFieldValue("bankname", result?.name);
+  }, [formik.values.code]);
+
+  const BankOptions = mapOptions(banks, "name", "code");
 
   return (
     <>
@@ -118,12 +157,14 @@ const AddBankUser = ({ editable = false, onClose }) => {
             type="text"
             as={CustomFormInput}
             label="User Name"
+            disabled={editable}
           />
           <Field
             name="email"
             type="text"
             as={CustomFormInput}
             label="Email Address"
+            disabled={editable}
           />
           <Field
             name="phonenumber"
@@ -132,22 +173,25 @@ const AddBankUser = ({ editable = false, onClose }) => {
             label="Phone number"
           />
           <Field
-            name="bankname"
+            name="code"
             type="text"
             as={CustomSelectInput}
             label="Bank Name"
-            options={bankOptions}
+            options={BankOptions}
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-        <LoadingButton
+          <LoadingButton
             type="submit"
             color="primary"
             loading={loading}
             variant="contained"
             sx={{ my: 2 }}
-            onClick={() => formik.handleSubmit()} 
-            disabled={loading}
+            onClick={() => formik.handleSubmit()}
+            disabled={
+
+              ((loading || bankUserData?.approved !== verifyData?.false) && editable)
+            }
           >
             Submit
           </LoadingButton>
