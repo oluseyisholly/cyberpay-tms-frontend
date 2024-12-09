@@ -104,6 +104,8 @@ export default function Sidenav({ children }) {
   // Use merchantNavigations if the user is a merchant, otherwise use filteredNavigations
   const navData = isMerchant ? merchantNavigations : filteredNavigations;
 
+  console.log(isMerchant, userRole)
+
   return (
     <Fragment>
       <StyledScrollBar options={{ suppressScrollX: true }}>

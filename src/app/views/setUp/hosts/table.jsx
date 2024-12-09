@@ -180,7 +180,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const handleCloseModal = () => {
     setOpenAddHosts(false);
     setOpenEditHosts(false);
-    getHosts();
+
   };
 
   const handleEditHost = (host) => {

@@ -158,7 +158,6 @@ export default function HostKeysTable() {
   const handleCloseModal = () => {
     setOpenAddHostKeys(false);
     setOpenEditHostKeys(false);
-    getHostKeys();
   };
 
   const handleEditHostKeys = (key) => {

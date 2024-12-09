@@ -17,11 +17,12 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
-import { GETMERCHANTTRANSACTION } from "app/auth/Constants";
-import apiCallForMerchant2 from "app/utils/merchantapicall2";
 import {
-  showToastError
-} from "app/components/Toast/ToastNotification";
+  GETMERCHANTTRANSACTION,
+  GETMERCHANTTRANSACTIONREPORT,
+} from "app/auth/Constants";
+import apiCallForMerchant2 from "app/utils/merchantapicall2";
+import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
 
 // STYLED COMPONENT
@@ -80,117 +81,99 @@ export default function TransactionTable() {
   const [dateRange, setDateRange] = useState([null, null]);
   const [totalrecords, setTotalRecords] = useState(0);
 
- 
- 
-
-
- 
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
-    
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
-    const Instance =apiCallForMerchant2({ useFormData: false }) ;
-    
+    const Instance = apiCallForMerchant2({ useFormData: false });
+
     try {
-        const response = await Instance.get( GETMERCHANTTRANSACTION, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await Instance.get(GETMERCHANTTRANSACTION, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-        const sortedTransactions = response.data.data.sort(
-            (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-        );
+      const sortedTransactions = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
 
-        setTransactions(sortedTransactions);
-        setFilteredTransactions(sortedTransactions);
-        setTotalRecords(response.data.pageInfo.total)
+      setTransactions(sortedTransactions);
+      setFilteredTransactions(sortedTransactions);
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-        const errorMessage =
-            e?.response?.data?.message || "Failed to get transactions";
-        showToastError(errorMessage);
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get transactions";
+      showToastError(errorMessage);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
-useEffect(() => {
-  handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-}, [page, rowsPerPage, searchTerm, dateRange]);
+  };
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  }, [page, rowsPerPage, searchTerm, dateRange]);
 
-
-const handleChangePage = async (_, newPage) => {
+  const handleChangePage = async (_, newPage) => {
     setPage(newPage);
-   
-};
+  };
 
-const handleChangeRowsPerPage = async (event) => {
-  const newRowsPerPage = +event.target.value;
-  setRowsPerPage(newRowsPerPage);
-  setPage(0);
-};
-const handleSearch = (term) => {
-  setSearchTerm(term);
-  handleAllFilter(rowsPerPage, term, dateRange, page);
-};
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+  };
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange, page);
+  };
 
-const handleDateRangeFilter = (range) => {
-  setDateRange(range);
-  handleAllFilter(rowsPerPage, searchTerm, range, page);
-};
- const openViewModal = (data) => {
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range, page);
+  };
+  const openViewModal = (data) => {
     setTransactionData(data);
     setOpenViewTransactions(true);
   };
 
-  const generateCSV = (transactions) => {
-    const headers = [
-      "Transaction Id",
-      "Date/Time",
-      "Mid",
-      "Tid",
-      "Merchant Name",
-      "Pan",
-      "Amount",
-      "Transaction Status",
-      "Response",
-      "RRN",
-      "AuthCode",
-      "Card Expiry",
-      "Issuing Bank",
-      "Stan",
-      "Host",
-      "Payment Method",
-    ];
+  const HandleDownloadCSV = async () => {
+    const instance = apiCallForMerchant2({ useFormData: false }); // Use the same instance you used to fetch transactions
+    try {
+      const response = await instance.get(GETMERCHANTTRANSACTIONREPORT, {
+        params: {
+          searchQuery: searchTerm,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"),
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+        },
+        responseType: "blob", // Set responseType to blob to handle binary data (CSV)
+      });
 
-    const rows = transactions.map((transaction) => [
-      transaction.txn_id,
-      transaction.date_trans,
-      transaction.merchant_id,
-      transaction.terminal_id,
-      transaction.merchantname,
-      transaction.masked_pan,
-      transaction.amount,
-      transaction.transactionstatus,
-      transaction.response_code,
-      transaction.rrn,
-      transaction.auth_code,
-      transaction.card_expiry,
-      transaction.issuingbank,
-      transaction.stan,
-      transaction.tap,
-      transaction.paymentmethod,
-    ]);
+      const blob = new Blob([response.data], {
+        type: response.headers["content-type"],
+      });
+      const url = window.URL.createObjectURL(blob);
 
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.join(",")),
-    ].join("\n");
+      // Download the file with a relevant filename
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `terminalState_${new Date().toISOString()}.csv`
+      );
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, "transactions.csv");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      showToastError("Failed to download the CSV file");
+    }
   };
 
   return (
@@ -219,11 +202,11 @@ const handleDateRangeFilter = (range) => {
         <CustomButton
           color={"primary"}
           text={"download csv"}
-          onClick={() => generateCSV(filteredTransactions)}
+          onClick={HandleDownloadCSV}
         />
       </Box>
       <Box overflow="auto">
-        <StyledTable style={{width: '1400px'}}>
+        <StyledTable style={{ width: "1400px" }}>
           <TableHead>
             <TableRow>
               <TableCell align="left">N</TableCell>
@@ -249,104 +232,103 @@ const handleDateRangeFilter = (range) => {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   <CircularProgress />
                 </TableCell>
               </TableRow>
             ) : transactions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} align="center">
+                <TableCell colSpan={20} align="center">
                   No data to show
                 </TableCell>
               </TableRow>
             ) : (
               filteredTransactions.map((transaction, index) => (
-                  <TableRow key={index}>
-                    <TableCell align="left">
-                      {index + 1 + page * rowsPerPage}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.txn_id, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.date_trans, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.merchant_id, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.terminal_id, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.merchantname, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.masked_pan, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.amount, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.transactionstatus, searchTerm)}
-                    </TableCell>
-                    <TableCell align="center">
-                      <CustomButton
-                        height={"22px"}
-                        text={transaction?.response_code}
-                        minWidth="50px"
-                        color={
-                          transaction?.response_code === "00"
-                            ? "success"
-                            : transaction?.response_code === ""
-                            ? "secondary"
-                            : "error"
-                        }
-                      />
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.rrn, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.auth_code, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.card_expiry, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.issuingbank, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.stan, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.tap, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(transaction.paymentmethod, searchTerm)}
-                    </TableCell>
-                    <TableCell align="right">
-                      <IconButton onClick={() => openViewModal(transaction)}>
-                        <VisibilityIcon />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))
+                <TableRow key={index}>
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.txn_id, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.date_trans, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.merchant_id, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.terminal_id, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.merchantname, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.masked_pan, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.amount, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.transactionstatus, searchTerm)}
+                  </TableCell>
+                  <TableCell align="center">
+                    <CustomButton
+                      height={"22px"}
+                      text={transaction?.response_code}
+                      minWidth="50px"
+                      color={
+                        transaction?.response_code === "00"
+                          ? "success"
+                          : transaction?.response_code === ""
+                          ? "secondary"
+                          : "error"
+                      }
+                    />
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.rrn, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.auth_code, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.card_expiry, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.issuingbank, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.stan, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.tap, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.paymentmethod, searchTerm)}
+                  </TableCell>
+                  <TableCell align="right">
+                    <IconButton onClick={() => openViewModal(transaction)}>
+                      <VisibilityIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))
             )}
           </TableBody>
         </StyledTable>
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
-
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
 
       <CustomModal

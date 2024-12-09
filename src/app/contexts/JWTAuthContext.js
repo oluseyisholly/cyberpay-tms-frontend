@@ -87,6 +87,8 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await instance.post(MERCHANTLOGIN, { username, password, count });
       const { token, role, usertype, message, fullname } = response.data;
+
+      console.log(role)
   
       // Save token and user info to session storage
       sessionStorage.setItem("merchanttoken", token);
