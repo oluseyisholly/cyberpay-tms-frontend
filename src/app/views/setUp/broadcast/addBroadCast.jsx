@@ -36,8 +36,6 @@ const validationSchema = Yup.object().shape({
   destinationport: Yup.string().required("required"),
   url: Yup.string().required(" required"),
   protocol: Yup.string().required("required"),
-  merchantname: Yup.string().required(" required"),
-  merchantid: Yup.string().required("required"),
   bankcode: Yup.string().required("required"),
   bankname: Yup.string().required("required"),
   // remarks: Yup.string().required("required"),
@@ -60,9 +58,15 @@ const protocolOptions = protocol.map((item) => (
   </MenuItem>
 ));
 
-const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBroadCast}) => {
+const AddBroadCast = ({
+  editable = false,
+  BroadcastData,
+  onClose,
+  handleGetAllBroadCast,
+}) => {
   const [loading, setLoading] = useState(false);
   const [banks, setBanks] = useState([]);
+
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true);
     try {
@@ -78,7 +82,7 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
             "Broadcast updated successfully, Kindly reload page"
         );
         onClose();
-        handleGetAllBroadCast()
+        handleGetAllBroadCast();
       } else {
         response = await instance.post(CREATEBROADCAST, values);
         showToastSuccess(
@@ -86,8 +90,7 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
             "Broadcast created successfully, Kindly reload page"
         );
         onClose();
-        handleGetAllBroadCast()
-
+        handleGetAllBroadCast();
       }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
@@ -122,8 +125,6 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
       destinationport: "",
       url: "",
       protocol: "",
-      merchantname: "",
-      merchantid: "",
       bankname: "",
       bankcode: "",
       remarks: "",
@@ -144,8 +145,6 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
         url: BroadcastData.url,
         protocol: BroadcastData.protocol,
         merchantname: BroadcastData.merchantname,
-        merchantid: BroadcastData.merchantid,
-        bankname: BroadcastData.bankname,
         bankcode: BroadcastData.bankcode,
         remarks: BroadcastData.remarks,
       });
@@ -153,12 +152,16 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
   }, [editable, BroadcastData]);
 
   useEffect(() => {
-    if (!formik.values.bankname) return;
-    const result = banks.find((item) => item?.name == formik.values?.bankname);
-    formik.setFieldValue("bankcode", result?.code);
-  }, [formik.values.bankname]);
+    if (!formik.values.bankcode) return;
+    console.log(banks, formik.values.bankcode);
+    const result = banks.find((item) => item?.code == formik.values?.bankcode);
+    formik.setFieldValue("bankname", result?.name);
+  }, [formik.values.bankcode]);
 
-  const BankOptions = mapOptions(banks, "name");
+
+  const BankOptions = mapOptions(banks, "name", "code");
+
+  console.log(BankOptions);
 
   return (
     <>
@@ -190,7 +193,7 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
               label="Protocol"
               options={protocolOptions}
             />
-            <Field
+            {/* <Field
               name="merchantname"
               type="text"
               as={CustomFormInput}
@@ -201,7 +204,7 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
               type="text"
               as={CustomFormInput}
               label="Merchant Id"
-            />
+            /> */}
             {/* <Field
               name="bankname"
               type="text"
@@ -209,20 +212,12 @@ const AddBroadCast = ({ editable = false, BroadcastData, onClose, handleGetAllBr
               label="Bank Name"
             /> */}
             <Field
-              name="bankname"
+              name="bankcode"
               type="text"
               as={CustomSelectInput}
               label="Bank"
               options={BankOptions}
             />
-            <Field
-              name="bankcode"
-              type="text"
-              as={CustomFormInput}
-              disabled={true}
-              label="Bank Code"
-            />
-
             <Field
               name="remarks"
               type="text"
