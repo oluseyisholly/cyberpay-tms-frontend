@@ -157,17 +157,17 @@ export default function AllUsersTable() {
         }}
         width="100%"
       >
-        <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
-        />
+        /> */}
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-        <CustomButton color={"primary"} text={"download csv"} />
+        {/* <CustomButton color={"primary"} text={"download csv"} /> */}
       </Box>
       <Box overflow="auto">
         <StyledTable>

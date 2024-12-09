@@ -1,14 +1,17 @@
 import { styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import React, {useState} from "react";
+import React, { useState } from "react";
 import CustomFormInput from "app/components/CustomInput";
 import { MODIFYUSER } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { LoadingButton } from "@mui/lab";
-
-
+import useAuth from "app/hooks/useAuth";
+import { useEffect } from "react";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -26,24 +29,19 @@ const validationSchema = Yup.object().shape({
   fullname: Yup.string().required(" required"),
   email: Yup.string().required(" required"),
   phonenumber: Yup.string().required(" required"),
-
 });
 
 const Form = ({ editable = false }) => {
-  const [loading, setLoading]= useState(false)
+  const [loading, setLoading] = useState(false);
+
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
-  
-    
-       const response = await instance.patch(MODIFYUSER, values);
-        showToastSuccess(
-          response.data.message || "User modified successfully"
-        );
-        window.location.reload();
 
-      
+      const response = await instance.patch(MODIFYUSER, values);
+      showToastSuccess(response.data.message || "User modified successfully");
+      window.location.reload();
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);
@@ -55,9 +53,9 @@ const Form = ({ editable = false }) => {
 
   const formik = useFormik({
     initialValues: {
-      fullname: "",
-      email: "",
-      phonenumber: "",
+      fullname: sessionStorage.getItem("fullName") || "",
+      email: sessionStorage.getItem("email") || "",
+      phonenumber: sessionStorage.getItem("phonenumber") || "",
     },
     onSubmit: handleSubmit,
     validationSchema,
@@ -73,26 +71,37 @@ const Form = ({ editable = false }) => {
       <FormikProvider value={formik}>
         <StyledFormBody>
           <Field
+            name="email"
+            type="text"
+            as={CustomFormInput}
+            label="Email Address"
+            disabled={true}
+          />
+          <Field
             name="fullname"
             type="text"
             as={CustomFormInput}
             label="Full Name"
           />
-          <Field name="email" type="text" as={CustomFormInput} label="Email Address" />
-          <Field name="phonenumber" type="text" as={CustomFormInput} label="Phone Number" />
+          <Field
+            name="phonenumber"
+            type="text"
+            as={CustomFormInput}
+            label="Phone Number"
+          />
         </StyledFormBody>
         <StyledButtonWrapper>
-        <LoadingButton
+          <LoadingButton
             type="submit"
             color="primary"
             loading={loading}
             variant="contained"
             sx={{ my: 2 }}
-            onClick={() => formik.handleSubmit()} 
+            onClick={() => formik.handleSubmit()}
             disabled={loading}
           >
             Submit
-          </LoadingButton>   
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>

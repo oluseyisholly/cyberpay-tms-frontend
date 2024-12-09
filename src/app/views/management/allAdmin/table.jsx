@@ -157,23 +157,23 @@ export default function AllAdminTable() {
         }}
         width="100%"
       >
-        <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
-        />
+        /> */}
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-        <CustomButton color={"primary"} text={"download csv"} />
+        {/* <CustomButton color={"primary"} text={"download csv"} /> */}
       </Box>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">N</TableCell>
+              <TableCell align="left">SN</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">User Name</TableCell>
               <TableCell align="left">Full Name</TableCell>
