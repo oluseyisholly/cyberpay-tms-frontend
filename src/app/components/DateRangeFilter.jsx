@@ -14,7 +14,8 @@ const DateRangeFilter = ({
   options,
   label,
   value,
-    maxWidth,
+  maxWidth,
+  ...props
 }) => {
   const onDateChange = (dates, dateStrings) => {
     if (handleChange) {
@@ -24,7 +25,6 @@ const DateRangeFilter = ({
 
   return (
     <>
-    
       {label && <label>{label}</label>}
       <StyledRangePicker
         format="YYYY-MM-DD"
@@ -36,6 +36,7 @@ const DateRangeFilter = ({
         onChange={onDateChange} // Use the custom onDateChange handler
         options={options}
         value={value} // Pass the value prop to set initial date range
+        {...props}
       />
     </>
   );
