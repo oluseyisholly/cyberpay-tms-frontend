@@ -43,7 +43,8 @@ const StyledRoot = styled("div")(({ theme }) => ({
   backgroundColor: "#1A2038",
   minHeight: "100% !important",
   "& .card": {
-    width: "50%",
+    width: "500px",
+    minWidth: "200px",
     minHeight: 400,
     margin: "1rem",
     display: "flex",
