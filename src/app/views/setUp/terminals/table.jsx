@@ -65,7 +65,6 @@ export default function StockTable() {
   const [totalrecords, setTotalRecords] = useState(0);
 
   const GetProfile = async () => {
-    setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
@@ -81,7 +80,6 @@ export default function StockTable() {
         e?.response?.data?.message || "Failed to get all Profile";
       showToastError(errorMessage);
     } finally {
-      setLoading(false);
     }
   };
 
@@ -314,7 +312,9 @@ export default function StockTable() {
                   <TableCell align="left">{Terminal.mid}</TableCell>
                   <TableCell align="left">
                     {Terminal.ifavailable == verifyData.true ? (
-                      <Typography color={"green"} fontWeight={"450"}>accepted</Typography>
+                      <Typography color={"green"} fontWeight={"450"}>
+                        accepted
+                      </Typography>
                     ) : (
                       <span style={{ color: "#c1c124", fontWeight: "450" }}>
                         Pending
@@ -446,7 +446,7 @@ export default function StockTable() {
 
 const resolveStatus = (status) => {
   return status ? (
-    <span style={{ color: "#c1c124", fontWeight: '450' }}>Pending</span>
+    <span style={{ color: "#c1c124", fontWeight: "450" }}>Pending</span>
   ) : (
     <span style={{ color: "grey" }}>No Status</span>
   );

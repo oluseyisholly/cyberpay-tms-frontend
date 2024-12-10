@@ -93,7 +93,7 @@ export default function Sidenav({ children }) {
         return null; // Hide for other userTypes
       }
 
-      if (navItem.name === "Pending" && userType !== "checker") {
+      if (navItem.name === "Pending" && (userType !== "checker" || userRole == "bank")) {
         return null; // Hide "Pending" module for non-checkers
       }
 

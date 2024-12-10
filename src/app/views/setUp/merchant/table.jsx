@@ -203,7 +203,7 @@ export default function MerchantTable() {
                     <VerificationStatus value={merchant.status} />{" "}
                   </TableCell>
                   <TableCell
-                    sx={{ color: merchant.active ? "red" : "grey" }}
+                    sx={{ color: merchant.active ? "green" : "grey" }}
                     align="left"
                   >
                     {merchant.active ? "active" : "Inactive"}

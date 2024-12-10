@@ -263,7 +263,7 @@ export default function BankUsersTable() {
                     />
                   </TableCell>
 
-                  <TableCell align="left">
+                  <TableCell sx={{display: 'flex', }} align="left">
                     {/* <IconButton
                       onClick={() =>
                         ActivateBankUser(
@@ -280,7 +280,7 @@ export default function BankUsersTable() {
                         <CustomButton color="primary" text="Activate" />
                       )}
                     </IconButton> */}
-                    <IconButton onClick={() => handleEditBankUser(bankUser)}>
+                    <IconButton  onClick={() => handleEditBankUser(bankUser)}>
                       <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
