@@ -9,7 +9,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import apiCall from "app/utils/apiCall";
 import apiCallForMerchant from "app/utils/merchantapiCall";
-import { LOGIN, MERCHANTLOGIN } from "app/auth/Constants";
+import { LOGIN, MERCHANTLOGIN, LOGINVERIFY } from "app/auth/Constants";
 
 const initialState = {
   user: null,
@@ -66,7 +66,27 @@ export const AuthProvider = ({ children }) => {
         password,
         count,
       });
-      const { token, role, usertype, message, fullname, email, phonenumber } = response.data;
+
+      showToastSuccess(response.data.message);
+
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Login failed";
+      showToastError(errorMessage);
+      return { success: false, error: errorMessage };
+      // Return the error for handling in JwtLogin
+    }
+  };
+
+  const verifyLogin = async (username, otp) => {
+    const instance = apiCall({ useFormData: false }); // Adjust useFormData as needed
+    try {
+      const response = await instance.post(LOGINVERIFY, {
+        username,
+        otp,
+      });
+      
+      const { token, role, usertype, message, fullname, email, phonenumber } =
+        response.data;
 
       console.log(response.data);
 
@@ -91,6 +111,7 @@ export const AuthProvider = ({ children }) => {
       // Return the error for handling in JwtLogin
     }
   };
+
   const merchantLogin = async (username, password, count) => {
     const instance = apiCallForMerchant({ useFormData: false }); // Adjust useFormData as needed
     try {
@@ -99,8 +120,7 @@ export const AuthProvider = ({ children }) => {
         password,
         count,
       });
-      const { token, role, usertype, message,  } =
-        response.data;
+      const { token, role, usertype, message } = response.data;
 
       console.log(role);
 
@@ -228,6 +248,7 @@ export const AuthProvider = ({ children }) => {
         ...state,
         method: "JWT",
         login,
+        verifyLogin,
         merchantLogin,
         logout,
         register,
