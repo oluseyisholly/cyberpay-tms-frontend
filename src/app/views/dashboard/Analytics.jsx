@@ -62,7 +62,7 @@ export default function Analytics() {
               <SubTitle>Today</SubTitle>
 
               <DoughnutChart
-                height="340px"
+                height="350px"
               />
 
               <Campaigns />

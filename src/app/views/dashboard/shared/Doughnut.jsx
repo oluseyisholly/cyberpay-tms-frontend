@@ -89,7 +89,7 @@ export default function DoughnutChart({ height }) {
         name: "Acquire Performance",
         type: "pie",
         radius: ["45%", "72.55%"],
-        center: ["50%", "50%"],
+        center: ["50%", "40%"],
         avoidLabelOverlap: false,
         hoverOffset: 5,
         stillShowZeroSum: false,

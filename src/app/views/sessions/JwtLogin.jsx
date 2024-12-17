@@ -1,24 +1,34 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Card, Checkbox, Grid, TextField, Box, IconButton, InputAdornment, styled, useTheme } from "@mui/material";
+import {
+  Card,
+  Checkbox,
+  Grid,
+  TextField,
+  Box,
+  IconButton,
+  InputAdornment,
+  styled,
+  useTheme,
+} from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
-import { showToastError} from "app/components/Toast/ToastNotification";
+import { showToastError } from "app/components/Toast/ToastNotification";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
-  display: "flex"
+  display: "flex",
 }));
 
 const ContentBox = styled("div")(() => ({
   height: "100%",
   padding: "32px",
   position: "relative",
-  background: "rgba(0, 0, 0, 0.01)"
+  background: "rgba(0, 0, 0, 0.01)",
 }));
 
 const StyledRoot = styled("div")(() => ({
@@ -33,7 +43,7 @@ const StyledRoot = styled("div")(() => ({
     margin: "1rem",
     display: "flex",
     borderRadius: 12,
-    alignItems: "center"
+    alignItems: "center",
   },
 
   ".img-wrapper": {
@@ -42,8 +52,8 @@ const StyledRoot = styled("div")(() => ({
     display: "flex",
     padding: "2rem",
     alignItems: "center",
-    justifyContent: "center"
-  }
+    justifyContent: "center",
+  },
 }));
 
 // form field validation schema
@@ -51,7 +61,7 @@ const validationSchema = Yup.object().shape({
   password: Yup.string()
     .min(6, "Password must be 6 character length")
     .required("Password is required!"),
-  username: Yup.string().required("Username is required!")
+  username: Yup.string().required("Username is required!"),
 });
 
 export default function JwtLogin() {
@@ -73,30 +83,25 @@ export default function JwtLogin() {
 
   // Initial login credentials
   const initialValues = {
-    username: '',
+    username: "",
     password: "",
-    remember: true
+    remember: true,
   };
 
   const handleFormSubmit = async (values) => {
     setLoading(true);
-  
-    try {
-      const response = await login(values.username, values.password, loginAttempts); // Pass loginAttempts to login function
-  
-      if (response.success) {
-        
-        const role = sessionStorage.getItem("userRole");
-  
-        if (role === "admin" || role === "user" || role === "bank") {
-          navigate("/dashboard/default");
 
-        } 
-      } else {
-        showToastError(response.success);
-      }
+    try {
+      const response = await login(
+        values.username,
+        values.password,
+        loginAttempts
+      ); // Pass loginAttempts to login function
+
+
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "An error occurred during login";
+      const errorMessage =
+        e?.response?.data?.message || "An error occurred during login";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -121,7 +126,11 @@ export default function JwtLogin() {
         <Grid container>
           <Grid item sm={6} xs={12}>
             <div className="img-wrapper">
-              <img src="/assets/images/illustrations/dreamer.svg" width="100%" alt="" />
+              <img
+                src="/assets/images/illustrations/dreamer.svg"
+                width="100%"
+                alt=""
+              />
             </div>
           </Grid>
 
@@ -132,7 +141,14 @@ export default function JwtLogin() {
                 initialValues={initialValues}
                 validationSchema={validationSchema}
               >
-                {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
+                {({
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleBlur,
+                  handleSubmit,
+                }) => (
                   <form onSubmit={handleSubmit}>
                     <TextField
                       fullWidth
@@ -170,11 +186,9 @@ export default function JwtLogin() {
                               aria-label="toggle password visibility"
                               onClick={handleClickShowPassword}
                               edge="end"
-                            >
-                             
-                            </IconButton>
+                            ></IconButton>
                           </InputAdornment>
-                        )
+                        ),
                       }}
                       sx={{ mb: 1.5 }}
                     />

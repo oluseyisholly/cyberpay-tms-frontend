@@ -1,0 +1,160 @@
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Card,
+  Checkbox,
+  Grid,
+  TextField,
+  Box,
+  IconButton,
+  InputAdornment,
+  styled,
+  useTheme,
+} from "@mui/material";
+import { LoadingButton } from "@mui/lab";
+import * as Yup from "yup";
+import useAuth from "app/hooks/useAuth";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import OtpInput from "react-otp-input";
+
+// STYLED COMPONENTS
+const FlexBox = styled(Box)(() => ({
+  display: "flex",
+}));
+
+const ContentBox = styled("div")(() => ({
+  height: "100%",
+  padding: "32px",
+  position: "relative",
+  background: "rgba(0, 0, 0, 0.01)",
+}));
+
+const OtpInputInner = styled("input")((props) => ({
+  ...props,
+  width: "40px!important",
+  height: "50px",
+  borderRadius: "5px",
+  border: "black solid 1px",
+  disabled: "true",
+}));
+
+const StyledRoot = styled("div")(() => ({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "#1A2038",
+  minHeight: "100% !important",
+  "& .card": {
+    maxWidth: 800,
+    minHeight: 400,
+    margin: "1rem",
+    display: "flex",
+    borderRadius: 12,
+    alignItems: "center",
+  },
+
+  ".img-wrapper": {
+    height: "100%",
+    minWidth: 320,
+    display: "flex",
+    padding: "2rem",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+}));
+
+// form field validation schema
+const validationSchema = Yup.object().shape({
+  password: Yup.string()
+    .min(6, "Password must be 6 character length")
+    .required("Password is required!"),
+  username: Yup.string().required("Username is required!"),
+});
+
+export default function JwtLogin() {
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [searchParams] = useSearchParams();
+
+  const otp = searchParams.get("otp"); // Get the value of the "id" parameter
+  const username = searchParams.get("username");
+
+  // useEffect(() => {
+  //   // Retrieve the login attempts count from localStorage
+  //   const storedAttempts = localStorage.getItem("loginAttempts");
+  //   if (storedAttempts) {
+  //     setLoginAttempts(parseInt(storedAttempts, 10));
+  //   }
+  // }, []);
+
+  const { verifyLogin } = useAuth();
+
+  // Initial login credentials
+  const initialValues = {
+    username: "",
+    password: "",
+    remember: true,
+  };
+
+  const handleFormSubmit = async () => {
+
+    const response = await verifyLogin(username, otp);
+
+    if (response.success) {
+      const role = sessionStorage.getItem("userRole");
+
+      if (role === "admin" || role === "user" || role === "bank") {
+        navigate("/dashboard/default");
+      }
+    } else {
+      showToastError(response.success);
+    }
+    try {
+    } catch (e) {
+        showToastError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <StyledRoot>
+      <Card className="card">
+        <Grid container>
+          <Grid item sm={6} xs={12}>
+            <div className="img-wrapper">
+              <img
+                src="/assets/images/illustrations/dreamer.svg"
+                width="100%"
+                alt=""
+              />
+            </div>
+          </Grid>
+
+          <Grid item sm={6} xs={12}>
+            <ContentBox>
+              <h2>Enter Otp</h2>
+              <OtpInput
+                value={otp}
+                numInputs={6}
+                renderSeparator={<span>-</span>}
+                renderInput={(props) => <OtpInputInner {...props} />}
+              />
+              <LoadingButton
+                type="submit"
+                color="primary"
+                loading={loading}
+                variant="contained"
+                sx={{ my: 2 }}
+                onClick={() => handleFormSubmit()}
+              >
+                Verify Otp
+              </LoadingButton>
+            </ContentBox>
+          </Grid>
+        </Grid>
+      </Card>
+    </StyledRoot>
+  );
+}

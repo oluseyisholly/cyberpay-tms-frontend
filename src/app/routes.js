@@ -14,6 +14,8 @@ import materialRoutes from "app/views/material-kit/MaterialRoutes";
 // SESSION PAGES
 const NotFound = Loadable(lazy(() => import("app/views/sessions/NotFound")));
 const JwtLogin = Loadable(lazy(() => import("app/views/sessions/JwtLogin")));
+const VerifyLogin = Loadable(lazy(() => import("app/views/sessions/verifyLogin")));
+
 const MerchantLogin = Loadable(lazy(() => import("app/views/sessions/MerchantLogin")));
 
 const JwtRegister = Loadable(
@@ -205,6 +207,8 @@ const routes = [
   { path: "/session/404", element: <NotFound /> },
   { path: "/", element: <JwtLogin /> },
   { path: "/merchant/login", element: <MerchantLogin /> },
+  { path: "/login-verify", element: <VerifyLogin /> },
+
 
   { path: "/session/signup", element: <JwtRegister /> },
   { path: "/session/forgot-password", element: <ForgotPassword /> },
