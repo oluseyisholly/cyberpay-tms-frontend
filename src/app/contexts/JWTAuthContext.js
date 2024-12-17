@@ -68,7 +68,6 @@ export const AuthProvider = ({ children }) => {
       });
 
       showToastSuccess(response.data.message);
-
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Login failed";
       showToastError(errorMessage);
@@ -84,11 +83,9 @@ export const AuthProvider = ({ children }) => {
         username,
         otp,
       });
-      
+
       const { token, role, usertype, message, fullname, email, phonenumber } =
         response.data;
-
-      console.log(response.data);
 
       // Save token and user info to session storage
       sessionStorage.setItem("token", token);
