@@ -98,6 +98,7 @@ export default function JwtLogin() {
   };
 
   const handleFormSubmit = async () => {
+    setLoading(true);
 
     const response = await verifyLogin(username, otp);
 
@@ -112,7 +113,7 @@ export default function JwtLogin() {
     }
     try {
     } catch (e) {
-        showToastError(e.message);
+      showToastError(e.message);
     } finally {
       setLoading(false);
     }
