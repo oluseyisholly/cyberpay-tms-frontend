@@ -36,6 +36,7 @@ const OtpInputInner = styled("input")((props) => ({
   borderRadius: "5px",
   border: "black solid 1px",
   disabled: "true",
+  fontSize: '20px'
 }));
 
 const StyledRoot = styled("div")(() => ({
@@ -140,7 +141,7 @@ export default function JwtLogin() {
                 value={otp}
                 numInputs={6}
                 renderSeparator={<span>-</span>}
-                renderInput={(props) => <OtpInputInner {...props} />}
+                renderInput={(props) => <OtpInputInner {...props} disabled={true} />}
               />
               <LoadingButton
                 type="submit"
