@@ -12,18 +12,7 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import {
-  CREATEPROFILE,
-  EDITPROFILE,
-  GETBANK,
-  GETCOMMS,
-  GETCURRENCY,
-  GETRECEIPT,
-  GETCALLHOME,
-  GETLOGO,
-  GETKEYS,
-  GETHOST,
-} from "app/auth/Constants";
+import { CREATEPROFILE, EDITPROFILE } from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
 import { useProfile } from "app/contexts/ProfileContext";
 import { errorResolver, mapOptions } from "app/utils/utils";
@@ -68,16 +57,9 @@ const AddProfile = ({
   ProfileData,
   onClose,
   handleTableRefresh,
+  options,
 }) => {
   const [loading, setLoading] = useState(false);
-  const [currency, setCurrency] = useState([]);
-  const [bank, setBank] = useState([]);
-  const [comms, setComms] = useState([]);
-  const [receipts, setReceipts] = useState([]);
-  const [logos, setLogos] = useState([]);
-  const [CallHome, setCallHome] = useState([]);
-  const [hosts, setHosts] = useState([]);
-  const [hostKeys, setHostKeys] = useState([]);
 
   const formatArray = (array) =>
     array.map((item, index) => ({ id: index, name: item }));
@@ -89,188 +71,6 @@ const AddProfile = ({
   const tmspayArray = formatArray(["N/A"]);
   const cardSchemeKeyTypes = formatArray(["live", "test"]);
 
-  const GetCurrency = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETCURRENCY);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-
-      setCurrency(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const GetComms = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETCOMMS);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-
-      setComms(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const GetBanks = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETBANK);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-
-      setBank(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const GetReceipts = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETRECEIPT);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-      setReceipts(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const GetCallHome = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETCALLHOME);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-      setCallHome(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const GetHosts = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETHOST);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-      setHosts(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const GetHostKeys = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETKEYS);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-      setHostKeys(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const GetLogo = async () => {
-    setLoading(true);
-    const instance = apiCall2({ useFormData: false });
-
-    try {
-      const response = await instance.get(GETLOGO);
-
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-      setLogos(sortedCurrency);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => {
-    GetCurrency();
-    GetComms();
-    GetBanks();
-    GetReceipts();
-    GetCallHome();
-    GetLogo();
-    GetHosts();
-    GetHostKeys();
-  }, []);
-  // const mapOptions = (data, labelField) =>
-  //   data.map((option) => (
-  //     <MenuItem key={option.id} value={option[labelField]}>
-  //       {option[labelField]}
-  //     </MenuItem>
-  //   ));
-  const currencyOptions = mapOptions(currency, "abbreviation", "id");
-  const BankOptions = mapOptions(bank, "name", "id");
-  const CommsOptions = mapOptions(comms, "name", "id");
-  const CallHomeOptions = mapOptions(CallHome, "name", "id");
-  const ReceiptOptions = mapOptions(receipts, "name", "id");
-  const LogoOptions = mapOptions(logos, "bankname", "id");
-  const BLogoOptions = mapOptions(logos, "bankname", "id");
-  const HostsOptions = mapOptions(hosts, "name", "id");
-  const Hosts2Options = mapOptions(hosts, "name", "id");
-  const HostKeysOptions = mapOptions(hostKeys, "name", "id");
   const transactionArrayOptions = mapOptions(
     transactionTypesArray,
     "name",
@@ -374,67 +174,67 @@ const AddProfile = ({
           <Field
             name="bankid"
             as={CustomSelectInput}
-            options={BankOptions}
+            options={options.BankOptions}
             label="Bank"
           />
           <Field
             name="commsid"
             as={CustomSelectInput}
-            options={CommsOptions}
+            options={options.CommsOptions}
             label="Communications"
           />
           <Field
             name="callhomeid"
             as={CustomSelectInput}
-            options={CallHomeOptions}
+            options={options.CallHomeOptions}
             label="Call Home"
           />
           <Field
             name="receiptid"
             as={CustomSelectInput}
-            options={ReceiptOptions}
+            options={options.ReceiptOptions}
             label="Receipt"
           />
           <Field
             name="currencyid"
             as={CustomSelectInput}
-            options={currencyOptions}
+            options={options.currencyOptions}
             label="Currency"
           />
           <Field
             name="rlogoid"
             as={CustomSelectInput}
-            options={LogoOptions}
+            options={options.LogoOptions}
             label="Reciept Logo"
           />
           <Field
             name="blogoid"
             as={CustomSelectInput}
-            options={BLogoOptions}
+            options={options.BLogoOptions}
             label="Background Logo"
           />
           <Field
             name="hostid"
             as={CustomSelectInput}
-            options={HostsOptions}
+            options={options.HostsOptions}
             label="EMV Host"
           />
           <Field
             name="host2id"
             as={CustomSelectInput}
-            options={Hosts2Options}
+            options={options.Hosts2Options}
             label="USSD Host"
           />
           <Field
             name="switchkeyid"
             as={CustomSelectInput}
-            options={HostKeysOptions}
+            options={options.HostKeysOptions}
             label="EMV HOST Key"
           />
           <Field
             name="fswitchkeyid"
             as={CustomSelectInput}
-            options={HostKeysOptions}
+            options={options.HostKeysOptions}
             label="USSD Switch Key"
           />
           {/* <Field name="transactiontypesarray" as={CustomSelectInput} options={transactionArrayOptions} label="Transaction Type" /> */}
