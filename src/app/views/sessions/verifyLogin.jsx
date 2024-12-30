@@ -36,6 +36,7 @@ const OtpInputInner = styled("input")((props) => ({
   borderRadius: "5px",
   border: "black solid 1px",
   disabled: "true",
+  fontSize: "20px",
 }));
 
 const StyledRoot = styled("div")(() => ({
@@ -98,21 +99,22 @@ export default function JwtLogin() {
   };
 
   const handleFormSubmit = async () => {
-
-    const response = await verifyLogin(username, otp);
-
-    if (response.success) {
-      const role = sessionStorage.getItem("userRole");
-
-      if (role === "admin" || role === "user" || role === "bank") {
-        navigate("/dashboard/default");
-      }
-    } else {
-      showToastError(response.success);
-    }
+    setLoading(true);
     try {
+      const response = await verifyLogin(username, otp);
+
+      if (response.success) {
+        const role = sessionStorage.getItem("userRole");
+
+        if (role === "admin" || role === "user" || role === "bank") {
+          navigate("/dashboard/default");
+        }
+      } else {
+        showToastError(response.success);
+        navigate("/");
+      }
     } catch (e) {
-        showToastError(e.message);
+      showToastError(e.message);
     } finally {
       setLoading(false);
     }
@@ -139,7 +141,9 @@ export default function JwtLogin() {
                 value={otp}
                 numInputs={6}
                 renderSeparator={<span>-</span>}
-                renderInput={(props) => <OtpInputInner {...props} />}
+                renderInput={(props) => (
+                  <OtpInputInner {...props} disabled={true} />
+                )}
               />
               <LoadingButton
                 type="submit"

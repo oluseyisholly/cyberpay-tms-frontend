@@ -13,7 +13,7 @@ import {
   DialogContent,
   DialogTitle,
   CircularProgress,
-  Button
+  Button,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -23,37 +23,26 @@ import CustomModal from "app/components/CustomModal";
 import { StyledTable } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { GETPROFILE, GETCURRENCY, DELETEPROFILE } from "app/auth/Constants";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  CREATEPROFILE,
+  EDITPROFILE,
+  GETBANK,
+  GETCOMMS,
+  GETCURRENCY,
+  GETRECEIPT,
+  GETCALLHOME,
+  GETLOGO,
+  GETKEYS,
+  GETHOST,
+  GETPROFILE,
+  DELETEPROFILE,
+} from "app/auth/Constants";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import AddProfile from "./add";
-
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
+import { mapOptions } from "app/utils/utils";
 
 
 
@@ -62,30 +51,37 @@ export default function ProfileTable() {
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("");
-  const [loading, setLoading] = useState(false)
-  const [Profile, setProfile] = useState([])
-  const [filteredProfile, setFilteredProfile] = useState([])
-  const [ProfileToDelete, setProfileToDelete] = useState(null)
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const [Profile, setProfile] = useState([]);
+  const [filteredProfile, setFilteredProfile] = useState([]);
+  const [ProfileToDelete, setProfileToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openAddProfile, setOpenAddProfile] = useState(false);
   const [openEditProfile, setOpenEditProfile] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [totalrecords, setTotalRecords] = useState(0);
 
-  const handleRefresh = async () => {
+  const [currency, setCurrency] = useState([]);
+  const [bank, setBank] = useState([]);
+  const [comms, setComms] = useState([]);
+  const [receipts, setReceipts] = useState([]);
+  const [logos, setLogos] = useState([]);
+  const [CallHome, setCallHome] = useState([]);
+  const [hosts, setHosts] = useState([]);
+  const [hostKeys, setHostKeys] = useState([]);
+
+  const GetCurrency = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETPROFILE);
+      const response = await instance.get(GETCURRENCY);
 
-      const sortedProfile = response.data.data.sort(
+      const sortedCurrency = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
 
-      setProfile(sortedProfile);
-      setFilteredProfile(sortedProfile);
-      setTotalRecords(response.data.pageInfo.total)
+      setCurrency(sortedCurrency);
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to get all Profile";
@@ -94,21 +90,172 @@ export default function ProfileTable() {
       setLoading(false);
     }
   };
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
-    if(!dateRange ) return
+  const GetComms = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETPROFILE, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETCOMMS);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+
+      setComms(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const GetBanks = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETBANK);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+
+      setBank(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const GetReceipts = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETRECEIPT);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+      setReceipts(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const GetCallHome = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETCALLHOME);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+      setCallHome(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const GetHosts = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETHOST);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+      setHosts(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const GetHostKeys = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETKEYS);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+      setHostKeys(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const GetLogo = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETLOGO);
+
+      const sortedCurrency = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+      setLogos(sortedCurrency);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    GetCurrency();
+    GetComms();
+    GetBanks();
+    GetReceipts();
+    GetCallHome();
+    GetLogo();
+    GetHosts();
+    GetHostKeys();
+  }, []);
+
+  const options = {
+    currencyOptions: mapOptions(currency, "abbreviation", "id"),
+    BankOptions: mapOptions(bank, "name", "id"),
+    CommsOptions: mapOptions(comms, "name", "id"),
+    CallHomeOptions: mapOptions(CallHome, "name", "id"),
+    ReceiptOptions: mapOptions(receipts, "name", "id"),
+    LogoOptions: mapOptions(logos, "bankname", "id"),
+    BLogoOptions: mapOptions(logos, "bankname", "id"),
+    HostsOptions: mapOptions(hosts, "name", "id"),
+    Hosts2Options: mapOptions(hosts, "name", "id"),
+    HostKeysOptions: mapOptions(hostKeys, "name", "id"),
+  };
+
+  const handleRefresh = async () => {
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETPROFILE);
 
       const sortedProfile = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -116,7 +263,43 @@ export default function ProfileTable() {
 
       setProfile(sortedProfile);
       setFilteredProfile(sortedProfile);
-      setTotalRecords(response.data.pageInfo.total)
+      setTotalRecords(response.data.pageInfo.total);
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Profile";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
+    if (!dateRange) return;
+    setLoading(true);
+    const instance = apiCall2({ useFormData: false });
+
+    try {
+      const response = await instance.get(GETPROFILE, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
+
+      const sortedProfile = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
+
+      setProfile(sortedProfile);
+      setFilteredProfile(sortedProfile);
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to get all Profile";
@@ -130,22 +313,18 @@ export default function ProfileTable() {
     handleRefresh();
   }, []);
 
-
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage, searchTerm, dateRange]);
 
   const handleTableRefresh = () => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-
-  }
-  
-  
-  const handleChangePage = async (_, newPage) => {
-      setPage(newPage);
-     
   };
-  
+
+  const handleChangePage = async (_, newPage) => {
+    setPage(newPage);
+  };
+
   const handleChangeRowsPerPage = async (event) => {
     const newRowsPerPage = +event.target.value;
     setRowsPerPage(newRowsPerPage);
@@ -155,7 +334,7 @@ export default function ProfileTable() {
     setSearchTerm(term);
     handleAllFilter(rowsPerPage, term, dateRange, page);
   };
-  
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -171,7 +350,8 @@ export default function ProfileTable() {
       showToastSuccess("Profile deleted successfully");
       handleRefresh();
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete Profiles";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete Profiles";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -221,15 +401,15 @@ export default function ProfileTable() {
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">S/N</TableCell>
-            <TableCell align="left">Id</TableCell>
+              <TableCell align="left">S/N</TableCell>
+              <TableCell align="left">Id</TableCell>
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">Added By</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
                 <TableCell colSpan={4} align="center">
                   <CircularProgress />
@@ -241,10 +421,12 @@ export default function ProfileTable() {
                   No data to show
                 </TableCell>
               </TableRow>
-              ):
-            (Profile.map((user, index) => (
+            ) : (
+              Profile.map((user, index) => (
                 <TableRow key={index}>
-                  <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
+                  </TableCell>
                   <TableCell align="left">{user.id}</TableCell>
                   <TableCell align="left">{user.name}</TableCell>
                   <TableCell align="left">{user.addedby}</TableCell>
@@ -257,7 +439,7 @@ export default function ProfileTable() {
                     align="right"
                   >
                     <IconButton onClick={() => handleEditProfile(user)}>
-                    <Icon color="primary" fontSize="medium">
+                      <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
@@ -268,33 +450,48 @@ export default function ProfileTable() {
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              )))}
+              ))
+            )}
           </TableBody>
         </StyledTable>
 
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50,100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
       <CustomModal
         isModalOpen={openAddProfile}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddProfile onClose={handleCloseModal}   handleTableRefresh= {handleTableRefresh} />}
+        children={
+          <AddProfile
+            onClose={handleCloseModal}
+            handleTableRefresh={handleTableRefresh}
+            options={options}
+          />
+        }
       />
 
       <CustomModal
         isModalOpen={openEditProfile}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddProfile editable={true} ProfileData={selectedProfile} handleTableRefresh= {handleTableRefresh} onClose={handleCloseModal} />}
+        children={
+          <AddProfile
+            editable={true}
+            ProfileData={selectedProfile}
+            handleTableRefresh={handleTableRefresh}
+            onClose={handleCloseModal}
+            options={options}
+          />
+        }
       />
       <Dialog
         open={openConfirmDelete}
