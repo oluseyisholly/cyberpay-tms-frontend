@@ -19,6 +19,8 @@ import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import Logo from "app/components/Logo";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import { RemoveRedEyeSharp } from "@mui/icons-material";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -181,7 +183,11 @@ export default function MerchantLogin() {
                               onClick={handleClickShowPassword}
                               edge="end"
                             >
-                              {/* Add an icon here */}
+                              {showPassword ? (
+                                <VisibilityOffIcon />
+                              ) : (
+                                <RemoveRedEyeSharp />
+                              )}
                             </IconButton>
                           </InputAdornment>
                         ),
