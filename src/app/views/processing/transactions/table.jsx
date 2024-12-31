@@ -28,7 +28,7 @@ import { useProfile } from "app/contexts/ProfileContext";
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
-  minWidth: "1500px",
+  minWidth: "1300px",
   "& thead": {
     "& tr": {
       "& th": {
@@ -278,52 +278,53 @@ export default function TransactionTable() {
           <TableHead>
             <TableRow>
               <TableCell align="left" className="tablecellIndex">
-                N
+                SN
               </TableCell>
               <TableCell align="left" style={{ width: "100px" }}>
-                Tid
+                TID
               </TableCell>
               <TableCell align="left" className="tablecell">
                 RRN
               </TableCell>
-              <TableCell align="left" style={{ width: "100px" }}>
+              <TableCell align="left" style={{ width: "150px" }}>
                 Amount
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Response
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Mid
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Merchant
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Pan
-              </TableCell>
-
-              <TableCell align="left" style={{ width: "100px" }}>
-                AuthCode
-              </TableCell>
-              <TableCell align="left" style={{ width: "100px" }}>
-                Card Expiry
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Issuing Bank
               </TableCell>
               <TableCell align="left" style={{ width: "100px" }}>
                 Stan
               </TableCell>
               <TableCell align="left" className="tablecell">
-                Payment Met.
+                Response Code
+              </TableCell>
+
+              <TableCell align="left" className="tablecell">
+                Transaction Status
               </TableCell>
               <TableCell align="left" className="tablecell">
+                Pan
+              </TableCell>
+              <TableCell align="left" style={{ width: "100px" }}>
+                Card Expiry
+              </TableCell>
+              <TableCell align="left" style={{ width: "100px" }}>
+                Host
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                MID
+              </TableCell>
+
+              <TableCell align="left" className="tablecell">
+                Merchant
+              </TableCell>
+              <TableCell align="left" style={{ width: "100px" }}>
+                AuthCode
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Issuing Bank
+              </TableCell>
+              <TableCell align="left" style={{ width: "200px" }}>
                 Date/Time
               </TableCell>
-              <TableCell align="left" className="tablecell">
-                Trans. Status
-              </TableCell>
-              <TableCell align="left" className="tablecell">
+              <TableCell align="left" style={{ width: "100px" }}>
                 Actions
               </TableCell>
             </TableRow>
@@ -357,6 +358,9 @@ export default function TransactionTable() {
                     ₦{highlightText(transaction.amount, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
+                    {highlightText(transaction.stan, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
                     <CustomButton
                       height={"22px"}
                       text={
@@ -375,34 +379,36 @@ export default function TransactionTable() {
                   </TableCell>
 
                   <TableCell align="left">
-                    {highlightText(transaction.merchant_id, searchTerm)}
-                  </TableCell>
-                  <TableCell align="left">
-                    {highlightText(transaction.merchantname, searchTerm)}
+                    {highlightText(transaction.transactionstatus, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.masked_pan, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
-                    {highlightText(transaction.auth_code, searchTerm)}
+                    {highlightText(
+                      transaction.card_expiry || "N/A",
+                      searchTerm
+                    )}
                   </TableCell>
                   <TableCell align="left">
-                    {highlightText(transaction.card_expiry, searchTerm)}
+                    {highlightText(transaction.processor || "N/A", searchTerm)}
                   </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.mid, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.merchantname, searchTerm)}
+                  </TableCell>
+
+                  <TableCell align="left">
+                    {highlightText(transaction.auth_code, searchTerm)}
+                  </TableCell>
+
                   <TableCell align="left">
                     {highlightText(transaction.issuingbank, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
-                    {highlightText(transaction.stan, searchTerm)}
-                  </TableCell>
-                  <TableCell align="left">
-                    {highlightText(transaction.paymentmethod, searchTerm)}
-                  </TableCell>
-                  <TableCell align="left">
                     {highlightText(transaction.date_trans, searchTerm)}
-                  </TableCell>
-                  <TableCell align="left">
-                    {highlightText(transaction.transactionstatus, searchTerm)}
                   </TableCell>
 
                   <TableCell align="">
