@@ -23,6 +23,10 @@ import {
 import apiCall from "app/utils/apiCall";
 import { CREATEPASSWORD } from "app/auth/Constants";
 import { useSearchParams } from "react-router-dom";
+import Logo from "app/components/Logo";
+import { RemoveRedEyeOutlined, RemoveRedEyeSharp } from "@mui/icons-material";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import { errorResolver } from "app/utils/utils";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -43,7 +47,7 @@ const StyledRoot = styled("div")(({ theme }) => ({
   backgroundColor: "#1A2038",
   minHeight: "100% !important",
   "& .card": {
-    width: "500px",
+    width: "400px",
     minWidth: "200px",
     minHeight: 400,
     margin: "1rem",
@@ -57,8 +61,7 @@ const StyledRoot = styled("div")(({ theme }) => ({
   },
 
   ".img-wrapper": {
-    height: "100%",
-    minWidth: 320,
+    paddingTop: "20px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -106,8 +109,7 @@ export default function CreateUserPassword() {
       );
       navigate("/");
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Operation failed";
-      showToastError(errorMessage);
+      showToastError(errorResolver(error));
     } finally {
       setLoading(false); // Reset loading state
       setSubmitting(false); // Reset form submitting state
@@ -126,11 +128,7 @@ export default function CreateUserPassword() {
       <Card className="card">
         <Grid>
           <div className="img-wrapper">
-            <div>
-              <img src="/assets/images/logo2.png" alt="Logo" width={100} />
-              <h3 style={{ fontSize: "14px" }}>CYBERPAY</h3>
-              <p style={{ fontSize: "10px" }}>TERMINAL MANAGEMENT SYSTEM</p>
-            </div>
+            <Logo />
           </div>
 
           <ContentBox>
@@ -200,7 +198,11 @@ export default function CreateUserPassword() {
                             onClick={handleClickShowPassword}
                             edge="end"
                           >
-                            {/* Add an icon here */}
+                            {showPassword ? (
+                              <VisibilityOffIcon />
+                            ) : (
+                              <RemoveRedEyeSharp />
+                            )}
                           </IconButton>
                         </InputAdornment>
                       ),
@@ -211,7 +213,7 @@ export default function CreateUserPassword() {
                     fullWidth
                     size="small"
                     name="confirmpassword"
-                    type={showConfirmPassword ? "text" : "confirm password"}
+                    type={showConfirmPassword ? "text" : "password"}
                     label="confirm password"
                     placeholder={
                       values.confirmpassword ? "" : "Enter your confirmpassword"
@@ -234,7 +236,11 @@ export default function CreateUserPassword() {
                             onClick={handleClickCOnfirmShowPassword}
                             edge="end"
                           >
-                            {/* Add an icon here */}
+                            {showConfirmPassword ? (
+                              <VisibilityOffIcon />
+                            ) : (
+                              <RemoveRedEyeSharp />
+                            )}
                           </IconButton>
                         </InputAdornment>
                       ),

@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Card, Checkbox, Grid, TextField, Box, IconButton, InputAdornment, styled, useTheme } from "@mui/material";
+import {
+  Card,
+  Checkbox,
+  Grid,
+  TextField,
+  Box,
+  IconButton,
+  InputAdornment,
+  styled,
+  useTheme,
+} from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { Formik } from "formik";
 import * as Yup from "yup";
@@ -8,17 +18,18 @@ import * as Yup from "yup";
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
 import { showToastError } from "app/components/Toast/ToastNotification";
+import Logo from "app/components/Logo";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
-  display: "flex"
+  display: "flex",
 }));
 
 const ContentBox = styled("div")(() => ({
   height: "100%",
   padding: "32px",
   position: "relative",
-  background: "rgba(0, 0, 0, 0.01)"
+  background: "rgba(0, 0, 0, 0.01)",
 }));
 
 const StyledRoot = styled("div")(() => ({
@@ -33,7 +44,7 @@ const StyledRoot = styled("div")(() => ({
     margin: "1rem",
     display: "flex",
     borderRadius: 12,
-    alignItems: "center"
+    alignItems: "center",
   },
 
   ".img-wrapper": {
@@ -42,8 +53,8 @@ const StyledRoot = styled("div")(() => ({
     display: "flex",
     padding: "2rem",
     alignItems: "center",
-    justifyContent: "center"
-  }
+    justifyContent: "center",
+  },
 }));
 
 // form field validation schema
@@ -51,7 +62,7 @@ const validationSchema = Yup.object().shape({
   password: Yup.string()
     .min(6, "Password must be 6 character length")
     .required("Password is required!"),
-  username: Yup.string().required("Username is required!")
+  username: Yup.string().required("Username is required!"),
 });
 
 export default function MerchantLogin() {
@@ -65,16 +76,20 @@ export default function MerchantLogin() {
   const { merchantLogin } = useAuth();
 
   const initialValues = {
-    username: '',
+    username: "",
     password: "",
-    remember: true
+    remember: true,
   };
 
   const handleFormSubmit = async (values) => {
     setLoading(true);
 
     try {
-      const response = await merchantLogin(values.username, values.password, loginAttempts);
+      const response = await merchantLogin(
+        values.username,
+        values.password,
+        loginAttempts
+      );
       if (response.success) {
         const role = sessionStorage.getItem("merchantuserRole");
         if (role === "merchant") {
@@ -86,7 +101,8 @@ export default function MerchantLogin() {
         showToastError(response.message || "merchant Login failed");
       }
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "An error occurred during login";
+      const errorMessage =
+        e?.response?.data?.message || "An error occurred during login";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
@@ -103,18 +119,30 @@ export default function MerchantLogin() {
         <Grid container>
           <Grid item sm={6} xs={12}>
             <div className="img-wrapper">
-              <img src="/assets/images/illustrations/dreamer.svg" width="100%" alt="Merchant" />
+              <img
+                src="/assets/images/illustrations/dreamer.svg"
+                width="100%"
+                alt="Merchant"
+              />
             </div>
           </Grid>
 
           <Grid item sm={6} xs={12}>
             <ContentBox>
+              <Logo />
               <Formik
                 onSubmit={handleFormSubmit}
                 initialValues={initialValues}
                 validationSchema={validationSchema}
               >
-                {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
+                {({
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleBlur,
+                  handleSubmit,
+                }) => (
                   <form onSubmit={handleSubmit}>
                     <TextField
                       fullWidth
@@ -156,7 +184,7 @@ export default function MerchantLogin() {
                               {/* Add an icon here */}
                             </IconButton>
                           </InputAdornment>
-                        )
+                        ),
                       }}
                       sx={{ mb: 1.5 }}
                     />

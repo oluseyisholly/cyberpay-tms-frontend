@@ -45,8 +45,9 @@ const View = ({ transactionData }) => {
             
         });
         
-        setLogo(response.data.data.download)
-        setBankName(response.data.data.bankname)
+        console.log(response);
+        setLogo(response?.data?.data?.download || '');
+        setBankName(response?.data?.data?.bankname || 'N/A');
      
     } catch (e) {
       console.error("API call error:", e); // Log the complete error
@@ -70,7 +71,7 @@ useEffect(() => {
         </div>
        <div style={{margin: '0px'}}>
        <img
-            src={logo ? `${process.env.REACT_APP_BASE_URL}${logo}` : Logo}
+            src={logo ? `${process.env.REACT_APP_BASE_URL}${logo}` : ''}
             alt="merchant logo"
             style={{ width: "30px" }}
           />

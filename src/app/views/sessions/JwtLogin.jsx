@@ -18,6 +18,7 @@ import * as Yup from "yup";
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
 import { showToastError } from "app/components/Toast/ToastNotification";
+import Logo from "app/components/Logo";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -29,6 +30,15 @@ const ContentBox = styled("div")(() => ({
   padding: "32px",
   position: "relative",
   background: "rgba(0, 0, 0, 0.01)",
+
+  ".icon-wrapper": {
+    height: "70px",
+
+    img: {
+      width: "110px",
+      height: "50px",
+    },
+  },
 }));
 
 const StyledRoot = styled("div")(() => ({
@@ -97,8 +107,6 @@ export default function JwtLogin() {
         values.password,
         loginAttempts
       ); // Pass loginAttempts to login function
-
-
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "An error occurred during login";
@@ -136,6 +144,7 @@ export default function JwtLogin() {
 
           <Grid item sm={6} xs={12}>
             <ContentBox>
+              <Logo />
               <Formik
                 onSubmit={handleFormSubmit}
                 initialValues={initialValues}
