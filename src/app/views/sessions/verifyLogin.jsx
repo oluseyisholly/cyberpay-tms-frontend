@@ -16,6 +16,7 @@ import * as Yup from "yup";
 import useAuth from "app/hooks/useAuth";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import OtpInput from "react-otp-input";
+import Logo from "app/components/Logo";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -78,7 +79,7 @@ export default function JwtLogin() {
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
 
-  const otp = searchParams.get("otp"); // Get the value of the "id" parameter
+  const [otp, setOtp] = useState("");
   const username = searchParams.get("username");
 
   // useEffect(() => {
@@ -136,14 +137,15 @@ export default function JwtLogin() {
 
           <Grid item sm={6} xs={12}>
             <ContentBox>
+              <Logo />
+
               <h2>Enter Otp</h2>
               <OtpInput
                 value={otp}
                 numInputs={6}
+                onChange={(otp) => setOtp(otp)}
                 renderSeparator={<span>-</span>}
-                renderInput={(props) => (
-                  <OtpInputInner {...props} disabled={true} />
-                )}
+                renderInput={(props) => <OtpInputInner {...props} />}
               />
               <LoadingButton
                 type="submit"
