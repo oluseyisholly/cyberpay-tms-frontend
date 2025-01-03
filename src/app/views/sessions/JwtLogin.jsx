@@ -111,6 +111,9 @@ export default function JwtLogin() {
         values.password,
         loginAttempts
       ); // Pass loginAttempts to login function
+
+      navigate(`/login-verify?username=${ values.username}`);
+
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "An error occurred during login";
