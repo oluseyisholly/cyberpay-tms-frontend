@@ -61,18 +61,26 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password, count) => {
     const instance = apiCall({ useFormData: false }); // Adjust useFormData as needed
     try {
-      const response = await instance.post(LOGIN, {
-        username,
-        password,
-        count,
-      });
+      // const response = await instance.post(LOGIN, {
+      //   username,
+      //   password,
+      //   count,
+      // });
 
-      showToastSuccess(response.data.message);
+      const response = await axios.post(
+        `${process.env.REACT_APP_BASE_URL}${LOGIN}`,
+        {
+          username,
+          password,
+          count,
+        }
+      );
+
+      return { success: true, message: response?.data?.message };
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Login failed";
       showToastError(errorMessage);
-      return { success: false, error: errorMessage };
-      // Return the error for handling in JwtLogin
+      return { success: false, message: errorMessage };
     }
   };
 
@@ -119,8 +127,6 @@ export const AuthProvider = ({ children }) => {
       });
       const { token, role, usertype, message } = response.data;
 
-      console.log(role);
-
       // Save token and user info to session storage
       sessionStorage.setItem("merchanttoken", token);
       sessionStorage.setItem("merchantuserRole", role);
@@ -161,7 +167,7 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: "LOGOUT" });
 
     // Show a notification
-    showToastError(message);
+    // showToastError(message);
 
     // Navigate based on user role
     const userRole =
