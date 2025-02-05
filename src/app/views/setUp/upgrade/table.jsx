@@ -16,7 +16,6 @@ import {
   Button,
 } from "@mui/material";
 import dayjs from "dayjs";
-import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
@@ -121,10 +120,7 @@ export default function UpgradeTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
-  const handleDateRangeFilter = (range) => {
-    setDateRange(range);
-    handleAllFilter(rowsPerPage, searchTerm, range);
-  };
+
 
   const handleGetAllUpgrade = () => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
@@ -140,7 +136,7 @@ export default function UpgradeTable() {
     setPage(0);
 
     // Fetch data with updated rowsPerPage
-    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange); 
   };
   const generateCSV = (Upgrade) => {
     const headers = ["S/N", "Id", "Name", "Key"];
