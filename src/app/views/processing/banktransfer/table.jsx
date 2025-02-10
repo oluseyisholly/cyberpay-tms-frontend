@@ -181,7 +181,7 @@ export default function RecieptTable() {
         </div>
       </StyledTableSection1>
       <Box overflow="auto">
-        <StyledTable style={{ width: "1400px" }}>
+        <StyledTable style={{ width: "1500px" }}>
           <TableHead>
             <TableRow>
               <TableCell align="left">N</TableCell>
@@ -194,10 +194,18 @@ export default function RecieptTable() {
               <TableCell align="left">Payer Acc.Name</TableCell>
               <TableCell align="left">Details</TableCell>
               <TableCell align="left">Reference</TableCell>
-              <TableCell align="left">Created Date</TableCell>
-              <TableCell align="left">Created Time</TableCell>
-              <TableCell align="left">Paid Date</TableCell>
-              <TableCell align="left">Paid Time</TableCell>
+              <TableCell minWidth={"200px"} align="left">
+                Created Date
+              </TableCell>
+              <TableCell minWidth={"200px"} align="left">
+                Created Time
+              </TableCell>
+              <TableCell minWidth={"200px"} align="left">
+                Paid Date
+              </TableCell>
+              <TableCell minWidth={"200px"} align="left">
+                Paid Time
+              </TableCell>
 
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -245,19 +253,6 @@ export default function RecieptTable() {
                   <TableCell align="left">
                     {seperateDateTime(receipt.paid_at, "time")}
                   </TableCell>
-                  {/* <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    <IconButton>
-                      <VisibilityIcon />
-                    </IconButton>
-                 
-                  </TableCell> */}
                 </TableRow>
               ))
             )}

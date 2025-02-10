@@ -13,6 +13,7 @@ import {
   DialogContent,
   DialogTitle,
   Button,
+  Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
@@ -32,6 +33,7 @@ import {
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
 import { Visibility } from "@mui/icons-material";
+import { verifyData } from "app/utils/constant";
 
 export default function BlockRequest() {
   const [page, setPage] = useState(0);
@@ -162,11 +164,10 @@ export default function BlockRequest() {
 
   return (
     <>
-      <StyledTableSection1>
+      <StyledTableSection1 style={{paddingBlock: '5px'}}>
+
         <h1>Block Request Terminal</h1>
-
         <div>
-
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
@@ -185,6 +186,7 @@ export default function BlockRequest() {
               <TableCell align="left">Terminal ID</TableCell>
               <TableCell align="left">Merchant ID</TableCell>
               <TableCell align="left">Added by</TableCell>
+              <TableCell align="left">Request Type</TableCell>
               <TableCell>Actions</TableCell>
             </TableRow>
           </TableHead>
@@ -212,6 +214,17 @@ export default function BlockRequest() {
                   <TableCell align="left">{Terminal.tid}</TableCell>
                   <TableCell align="left">{Terminal.mid}</TableCell>
                   <TableCell align="left">{Terminal.addedby}</TableCell>
+                  <TableCell align="left">
+                    {Terminal.blocked === verifyData.true ? (
+                      <Typography  color={"green"} fontWeight={"450"} >
+                        UnBlock
+                      </Typography>
+                    ) : (
+                      <Typography color={"red"} fontWeight={"450"}>
+                        Block
+                      </Typography>
+                    )}
+                  </TableCell>
                   <TableCell
                     sx={{
                       display: "flex",

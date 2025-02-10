@@ -205,7 +205,7 @@ const View = ({ terminalData, getTerminals, onClose, profile }) => {
             <>
               {terminalData.blocked == verifyData.true ? (
                 <CustomButton
-                  onClick={() => handleUnblockTerminal(terminalData.id)}
+                  onClick={() => handleBlockTerminal(terminalData.id)}
                   color="primary"
                   text="UnBlock"
                 />

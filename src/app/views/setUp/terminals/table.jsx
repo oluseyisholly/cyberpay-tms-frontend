@@ -327,7 +327,17 @@ export default function StockTable() {
                   <TableCell align="left">
                     {resolveStatus(Terminal?.requestblock)}
                   </TableCell>
-                  <TableCell align="left">{Terminal.blocked}</TableCell>
+                  <TableCell align="left">
+                    {Terminal.blocked === verifyData.true ? (
+                      <Typography color={"red"} fontWeight={"450"}>
+                        {Terminal.blocked}
+                      </Typography>
+                    ) : (
+                      <Typography color={"grey"} fontWeight={"300"}>
+                        {Terminal.blocked}
+                      </Typography>
+                    )}
+                  </TableCell>
 
                   <TableCell align="left">
                     {resolveStatus(Terminal?.requestdelete)}

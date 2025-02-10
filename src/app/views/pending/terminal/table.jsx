@@ -184,7 +184,7 @@ export default function PendingTerminalTable() {
   };
   return (
     <>
-      <StyledTableSection1>
+      <StyledTableSection1 style={{ paddingBlock: "5px" }}>
         <h1>Pending Terminal</h1>
         <div>
           <CustomSearchInput
@@ -287,7 +287,7 @@ export default function PendingTerminalTable() {
             terminalData={selectedTerminal}
             onClose={() => setOpenViewTerminal(false)}
             getTerminals={handleGetAllTerminal}
-            type={'index'}
+            type={"index"}
           />
         }
       />
