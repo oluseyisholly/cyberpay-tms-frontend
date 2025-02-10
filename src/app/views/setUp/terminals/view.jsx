@@ -93,23 +93,6 @@ const View = ({ terminalData, getTerminals, onClose, profile }) => {
     setLoadingBlockRequest(false);
   };
 
-  const handleUnblockTerminal = async (terminalId) => {
-    const instance = apiCall({ useFormData: false });
-    setLoadingBlockRequest(true);
-
-    try {
-      await instance.post(`${TERMINALUNBLOCK}/${terminalId}`);
-      showToastSuccess("Terminal unblocked successfully");
-      getTerminals();
-      onClose();
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to unblock Terminal";
-      showToastError(errorMessage);
-    }
-    setLoadingBlockRequest(false);
-  };
-
   // const profileName = profile.find((item) => item.id == terminalData.profileid)
   //   ?.name;
 
