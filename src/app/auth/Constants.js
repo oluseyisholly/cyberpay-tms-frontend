@@ -38,6 +38,8 @@ export const CREATECOMMS= '/comms'
 export const CREATECURRENCY= '/currency'
 export const CREATECALLHOME= '/CallHome'
 export const CREATEVIRTUALACCT= `/virtual-account`
+export const CREATEREPORTSCHEDULER= `/reportScheduler/`
+
 
 
 // GET
@@ -88,6 +90,8 @@ export const TOPTENERRORS = '/dashboard/top-10-errors'
 export const MERCHANTTOPTENERRORS = '/dashboard/merchant/top-10-errors' 
 export const GETCURRENCY = '/currency/all'  
 export const GETLOGOBYMERCHANTID = `/logos/`
+export const GETREPORTSCHEDULER = `/reportScheduler/all`
+
 
 
 // PATCH
@@ -108,6 +112,8 @@ export const EDITCURRENCY= `/currency`
 export const EDITCALLHOME= `/CallHome`
 export const EDITMERCHANTS= `/merchants/`
 export const EDITBANKUSER= `/users/bank-users/`
+export const EDITREPORTSCHEDULER= `/reportScheduler/`
+
 
 
 
@@ -134,6 +140,8 @@ export const DELETECOMMS= `/comms`
 export const DELETECURRENCY= `/currency`
 export const DELETECALLHOME= `/CallHome`
 export const DELETEMERCHANTS= `/merchants/`
+export const DELETEREPORTSCHEDULER= `/reportScheduler/`
+
 
 
 

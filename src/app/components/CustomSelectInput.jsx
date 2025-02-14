@@ -30,7 +30,7 @@ const InputWrapper = styled("div")(() => ({
 const CustomSelectInput = (props) => {
   const {
     options,
-    select = false,
+    select = 'false',
     handleChangePassword,
     placeholder,
     label,
