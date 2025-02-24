@@ -1,10 +1,8 @@
 import React from "react";
 import { StyledModalHeader } from "app/views/styles";
 import { styled } from "@mui/material";
-import Logo from "../../../../assets/zenith-bank.svg";
 import { GETLOGOBYMERCHANTID } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
-import { BorderBottom } from "@mui/icons-material";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import apiCall2 from "app/utils/apiCall2";
 import { useState, useEffect } from "react";
@@ -38,8 +36,6 @@ const View = ({ transactionData }) => {
   };
 
   console.log(transactionData?.terminal_id);
-
-
   const handleAllFilter = async () => {
     const instance = apiCall2({ useFormData: false });
 
@@ -66,7 +62,7 @@ const View = ({ transactionData }) => {
     }
   }, [transactionData?.id]);
 
-  console.log(logo.replace('\\', '/'))
+  console.log(logo.replace("\\", "/"));
 
   return (
     <>
@@ -91,7 +87,14 @@ const View = ({ transactionData }) => {
           }}
         >
           <img
-            src={logo ? `${process.env.REACT_APP_BASE_URL + '/'}${logo.replace('\\', '/')}` : ""}
+            src={
+              logo
+                ? `${process.env.REACT_APP_BASE_URL + "/"}${logo.replace(
+                    "\\",
+                    "/"
+                  )}`
+                : ""
+            }
             alt="merchant logo"
             style={{ width: "120px" }}
           />

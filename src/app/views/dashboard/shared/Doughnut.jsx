@@ -8,11 +8,11 @@ import { GETCARDTYPE } from "app/auth/Constants";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import { UseDateRange } from "app/contexts/DateRangeContext";
 
-export default function DoughnutChart({ height }) {
+export default function DoughnutChart({ height, dateRange }) {
   const theme = useTheme();
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true); // Loading state to handle API call
-  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+
   const processData = (data) => {
     if (!data || !data.length) return [];
 
@@ -26,19 +26,16 @@ export default function DoughnutChart({ height }) {
 
   const getCardType = async (dateRange) => {
     const instance = apiCall2({ useFormData: false });
-    const startDate = dateRange[0]
-      ? dayjs(dateRange[0]).format("YYYY-MM-DD")
-      : null;
-    const endDate = dateRange[1]
-      ? dayjs(dateRange[1]).format("YYYY-MM-DD")
-      : null;
+
     setLoading(true);
     try {
       const response = await instance.get(GETCARDTYPE, {
-        params: {
-          startDate,
-          endDate,
-        },
+        params: dateRange
+          ? {
+              startDate: dayjs(dateRange[0]).format("YYYY-MM-DD"),
+              endDate: dayjs(dateRange[1]).format("YYYY-MM-DD"),
+            }
+          : {},
       });
       const responseData = response.data.data; // Adjust based on actual response structure
       setLoading(false);
@@ -56,16 +53,11 @@ export default function DoughnutChart({ height }) {
     getCardType(dateRange);
   }, [dateRange]);
 
-  const handleDateRangeFilter = (range) => {
-    setDateRange(range);
-    getCardType(range);
-  };
-  const COLORS = ["#223388", "#223388cc", "#0542bd", "#6d778c"];
+  const COLORS = ["#650418", "white", "#1976d2  ", "#D3D3D3"];
 
   // Chart configuration with data from the API
   const option = {
     backgroundColor: "#f3f3f3",
-
     legend: {
       show: true,
       itemGap: 20,
@@ -126,12 +118,6 @@ export default function DoughnutChart({ height }) {
 
   return (
     <>
-      <DateRangeFilter
-        marginBottom={"10px"}
-        maxWidth={"250px"}
-        value={dateRange}
-        handleChange={handleDateRangeFilter}
-      />
       {loading ? (
         <div>No data</div> // Display loading state
       ) : (

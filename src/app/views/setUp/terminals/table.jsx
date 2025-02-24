@@ -42,6 +42,7 @@ import AddTerminal from "./AddTerminal";
 import View from "./view";
 import { Visibility } from "@mui/icons-material";
 import { verifyData } from "app/utils/constant";
+import { downloadFile } from "app/utils/utils";
 
 export default function StockTable() {
   const [openAddTerminal, setOpenAddTerminal] = useState(false);
@@ -61,8 +62,9 @@ export default function StockTable() {
   const [openUploadDialog, setOpenUploadDialog] = useState(false);
   const [openViewTerminal, setOpenViewTerminal] = useState(false);
   const [profile, setProfile] = useState([]);
-
   const [totalrecords, setTotalRecords] = useState(0);
+  const [isLoadingDownload, setIsLoadingDownload] = useState(false)
+
 
   const GetProfile = async () => {
     const instance = apiCall2({ useFormData: false });
@@ -245,6 +247,12 @@ export default function StockTable() {
     setOpenViewTerminal(true);
   };
 
+  const handleDownload  = async () => {
+    setIsLoadingDownload(true)
+    await downloadFile(`${process.env.REACT_APP_BASE_URL}/templates/terminal.xlsx`, 'terminal_template')
+    setIsLoadingDownload(false)
+  }
+
   return (
     <>
       <StyledTableSection1>
@@ -257,6 +265,12 @@ export default function StockTable() {
           />
         </div>
         <div>
+          <CustomButton
+            color={"primary"}
+            text={"Download Template"}
+            isLoading={isLoadingDownload}
+            onClick={() => handleDownload()}
+          />
           <CustomButton
             color={"primary"}
             text={"ADD Terminal"}

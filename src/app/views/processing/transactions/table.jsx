@@ -309,6 +309,9 @@ export default function TransactionTable() {
                 TID
               </TableCell>
               <TableCell align="left" className="tablecell">
+                MID
+              </TableCell>
+              <TableCell align="left" className="tablecell">
                 RRN
               </TableCell>
               <TableCell align="left" style={{ width: "150px" }}>
@@ -333,10 +336,6 @@ export default function TransactionTable() {
               <TableCell align="left" style={{ width: "100px" }}>
                 Host
               </TableCell>
-              <TableCell align="left" className="tablecell">
-                MID
-              </TableCell>
-
               <TableCell align="left" className="tablecell">
                 Merchant
               </TableCell>
@@ -375,6 +374,9 @@ export default function TransactionTable() {
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.terminal_id, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.mid, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.rrn, searchTerm)}
@@ -417,9 +419,6 @@ export default function TransactionTable() {
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.processor || "N/A", searchTerm)}
-                  </TableCell>
-                  <TableCell align="left">
-                    {highlightText(transaction.mid, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.merchantname, searchTerm)}

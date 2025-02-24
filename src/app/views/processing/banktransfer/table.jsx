@@ -7,6 +7,7 @@ import {
   TableHead,
   TablePagination,
   CircularProgress,
+  IconButton,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -17,46 +18,21 @@ import apiCall2 from "app/utils/apiCall2";
 import { GETBANKTRANSFER, GETBANKTRANSFERREPORT } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { seperateDateTime } from "app/utils/utils";
-
-// STYLED COMPONENT
-// const StyledTable = styled(Table)(() => ({
-//   whiteSpace: "pre",
-//   minWidth: "",
-//   tableLayout: 'auto',
-//   "& thead": {
-//     "& tr": {
-//       "& th": {
-//         paddingLeft: 0,
-//         paddingRight: 0,
-//         fontSize: "14px",
-//         wordBreak: "normal",
-//       },
-//     },
-//   },
-//   "& tbody": {
-//     "& tr": {
-//       "& td": {
-//         paddingLeft: 0,
-//         textTransform: "capitalize",
-//         // whiteSpace: "nowrap",
-//         // overflow: "hidden",
-//         // textOverflow: "ellipsis",
-//       },
-//     },
-//   },
-// }));
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import CustomModal from "app/components/CustomModal";
+import View from "./view";
 
 export default function RecieptTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
-
   const [BankTransfer, setBankTransfer] = useState([]);
   const [loading, setLoading] = useState(false);
-
   const [filteredBankTransfer, setFilteredBankTransfer] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
+  const [transaction, setTransactionData] = useState("");
+  const [openViewTransactions, setOpenViewTransactions] = useState(false);
 
   const handleAllFilter = async (
     per_page,
@@ -159,6 +135,12 @@ export default function RecieptTable() {
     }
   };
 
+  const openViewModal = (data) => {
+    console.log(data);
+    setTransactionData(data);
+    setOpenViewTransactions(true);
+  };
+
   return (
     <>
       <StyledTableSection1>
@@ -184,17 +166,19 @@ export default function RecieptTable() {
         <StyledTable style={{ width: "1500px" }}>
           <TableHead>
             <TableRow>
-              <TableCell align="left">N</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Merchant Name</TableCell>
+              <TableCell align="left">Merchant Id</TableCell>
+              <TableCell align="left">Terminal Id</TableCell>
               <TableCell align="left">Amount</TableCell>
               <TableCell align="left">Account</TableCell>
-              <TableCell align="left">Bank MerchantId</TableCell>
               <TableCell align="left">Transfer Client</TableCell>
               <TableCell align="left">Payer Acc.Name</TableCell>
-              <TableCell align="left">Details</TableCell>
               <TableCell align="left">Reference</TableCell>
-              <TableCell minWidth={"200px"} align="left">
+              <TableCell align="left">Details</TableCell>
+              <TableCell align="left"></TableCell>
+
+              {/* <TableCell minWidth={"200px"} align="left">
                 Created Date
               </TableCell>
               <TableCell minWidth={"200px"} align="left">
@@ -205,7 +189,7 @@ export default function RecieptTable() {
               </TableCell>
               <TableCell minWidth={"200px"} align="left">
                 Paid Time
-              </TableCell>
+              </TableCell> */}
 
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -224,24 +208,31 @@ export default function RecieptTable() {
                 </TableCell>
               </TableRow>
             ) : (
-              filteredBankTransfer.map((receipt, index) => (
+              filteredBankTransfer.map((transaction, index) => (
                 <TableRow key={index}>
                   {" "}
-                  <TableCell align="left">{index + 1}</TableCell>
-                  <TableCell align="left">{receipt.id}</TableCell>
-                  <TableCell align="left">{receipt.merchant_name}</TableCell>
-                  <TableCell align="left">{receipt.amount}</TableCell>
-                  <TableCell align="left">{receipt.account}</TableCell>
-                  <TableCell align="left">{receipt.bank_merchant_id}</TableCell>
+                  <TableCell align="left">{transaction.id}</TableCell>
+                  <TableCell align="left">{transaction.merchant_name}</TableCell>
+                  <TableCell align="left">{transaction?.bank_merchant?.merchantid}</TableCell>
+                  <TableCell align="left">{transaction?.bank_merchant?.tid}</TableCell>
                   <TableCell align="left">
-                    {receipt.bank_transfer_client}
+                    {Number(transaction.amount).toLocaleString()}
+                  </TableCell>
+                  <TableCell align="left">{transaction.account}</TableCell>
+                  <TableCell align="left">
+                    {transaction.bank_transfer_client}
                   </TableCell>
                   <TableCell align="left">
-                    {receipt.payer_account_name}
+                    {transaction.payer_account_name}
                   </TableCell>
-                  <TableCell align="left">{receipt.details}</TableCell>
-                  <TableCell align="left">{receipt.reference}</TableCell>
-                  <TableCell align="left">
+                  <TableCell align="left">{transaction.reference}</TableCell>
+                  <TableCell align="left">{transaction.details}</TableCell>
+                  <TableCell align="">
+                    <IconButton onClick={() => openViewModal(transaction)}>
+                      <VisibilityIcon />
+                    </IconButton>
+                  </TableCell>
+                  {/* <TableCell align="left">
                     {seperateDateTime(receipt.created_at, "date")}
                   </TableCell>
                   <TableCell align="left">
@@ -252,7 +243,7 @@ export default function RecieptTable() {
                   </TableCell>
                   <TableCell align="left">
                     {seperateDateTime(receipt.paid_at, "time")}
-                  </TableCell>
+                  </TableCell> */}
                 </TableRow>
               ))
             )}
@@ -271,6 +262,12 @@ export default function RecieptTable() {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+
+      <CustomModal
+        isModalOpen={openViewTransactions}
+        onCancel={() => setOpenViewTransactions(false)}
+        children={<View transactionData={transaction} />}
+      />
     </>
   );
 }

@@ -29,12 +29,16 @@ export default function Campaigns() {
     const startDate = dateRange[0] ? dayjs(dateRange[0]).format("YYYY-MM-DD") : null;
       const endDate = dateRange[1] ? dayjs(dateRange[1]).format("YYYY-MM-DD") : null;
       try {
+
       const response = await instance.get(GETCARDTYPE, {
         params: {
           startDate,
           endDate,
         },
       });
+
+      console.log(response);
+
       const responseData = response.data.data; // Adjust based on actual response structure
       setChartData(()=>processData(responseData) ); 
       // Ensure stats is set correctly

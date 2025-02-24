@@ -47,7 +47,7 @@ const Heading = styled("h6")(({ theme }) => ({
   color: theme.palette.primary.main,
 }));
 
-export default function StatCards() {
+export default function StatCards({dateRange}) {
  
   const [loading, setLoading] = useState(false); 
 
