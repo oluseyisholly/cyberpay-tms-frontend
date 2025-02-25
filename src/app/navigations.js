@@ -29,6 +29,7 @@ export const navigations = [
       { name: "Call Home", iconText: "SI", path: "/setUp/call-home" },
       { name: "BroadCast", iconText: "SI", path: "/setUp/broadcast" },
       { name: "Upgrade", iconText: "SI", path: "/setUp/upgrade " },
+      { name: "Report Scheduler", iconText: "SI", path: "/setUp/report-scheduler" },
       { name: "Terminals", iconText: "SI", path: "/setUp/terminals" },
       { name: "Stock", iconText: "SI", path: "/setUp/stock" },
       { name: "Bank Users", iconText: "SI", path: "/setUp/bank-users" },

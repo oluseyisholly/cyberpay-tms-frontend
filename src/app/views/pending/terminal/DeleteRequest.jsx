@@ -117,7 +117,6 @@ export default function DeleteRequest() {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   };
 
-
   const handleConfirmAccept = async () => {
     const instance = apiCall({ useFormData: false });
     try {
@@ -154,7 +153,7 @@ export default function DeleteRequest() {
 
   return (
     <>
-      <StyledTableSection1>
+      <StyledTableSection1 style={{ paddingBlock: "5px" }}>
         <h1>Delete Request Terminal</h1>
 
         <div>
@@ -175,7 +174,7 @@ export default function DeleteRequest() {
               <TableCell align="left">Serial</TableCell>
               <TableCell align="left">Terminal ID</TableCell>
               <TableCell align="left">Merchant ID</TableCell>
-              
+
               <TableCell align="left">Added by</TableCell>
               <TableCell>Actions</TableCell>
             </TableRow>

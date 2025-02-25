@@ -1,15 +1,15 @@
-const { styled, Button } = require("@mui/material");
+const { styled, Button, CircularProgress } = require("@mui/material");
 
 const StyledButton = styled(Button)(({ theme }) => ({
   // paddingInline: '40px'
   minWidth: 'unset'
 }));
 
-export default function CustomButton({text, color, textColor, height, minWidth, onClick}) {
+export default function CustomButton({text, color, textColor, height, minWidth, onClick, isLoading = false}) {
   return (
     <>
       <StyledButton onClick={onClick} sx={{ whiteSpace: 'nowrap', color: textColor ? textColor : '', height, minWidth}} variant="contained" color={color}>
-        {text}
+        {isLoading ? <CircularProgress  sx={{color: 'white'}} size={24} /> :  text}
       </StyledButton>
     </>
   );

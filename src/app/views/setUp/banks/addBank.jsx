@@ -7,7 +7,10 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { CREATEBANK } from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
 import { EDITBANK } from "app/auth/Constants";
@@ -25,19 +28,20 @@ const StyledButtonWrapper = styled("div")(() => ({
 
 const validationSchema = Yup.object().shape({
   name: Yup.string().required(" required"),
-  code: Yup.number()
-    .typeError('must be a number')
+  code: Yup.string()
     .required()
-    .integer()
-    .min(100, "Number must be three digits")
-    .max(999, "Number must be three digits")
-    .test("is-three-digits", "Number must be three digits", (value) => {
+    .test("is-three-digits", "code must be three digits", (value) => {
       return value.toString().length === 3;
     }),
   remarks: Yup.string().required("required"),
 });
 
-const AddBank = ({ editable = false, bankData, onClose, handleGetAllBanks }) => {
+const AddBank = ({
+  editable = false,
+  bankData,
+  onClose,
+  handleGetAllBanks,
+}) => {
   const [loading, setLoading] = useState(false); // State for loading status
 
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -51,7 +55,6 @@ const AddBank = ({ editable = false, bankData, onClose, handleGetAllBanks }) => 
         showToastSuccess(response.data.message || "Bank updated successfully");
         onClose();
         handleGetAllBanks();
-
       } else {
         response = await instance.post(CREATEBANK, values);
         showToastSuccess(response.data.message || "Bank created successfully");
@@ -66,8 +69,6 @@ const AddBank = ({ editable = false, bankData, onClose, handleGetAllBanks }) => 
       setSubmitting(false); // Reset form submitting state
     }
   };
-
-  
 
   const formik = useFormik({
     initialValues: {
@@ -103,12 +104,7 @@ const AddBank = ({ editable = false, bankData, onClose, handleGetAllBanks }) => 
             as={CustomFormInput}
             label="Bank Name"
           />
-          <Field
-            name="code"
-            type="text"
-            as={CustomFormInput}
-            label="Code"
-          />
+          <Field name="code" type="text" as={CustomFormInput} label="Code" />
           <Field
             name="remarks"
             type="text"
@@ -117,8 +113,7 @@ const AddBank = ({ editable = false, bankData, onClose, handleGetAllBanks }) => 
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-          
-        <LoadingButton
+          <LoadingButton
             type="submit"
             color="primary"
             loading={loading}
@@ -126,11 +121,9 @@ const AddBank = ({ editable = false, bankData, onClose, handleGetAllBanks }) => 
             sx={{ my: 2 }}
             onClick={formik.handleSubmit}
             disabled={loading} // Disable button when loading
-
           >
             Submit
           </LoadingButton>
-          
         </StyledButtonWrapper>
       </FormikProvider>
     </>

@@ -83,9 +83,9 @@ export default function ProfileTable() {
 
       setCurrency(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -103,9 +103,9 @@ export default function ProfileTable() {
 
       setComms(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -117,15 +117,11 @@ export default function ProfileTable() {
     try {
       const response = await instance.get(GETBANK);
 
-      const sortedCurrency = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-
-      setBank(sortedCurrency);
+      setBank(response?.data?.data);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -142,9 +138,9 @@ export default function ProfileTable() {
       );
       setReceipts(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -162,9 +158,9 @@ export default function ProfileTable() {
       );
       setCallHome(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -181,9 +177,9 @@ export default function ProfileTable() {
       );
       setHosts(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -200,9 +196,9 @@ export default function ProfileTable() {
       );
       setHostKeys(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -219,9 +215,9 @@ export default function ProfileTable() {
       );
       setLogos(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }

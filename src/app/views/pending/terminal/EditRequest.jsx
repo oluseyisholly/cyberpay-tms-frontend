@@ -159,7 +159,7 @@ export default function EditRequest() {
   };
   return (
     <>
-      <StyledTableSection1>
+      <StyledTableSection1 style={{ paddingBlock: "5px" }}>
         <h1>Change Request Terminal</h1>
 
         <div>
@@ -184,7 +184,7 @@ export default function EditRequest() {
               <TableCell align="left">Merchant Name</TableCell>
               <TableCell align="left">Serial</TableCell>
               <TableCell align="left">Terminal ID</TableCell>
-              <TableCell align="left">Merchant ID</TableCell>              
+              <TableCell align="left">Merchant ID</TableCell>
               <TableCell align="left">Added by</TableCell>
               <TableCell>Actions</TableCell>
             </TableRow>
@@ -212,9 +212,9 @@ export default function EditRequest() {
                   <TableCell align="left">{Terminal.serialnumber}</TableCell>
                   <TableCell align="left">{Terminal.tid}</TableCell>
                   <TableCell align="left">{Terminal.mid}</TableCell>
-                  
+
                   <TableCell align="left">{Terminal.addedby}</TableCell>
-                  
+
                   <TableCell
                     sx={{
                       display: "flex",

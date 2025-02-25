@@ -17,12 +17,13 @@ import * as Yup from "yup";
 
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import Logo from "app/components/Logo";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { RemoveRedEyeSharp } from "@mui/icons-material";
-
-
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -104,7 +105,6 @@ export default function JwtLogin() {
 
   const handleFormSubmit = async (values) => {
     setLoading(true);
-
     try {
       const response = await login(
         values.username,
@@ -112,22 +112,16 @@ export default function JwtLogin() {
         loginAttempts
       ); // Pass loginAttempts to login function
 
-      navigate(`/login-verify?username=${ values.username}`);
-
+      if (response.success) {
+        showToastSuccess(response.message);
+        navigate(`/login-verify?username=${values.username}`);
+      }
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "An error occurred during login";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
-      // setLoginAttempts((prev) => {
-      //   let newCount = prev + 1;
-      //   if (newCount >= 6) {
-      //     newCount = 1; // Reset to 1 when reaching 6
-      //   }
-      //   localStorage.setItem("loginAttempts", newCount); // Update in localStorage
-      //   return newCount;
-      // });
     }
   };
 

@@ -17,7 +17,7 @@ import { useState, useEffect } from "react";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import dayjs from "dayjs";
-import { UseDateRange } from "app/contexts/DateRangeContext";
+import { round } from "app/utils/utils";
 
 // STYLED COMPONENTS
 const CardHeader = styled(Box)(() => ({
@@ -36,8 +36,9 @@ const Title = styled("span")(() => ({
 }));
 
 const ProductTable = styled(Table)(() => ({
-  minWidth: 400,
-  whiteSpace: "pre",
+  minWidth: 300,
+  whiteSpace: "break-spaces",
+  wordBreak: "none",
   "& small": {
     width: 50,
     height: 15,
@@ -45,7 +46,7 @@ const ProductTable = styled(Table)(() => ({
     boxShadow: "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 2px 0 rgba(0, 0, 0, 0.24)",
   },
   "& td": { borderBottom: "none" },
-  "& td:first-of-type": { paddingLeft: "16px !important" },
+  "& td:first-of-type": { paddingLeft: "16px !important"},
 }));
 
 const Small = styled("small")(({ bgcolor }) => ({
@@ -59,46 +60,46 @@ const Small = styled("small")(({ bgcolor }) => ({
   boxShadow: "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 2px 0 rgba(0, 0, 0, 0.24)",
 }));
 
-export default function TopSellingTable() {
+export default function TopSellingTable({ dateRange }) {
   const { palette } = useTheme();
-  const {dateRange} = UseDateRange()
   const [chartData, setChartData] = useState([]);
   const bgError = palette.error.main;
   // const bgPrimary = palette.primary.main;
   const bgSecondary = palette.secondary.main;
-  
+
   const getCardType = async (dateRange) => {
     const instance = apiCall2({ useFormData: false });
-    const startDate = dateRange[0] ? dayjs(dateRange[0]).format("YYYY-MM-DD") : null;
-      const endDate = dateRange[1] ? dayjs(dateRange[1]).format("YYYY-MM-DD") : null;
-      try {
+   
+    try {
       const response = await instance.get(TOPTENERRORS, {
-        params: {
-          startDate,
-          endDate,
-        },
+        params: dateRange
+          ? {
+              startDate: dayjs(dateRange[0]).format("YYYY-MM-DD"),
+              endDate: dayjs(dateRange[1]).format("YYYY-MM-DD"),
+            }
+          : {},
       });
       const responseData = response.data.data; // Adjust based on actual response structure
-      setChartData(responseData ); 
+
+      console.log(responseData);
+
+      setChartData(responseData);
       // Ensure stats is set correctly
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get card types";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get card types";
       showToastError(errorMessage);
     }
   };
 
   useEffect(() => {
-    
-      getCardType(dateRange);
-    
+    getCardType(dateRange);
   }, [dateRange]);
-
 
   return (
     <Card elevation={3} sx={{ pt: "20px", mb: 3 }}>
       <CardHeader>
         <Title>top 10 errors</Title>
-        
       </CardHeader>
 
       <Box overflow="auto">
@@ -130,19 +131,20 @@ export default function TopSellingTable() {
                   {["91", "06"].includes(product.response_code) ? (
                     <Small bgcolor={bgError}>{product.response_code}</Small>
                   ) : (
-                    <Small bgcolor={bgSecondary}>{product.transactioncount}</Small>
+                    <Small bgcolor={bgSecondary}>
+                      {product.response_code}
+                    </Small>
                   )}
                 </TableCell>
 
                 <TableCell
-                  colSpan={4}
+                  colSpan={5}
                   align="left"
                   sx={{ px: 0, textTransform: "capitalize" }}
                 >
-                  <Box display="flex" alignItems="center" gap={4}>
-                    {/* <Avatar src={product.imgUrl} /> */}
+                  {/* <Box display="flex" alignItems="center" gap={4}> */}
                     <Paragraph>{product.responseMessage}</Paragraph>
-                  </Box>
+                  {/* </Box> */}
                 </TableCell>
 
                 <TableCell
@@ -150,9 +152,7 @@ export default function TopSellingTable() {
                   colSpan={2}
                   sx={{ px: 0, textTransform: "capitalize" }}
                 >
-                  {product.transactioncount > 999
-                    ? (product.transactioncount / 1000).toFixed(1) + "k"
-                    : product.transactioncount}
+                  {round(Number(product.transactioncount))}
                 </TableCell>
 
                 {/* <TableCell sx={{ px: 0 }} colSpan={1}>
@@ -168,4 +168,3 @@ export default function TopSellingTable() {
     </Card>
   );
 }
-

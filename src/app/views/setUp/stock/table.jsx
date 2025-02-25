@@ -31,6 +31,7 @@ import { saveAs } from "file-saver";
 import CustomModal from "app/components/CustomModal";
 import AddStock from "./AddStock";
 import apiCall from "app/utils/apiCall";
+import { downloadFile } from "app/utils/utils";
 
 export default function StockTable() {
   const [openAddStock, setOpenAddStock] = useState(false);
@@ -48,8 +49,8 @@ export default function StockTable() {
   const [openUploadDialog, setOpenUploadDialog] = useState(false);
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadLoading, setUploadLoading] = useState(false);
-
   const [totalrecords, setTotalRecords] = useState(0);
+  const [isLoadingDownload, setIsLoadingDownload] = useState(false)
 
   const handleAllFilter = async (
     per_page,
@@ -199,6 +200,12 @@ export default function StockTable() {
     setUploadFile(event.target.files[0]);
   };
 
+  const handleDownload  = async () => {
+    setIsLoadingDownload(true)
+    await downloadFile(`${process.env.REACT_APP_BASE_URL}/templates/stock.xlsx`, 'stock_template')
+    setIsLoadingDownload(false)
+  }
+
   return (
     <>
       <StyledTableSection1>
@@ -221,6 +228,12 @@ export default function StockTable() {
           /> */}
         </div>
         <div>
+          <CustomButton
+            color={"primary"}
+            text={"Download Template"}
+            isLoading={isLoadingDownload}
+            onClick={() => handleDownload() }
+          />
           <CustomButton
             color={"primary"}
             text={"ADD Stock"}
@@ -314,7 +327,12 @@ export default function StockTable() {
       <CustomModal
         isModalOpen={openAddStock}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddStock onClose={handleCloseModal} handleGetAllStocks= {handleGetAllStocks}/>}
+        children={
+          <AddStock
+            onClose={handleCloseModal}
+            handleGetAllStocks={handleGetAllStocks}
+          />
+        }
       />
 
       <CustomModal
@@ -325,7 +343,7 @@ export default function StockTable() {
             editable={true}
             StockData={selectedStock}
             onClose={handleCloseModal}
-            handleGetAllStocks= {handleGetAllStocks}
+            handleGetAllStocks={handleGetAllStocks}
           />
         }
       />

@@ -1,4 +1,5 @@
 import { MenuItem } from "@mui/material";
+import { showToastError } from "app/components/Toast/ToastNotification";
 import { differenceInSeconds } from "date-fns";
 import { useSnackbar } from "notistack";
 
@@ -145,9 +146,49 @@ export function errorResolver(error) {
 }
 
 export function seperateDateTime(isoString, mode = "date") {
-  if(!isoString) return ''
+  if (!isoString) return "";
   const dateObj = new Date(isoString);
   return mode !== "date"
     ? dateObj.toTimeString().split(" ")[0]
     : dateObj.toISOString().split("T")[0];
 }
+
+export function round(number) {
+  if (number < 1000) return `${number}`;
+
+  if (number < 1000000) return `${Math.round(number / 1000)}K`;
+
+  if (number < 1000000000) return `${Math.round(number / 1000000)}M`;
+
+  if (number < 1000000000000) return `${Math.round(number / 1000000000)}T`;
+
+  return number;
+}
+
+export const downloadFile = async (url, filename) => {
+  try {
+    const response = await fetch(url, { method: "GET" });
+
+    if (!response.ok) {
+      throw new Error("Network response was not ok.");
+    }
+
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    const objectURL = URL.createObjectURL(blob);
+
+    link.href = objectURL;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+
+    // Clean up
+    document.body.removeChild(link);
+    URL.revokeObjectURL(objectURL);
+
+  } catch (error) {
+    console.error("File download error:", error);
+    showToastError("Failed to download file");
+   
+  }  
+};

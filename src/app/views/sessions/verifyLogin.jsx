@@ -25,6 +25,7 @@ const FlexBox = styled(Box)(() => ({
 
 const ContentBox = styled("div")(() => ({
   height: "100%",
+  maxWidth: '350px',
   padding: "32px",
   position: "relative",
   background: "rgba(0, 0, 0, 0.01)",
@@ -32,7 +33,8 @@ const ContentBox = styled("div")(() => ({
 
 const OtpInputInner = styled("input")((props) => ({
   ...props,
-  width: "40px!important",
+  maxwidth: "40px!important",
+  width: '100%!important',
   height: "50px",
   borderRadius: "5px",
   border: "black solid 1px",
@@ -62,6 +64,18 @@ const StyledRoot = styled("div")(() => ({
     padding: "2rem",
     alignItems: "center",
     justifyContent: "center",
+  },
+
+  ".button-wrapper": {
+    display: "flex",
+    flexDirection: 'column',
+    gap: "8px",
+    paddingBlock: '10px',
+
+    "button" : {
+      marginTop: '0px!important',
+      marginBottom: '0px!important'
+    }
   },
 }));
 
@@ -98,6 +112,10 @@ export default function JwtLogin() {
     password: "",
     remember: true,
   };
+
+  const handleBank = () => {
+    navigate(-1)
+  }
 
   const handleFormSubmit = async () => {
     setLoading(true);
@@ -147,16 +165,30 @@ export default function JwtLogin() {
                 renderSeparator={<span>-</span>}
                 renderInput={(props) => <OtpInputInner {...props} />}
               />
-              <LoadingButton
-                type="submit"
-                color="primary"
-                loading={loading}
-                variant="contained"
-                sx={{ my: 2 }}
-                onClick={() => handleFormSubmit()}
-              >
-                Verify Otp
-              </LoadingButton>
+
+              <div className="button-wrapper">
+                <LoadingButton
+                  type="submit"
+                  color="primary"
+                  style={{ width: "100%" }}
+                  loading={loading}
+                  variant="contained"
+                  sx={{ my: 2 }}
+                  onClick={() => handleFormSubmit()}
+                >
+                  Verify Otp
+                </LoadingButton>
+                <LoadingButton
+                  type="submit"
+                  color="primary"
+                  style={{ width: "100%" }}
+                  variant="outlined"
+                  sx={{ my: 2 }}
+                  onClick={() => handleBank()}
+                >
+                  Back
+                </LoadingButton>
+              </div>
             </ContentBox>
           </Grid>
         </Grid>

@@ -31,7 +31,6 @@ const CustomFormInput = (props) => {
     options,
     select = false,
     handleChangePassword,
-    placeholder,
     label,
     asterisk = true,
     labelColor,

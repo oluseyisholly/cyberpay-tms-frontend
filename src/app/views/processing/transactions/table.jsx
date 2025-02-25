@@ -104,20 +104,32 @@ export default function TransactionTable() {
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
+  console.log(dateRange);
+
   const Refresh = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
+    console.log("dsdkhfsl");
+
     try {
       const response = await instance.get(GETTRANSACTION, {
-        params: {
-          per_page: rowsPerPage,
-          searchQuery: searchTerm,
-          startDate: dateRange[0]?.format("YYYY-MM-DD"),
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
-          page: page + 1, // API might expect a 1-based index for pages
-        },
+        params: dateRange
+          ? {
+              per_page: rowsPerPage,
+              searchQuery: searchTerm,
+              startDate: dateRange[0]?.format("YYYY-MM-DD"),
+              endDate: dateRange[1]?.format("YYYY-MM-DD"),
+              page: page + 1, // API might expect a 1-based index for pages
+            }
+          : {
+              per_page: rowsPerPage,
+              searchQuery: searchTerm,
+              page: page + 1, // API might expect a 1-based index for pages
+            },
       });
+
+      console.log("dsdkhfsl");
 
       const sortedTransactions = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -134,6 +146,7 @@ export default function TransactionTable() {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     const timerInterval = getDefaultTimer();
     const interval = setInterval(() => {
@@ -154,13 +167,19 @@ export default function TransactionTable() {
 
     try {
       const response = await instance.get(GETTRANSACTION, {
-        params: {
-          per_page,
-          searchQuery,
-          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
-          page: page + 1, // API might expect a 1-based index for pages
-        },
+        params: dateRange
+          ? {
+              per_page,
+              searchQuery,
+              startDate: dateRange[0]?.format("YYYY-MM-DD"),
+              endDate: dateRange[1]?.format("YYYY-MM-DD"),
+              page: page + 1, // API might expect a 1-based index for pages
+            }
+          : {
+              per_page,
+              searchQuery,
+              page: page + 1, // API might expect a 1-based index for pages
+            },
       });
 
       const sortedTransactions = response.data.data.sort(
@@ -204,15 +223,20 @@ export default function TransactionTable() {
     setTransactionData(data);
     setOpenViewTransactions(true);
   };
+
   const HandleDownloadCSV = async () => {
     const instance = apiCall2({ useFormData: false }); // Use the same instance you used to fetch transactions
     try {
       const response = await instance.get(GETTRANSACTIONREPORT, {
-        params: {
-          searchQuery: searchTerm,
-          startDate: dateRange[0]?.format("YYYY-MM-DD"),
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
-        },
+        params: dateRange
+          ? {
+              searchQuery: searchTerm,
+              startDate: dateRange[0]?.format("YYYY-MM-DD"),
+              endDate: dateRange[1]?.format("YYYY-MM-DD"),
+            }
+          : {
+              searchQuery: searchTerm,
+            },
         responseType: "blob", // Set responseType to blob to handle binary data (CSV)
       });
 
@@ -236,6 +260,7 @@ export default function TransactionTable() {
       showToastError("Failed to download the CSV file");
     }
   };
+
   const handleManualRefresh = () => {
     Refresh(); // Fetch data on button click
   };
@@ -284,6 +309,9 @@ export default function TransactionTable() {
                 TID
               </TableCell>
               <TableCell align="left" className="tablecell">
+                MID
+              </TableCell>
+              <TableCell align="left" className="tablecell">
                 RRN
               </TableCell>
               <TableCell align="left" style={{ width: "150px" }}>
@@ -308,10 +336,6 @@ export default function TransactionTable() {
               <TableCell align="left" style={{ width: "100px" }}>
                 Host
               </TableCell>
-              <TableCell align="left" className="tablecell">
-                MID
-              </TableCell>
-
               <TableCell align="left" className="tablecell">
                 Merchant
               </TableCell>
@@ -350,6 +374,9 @@ export default function TransactionTable() {
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.terminal_id, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(transaction.mid, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.rrn, searchTerm)}
@@ -392,9 +419,6 @@ export default function TransactionTable() {
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.processor || "N/A", searchTerm)}
-                  </TableCell>
-                  <TableCell align="left">
-                    {highlightText(transaction.mid, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.merchantname, searchTerm)}
