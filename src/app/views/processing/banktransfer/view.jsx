@@ -30,7 +30,6 @@ const StyledPrintArea = styled("div")({
 
 const View = ({ transactionData }) => {
 
-  console.log(transactionData);
   const [logo, setLogo] = useState("");
   const [bankName, setBankName] = useState("");
   const handlePrint = () => {
@@ -46,7 +45,6 @@ const View = ({ transactionData }) => {
         {}
       );
 
-      console.log(response);
       setLogo(response?.data?.data?.download || "");
       setBankName(response?.data?.data?.bankname || "N/A");
     } catch (e) {
@@ -63,7 +61,6 @@ const View = ({ transactionData }) => {
     }
   }, [transactionData?.id]);
 
-  console.log(logo.replace("\\", "/"));
 
   return (
     <>

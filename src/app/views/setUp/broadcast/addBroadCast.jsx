@@ -153,7 +153,6 @@ const AddBroadCast = ({
 
   useEffect(() => {
     if (!formik.values.bankcode) return;
-    console.log(banks, formik.values.bankcode);
     const result = banks.find((item) => item?.code == formik.values?.bankcode);
     formik.setFieldValue("bankname", result?.name);
   }, [formik.values.bankcode]);
@@ -161,7 +160,6 @@ const AddBroadCast = ({
 
   const BankOptions = mapOptions(banks, "name", "code");
 
-  console.log(BankOptions);
 
   return (
     <>

@@ -74,7 +74,6 @@ export default function BankMetricsBarChart({
   const processData = (data) => {
     if (!data || !data.length) return [];
 
-    console.log(data);
 
     return data.map((item) => ({
       name: item?.name.split(" ")[0],
@@ -83,8 +82,6 @@ export default function BankMetricsBarChart({
     }));
   };
 
-  console.log(processData(stats));
-  console.log(rich);
 
   const chartData = processData(stats);
   const option = {

@@ -228,7 +228,6 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
     }
   }, [editable, TerminalData]);
 
-  console.log(formik.values.profilename);
 
   useEffect(() => {
     if (!formik.values.profileid) return;

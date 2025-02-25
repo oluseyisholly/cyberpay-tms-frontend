@@ -53,7 +53,6 @@ const View = ({ terminalData, getTerminals, onClose, profile }) => {
   const [bankName, setBankName] = useState("");
   const [loadingBlockRequest, setLoadingBlockRequest] = useState(false);
 
-  console.log(terminalData);
   const handleAllFilter = async () => {
     const instance = apiCall2({ useFormData: false });
 

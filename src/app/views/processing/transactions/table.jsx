@@ -104,13 +104,11 @@ export default function TransactionTable() {
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
-  console.log(dateRange);
 
   const Refresh = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
-    console.log("dsdkhfsl");
 
     try {
       const response = await instance.get(GETTRANSACTION, {
@@ -129,7 +127,6 @@ export default function TransactionTable() {
             },
       });
 
-      console.log("dsdkhfsl");
 
       const sortedTransactions = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)

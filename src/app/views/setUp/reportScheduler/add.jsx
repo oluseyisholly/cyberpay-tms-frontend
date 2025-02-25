@@ -102,7 +102,6 @@ const AddReportScheduler = ({
   });
   useEffect(() => {
     if (editable && reportSchedulerData) {
-        console.log(reportSchedulerData?.bankname);
       setBankName(reportSchedulerData?.bankname);
       formik.setValues({
         merchantId: reportSchedulerData?.merchantId,

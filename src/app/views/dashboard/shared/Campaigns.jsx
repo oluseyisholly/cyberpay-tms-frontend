@@ -37,7 +37,6 @@ export default function Campaigns({ dateRange }) {
         },
       });
 
-      console.log(response);
 
       const responseData = response.data.data; // Adjust based on actual response structure
       setChartData(() => processData(responseData));
@@ -49,7 +48,6 @@ export default function Campaigns({ dateRange }) {
     }
   };
 
-  console.log(chartData);
 
   useEffect(() => {
     getCardType(dateRange);
@@ -86,7 +84,6 @@ const percentage = (value, total) => {
   const result = ((Number(value) / Number(total)) * 100).toFixed(1);
 
 
-  console.log(isNaN(result) ? 0 : result)
 
   return isNaN(result) ? 0 : result;
 };
