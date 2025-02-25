@@ -81,7 +81,6 @@ export default function TopSellingTable({ dateRange }) {
       });
       const responseData = response.data.data; // Adjust based on actual response structure
 
-      console.log(responseData);
 
       setChartData(responseData);
       // Ensure stats is set correctly

@@ -64,7 +64,7 @@ export default function Analytics() {
         <Grid container spacing={3}>
           <div style={{ width: `100%` }}>
             <BankMetricsBarChart
-              height="400px"
+              height="450px"
               color={[theme.palette.primary.dark, theme.palette.primary.light]}
               dateRange={dateRange}
             />
@@ -86,7 +86,7 @@ export default function Analytics() {
             <Card sx={{ px: 3, py: 2, mb: 3 }}>
               <Title>Acquire Performance By Card</Title>
               <DoughnutChart height="350px" dateRange={dateRange} />
-              {/* <Campaigns /> */}
+              <Campaigns dateRange={dateRange}/>
             </Card>
 
             {/* <UpgradeCard /> */}

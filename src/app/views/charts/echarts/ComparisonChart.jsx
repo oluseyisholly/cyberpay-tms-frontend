@@ -51,8 +51,6 @@ export default function ComparisonChart({
   const processData = (data) => {
     if (!data || !data.length) return [];
 
-    console.log(data);
-
     return data.map((item) => ({
       name: item.monthName.slice(0, 3),
       transactionCount: item.transactioncount || 0,

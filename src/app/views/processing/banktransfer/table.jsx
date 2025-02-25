@@ -136,7 +136,6 @@ export default function RecieptTable() {
   };
 
   const openViewModal = (data) => {
-    console.log(data);
     setTransactionData(data);
     setOpenViewTransactions(true);
   };

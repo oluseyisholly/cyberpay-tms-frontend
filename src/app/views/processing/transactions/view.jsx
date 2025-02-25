@@ -35,7 +35,6 @@ const View = ({ transactionData }) => {
     window.print();
   };
 
-  console.log(transactionData?.terminal_id);
   const handleAllFilter = async () => {
     const instance = apiCall2({ useFormData: false });
 
@@ -45,7 +44,6 @@ const View = ({ transactionData }) => {
         {}
       );
 
-      console.log(response);
       setLogo(response?.data?.data?.download || "");
       setBankName(response?.data?.data?.bankname || "N/A");
     } catch (e) {
@@ -62,7 +60,6 @@ const View = ({ transactionData }) => {
     }
   }, [transactionData?.id]);
 
-  console.log(logo.replace("\\", "/"));
 
   return (
     <>

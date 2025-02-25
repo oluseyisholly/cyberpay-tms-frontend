@@ -91,7 +91,6 @@ const View = ({
     },
   };
 
-  console.log(terminalData);
   const handleAllFilter = async (id) => {
     const instance = apiCall2({ useFormData: false });
 
@@ -122,7 +121,6 @@ const View = ({
           await instance.patch(`${urlData[type].accept}${id}`);
           break;
         case "delete":
-          console.log("delete");
           await instance.delete(`${urlData[type].accept}/${id}`);
           break;
       }
