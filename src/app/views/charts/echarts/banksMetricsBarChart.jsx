@@ -179,8 +179,8 @@ export default function BankMetricsBarChart({
 const transformData = (data) => {
   return data.reduce((acc, bank) => {
     acc[bank.name.split(" ")[0]] = {
-      height: 45,
-      width: 60,
+      height: 35,
+      width: 40,
       backgroundColor: {
         image: bank.logo
           ? `${process.env.REACT_APP_BASE_URL}/${bank.logo.download}`
