@@ -32,7 +32,7 @@ const StyledSearchInput = styled('div')({
 export default function  CustomSearchInput({maxWidth, handleOnChange}) {
 
     return<>
-        <StyledSearchInput sx={{maxWidth: maxWidth}}>
+        <StyledSearchInput className="searchwrapper" sx={{maxWidth: maxWidth}}>
             <input placeholder="search" onChange={handleOnChange}/>
               <Icon className="searchIcon" sx={{width: '20px'}} fontSize="small">search</Icon>
         </StyledSearchInput>

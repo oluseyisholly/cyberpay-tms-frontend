@@ -149,25 +149,33 @@ export default function CallHomeTable() {
 
   return (
     <>
-      <StyledTableSection1>
-        <div>
-          <DateRangeFilter
-            maxWidth={"250px"}
-            value={dateRange}
-            handleChange={handleDateRangeFilter}
-          />
-          <CustomSearchInput
-            maxWidth={"300px"}
-            value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-          />
-          <CustomButton
-            color={"primary"}
-            text={"download csv"}
-            onClick={HandleDownloadCSV}
-          />
-        </div>
-      </StyledTableSection1>
+      <Box
+        component={"section"}
+        sx={{
+          paddingBlock: "30px",
+          display: "flex",
+          gap: "20px",
+          alignItems: "center",
+          flexWrap: "wrap",
+        }}
+        width="100%"
+      >
+        <DateRangeFilter
+          maxWidth={"250px"}
+          value={dateRange}
+          handleChange={handleDateRangeFilter}
+        />
+        <CustomSearchInput
+          maxWidth={"300px"}
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
+        <CustomButton
+          color={"primary"}
+          text={"download csv"}
+          onClick={HandleDownloadCSV}
+        />
+      </Box>
       <Box overflow="auto">
         <StyledTable style={{ width: "1400px" }}>
           <TableHead>

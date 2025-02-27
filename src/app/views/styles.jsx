@@ -3,67 +3,82 @@ import { Table, styled } from "@mui/material";
 ///table
 
 const StyledTable = styled(Table)(() => ({
-    whiteSpace: "pre",
-    tableLayout: 'auto',
-    "& thead": {
-      "& tr": {
-        "& th": {
-          paddingLeft: 5,
-          paddingRight: 5,
-          fontSize: "14px",
-          wordBreak: "normal",
-        },
+  whiteSpace: "pre",
+  tableLayout: "auto",
+  "& thead": {
+    "& tr": {
+      "& th": {
+        paddingLeft: 5,
+        paddingRight: 5,
+        fontSize: "14px",
+        wordBreak: "normal",
       },
     },
-    "& tbody": {
-      "& tr": {
-        "& td": {
-          paddingLeft: 5,
-          wordBreak: "normal",
-          // whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-        },
+  },
+  "& tbody": {
+    "& tr": {
+      "& td": {
+        paddingLeft: 5,
+        wordBreak: "normal",
+        // whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
       },
     },
-  }))
+  },
+}));
 
-  const Container = styled("div")(({ theme }) => ({
-    margin: "30px",
-    [theme.breakpoints.down("sm")]: { margin: "16px" },
-    "& .breadcrumb": {
-      marginBottom: "30px",
-      [theme.breakpoints.down("sm")]: { marginBottom: "16px" },
-    },
-  }));
+const Container = styled("div")(({ theme }) => ({
+  margin: "30px",
+  [theme.breakpoints.down("sm")]: { margin: "16px" },
+  "& .breadcrumb": {
+    marginBottom: "30px",
+    [theme.breakpoints.down("sm")]: { marginBottom: "16px" },
+  },
+}));
 
-
-  const StyledModalHeader = styled("div")(() => ({
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    "& h3": {
-      fontSize: "25px",
-      fontWeight: "700",
-    },
-    "& svg": {
-      fontSize: "37px",
-    },
-  }));
-
-
-  const StyledTableSection1 = styled("section")(({ theme }) => ({
-    paddingBlock: "30px",
-    display: "flex",
-    gap: "20px",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
+const StyledButtonWrapper = styled("div")(({ theme }) => ({
+  dispay: "flex",
+  [theme.breakpoints.down("sm")]: {
+    flexDirection: "column",
     width: "100%",
-    "& > div": {
-      display: "flex",
-      gap: "12px",
-    },
-  }));
 
-  export  {StyledTable, Container, StyledModalHeader, StyledTableSection1}
+    "& button": {
+      width: "100%",
+    },
+  },
+}));
+
+const StyledModalHeader = styled("div")(() => ({
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+  "& h3": {
+    fontSize: "25px",
+    fontWeight: "700",
+  },
+  "& svg": {
+    fontSize: "37px",
+  },
+}));
+
+const StyledTableSection1 = styled("section")(({ theme }) => ({
+  paddingBlock: "30px",
+  display: "flex",
+  gap: "20px",
+  alignItems: "center",
+  justifyContent: "space-between",
+  flexWrap: "wrap",
+  width: "100%",
+  "& > div": {
+    display: "flex",
+    gap: "12px",
+  },
+
+  "&  .searchwrapper": {
+    maxWidth: "250px",
+    [theme.breakpoints.down("sm")]: { maxWidth: "700px" },
+  },
+}));
+
+export { StyledTable, Container, StyledModalHeader, StyledTableSection1, StyledButtonWrapper };

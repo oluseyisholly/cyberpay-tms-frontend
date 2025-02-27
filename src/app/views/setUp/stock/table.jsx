@@ -20,7 +20,7 @@ import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import { StyledTable } from "app/views/styles";
-import { StyledTableSection1 } from "app/views/styles";
+import { StyledTableSection1, StyledButtonWrapper } from "app/views/styles";
 import { DELETESTOCK, GETSTOCK, UPLOADSTOCK } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import {
@@ -32,6 +32,8 @@ import CustomModal from "app/components/CustomModal";
 import AddStock from "./AddStock";
 import apiCall from "app/utils/apiCall";
 import { downloadFile } from "app/utils/utils";
+
+
 
 export default function StockTable() {
   const [openAddStock, setOpenAddStock] = useState(false);
@@ -50,7 +52,7 @@ export default function StockTable() {
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [totalrecords, setTotalRecords] = useState(0);
-  const [isLoadingDownload, setIsLoadingDownload] = useState(false)
+  const [isLoadingDownload, setIsLoadingDownload] = useState(false);
 
   const handleAllFilter = async (
     per_page,
@@ -200,39 +202,29 @@ export default function StockTable() {
     setUploadFile(event.target.files[0]);
   };
 
-  const handleDownload  = async () => {
-    setIsLoadingDownload(true)
-    await downloadFile(`${process.env.REACT_APP_BASE_URL}/templates/stock.xlsx`, 'stock_template')
-    setIsLoadingDownload(false)
-  }
+  const handleDownload = async () => {
+    setIsLoadingDownload(true);
+    await downloadFile(
+      `${process.env.REACT_APP_BASE_URL}/templates/stock.xlsx`,
+      "stock_template"
+    );
+    setIsLoadingDownload(false);
+  };
 
   return (
     <>
       <StyledTableSection1>
-        <div>
-          {/* <DateRangeFilter
-            maxWidth={"250px"}
-            value={dateRange}
-            handleChange={handleDateRangeFilter}
-          /> */}
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              handleSearch(e.target.value);
-            }}
-          />
-          {/* <CustomButton
-            color={"primary"}
-            text={"download csv"}
-            onClick={() => generateCSV(filteredStock)}
-          /> */}
-        </div>
-        <div>
+        <CustomSearchInput
+          handleOnChange={(e) => {
+            handleSearch(e.target.value);
+          }}
+        />
+        <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
             text={"Download Template"}
             isLoading={isLoadingDownload}
-            onClick={() => handleDownload() }
+            onClick={() => handleDownload()}
           />
           <CustomButton
             color={"primary"}
@@ -244,7 +236,7 @@ export default function StockTable() {
             text={"Upload Stock"}
             onClick={handleOpenUploadDialog}
           />
-        </div>
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ width: "1400px" }}>
