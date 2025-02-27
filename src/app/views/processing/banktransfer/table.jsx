@@ -142,25 +142,33 @@ export default function RecieptTable() {
 
   return (
     <>
-      <StyledTableSection1>
-        <div>
-          <DateRangeFilter
-            maxWidth={"250px"}
-            value={dateRange}
-            handleChange={handleDateRangeFilter}
-          />
-          <CustomSearchInput
-            maxWidth={"300px"}
-            value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-          />
-          <CustomButton
-            color={"primary"}
-            text={"download csv"}
-            onClick={HandleDownloadCSV}
-          />
-        </div>
-      </StyledTableSection1>
+      <Box
+        component={"section"}
+        sx={{
+          paddingBlock: "30px",
+          display: "flex",
+          gap: "20px",
+          alignItems: "center",
+          flexWrap: "wrap",
+        }}
+        width="100%"
+      >
+        <DateRangeFilter
+          maxWidth={"250px"}
+          value={dateRange}
+          handleChange={handleDateRangeFilter}
+        />
+        <CustomSearchInput
+          maxWidth={"300px"}
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
+        <CustomButton
+          color={"primary"}
+          text={"download csv"}
+          onClick={HandleDownloadCSV}
+        />
+      </Box>
       <Box overflow="auto">
         <StyledTable style={{ width: "1500px" }}>
           <TableHead>
@@ -211,9 +219,15 @@ export default function RecieptTable() {
                 <TableRow key={index}>
                   {" "}
                   <TableCell align="left">{transaction.id}</TableCell>
-                  <TableCell align="left">{transaction.merchant_name}</TableCell>
-                  <TableCell align="left">{transaction?.bank_merchant?.merchantid}</TableCell>
-                  <TableCell align="left">{transaction?.bank_merchant?.tid}</TableCell>
+                  <TableCell align="left">
+                    {transaction.merchant_name}
+                  </TableCell>
+                  <TableCell align="left">
+                    {transaction?.bank_merchant?.merchantid}
+                  </TableCell>
+                  <TableCell align="left">
+                    {transaction?.bank_merchant?.tid}
+                  </TableCell>
                   <TableCell align="left">
                     {Number(transaction.amount).toLocaleString()}
                   </TableCell>

@@ -21,7 +21,7 @@ import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
-import { StyledTable } from "app/views/styles";
+import { StyledButtonWrapper, StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
 import {
   GETTERMINAL,
@@ -256,15 +256,13 @@ export default function StockTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
           <CustomSearchInput
             maxWidth={"300px"}
             handleOnChange={(e) => {
               handleSearch(e.target.value);
             }}
           />
-        </div>
-        <div>
+        <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
             text={"Download Template"}
@@ -281,7 +279,7 @@ export default function StockTable() {
             text={"Upload Terminal"}
             onClick={handleOpenUploadDialog}
           />
-        </div>
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ minWidth: "1300px" }}>
