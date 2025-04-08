@@ -25,7 +25,7 @@ const FlexBox = styled(Box)(() => ({
 
 const ContentBox = styled("div")(() => ({
   height: "100%",
-  maxWidth: '350px',
+  maxWidth: "350px",
   padding: "32px",
   position: "relative",
   background: "rgba(0, 0, 0, 0.01)",
@@ -34,7 +34,7 @@ const ContentBox = styled("div")(() => ({
 const OtpInputInner = styled("input")((props) => ({
   ...props,
   maxwidth: "40px!important",
-  width: '100%!important',
+  width: "100%!important",
   height: "50px",
   borderRadius: "5px",
   border: "black solid 1px",
@@ -68,14 +68,14 @@ const StyledRoot = styled("div")(() => ({
 
   ".button-wrapper": {
     display: "flex",
-    flexDirection: 'column',
+    flexDirection: "column",
     gap: "8px",
-    paddingBlock: '10px',
+    paddingBlock: "10px",
 
-    "button" : {
-      marginTop: '0px!important',
-      marginBottom: '0px!important'
-    }
+    button: {
+      marginTop: "0px!important",
+      marginBottom: "0px!important",
+    },
   },
 }));
 
@@ -114,8 +114,8 @@ export default function JwtLogin() {
   };
 
   const handleBank = () => {
-    navigate(-1)
-  }
+    navigate(-1);
+  };
 
   const handleFormSubmit = async () => {
     setLoading(true);
@@ -163,7 +163,15 @@ export default function JwtLogin() {
                 numInputs={6}
                 onChange={(otp) => setOtp(otp)}
                 renderSeparator={<span>-</span>}
-                renderInput={(props) => <OtpInputInner {...props} />}
+                renderInput={(props) => (
+                  <OtpInputInner
+                    type="tel"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    autocomplete="one-time-code"
+                    {...props}
+                  />
+                )}
               />
 
               <div className="button-wrapper">

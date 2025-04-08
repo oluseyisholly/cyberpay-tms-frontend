@@ -12,7 +12,11 @@ import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import { GETTERMINALSTATE, GETTERMINALSTATEREPORT } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
@@ -149,33 +153,24 @@ export default function CallHomeTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
+      <StyledTableSection1>
         <DateRangeFilter
-          maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
         />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-        />
-        <CustomButton
-          color={"primary"}
-          text={"download csv"}
-          onClick={HandleDownloadCSV}
-        />
-      </Box>
+
+        <StyledButtonWrapper>
+          <CustomSearchInput
+            value={searchTerm}
+            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          />
+          <CustomButton
+            color={"primary"}
+            text={"download csv"}
+            onClick={HandleDownloadCSV}
+          />
+        </StyledButtonWrapper>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ width: "1400px" }}>
           <TableHead>

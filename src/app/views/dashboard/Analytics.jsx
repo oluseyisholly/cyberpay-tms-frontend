@@ -55,7 +55,6 @@ export default function Analytics() {
         <Box  sx={{display: 'flex',flexDirection: 'column', gap:'10px', paddingBlock: "10px"}}>
           <DateRangeFilter
             marginBottom={"10px"}
-            maxWidth={"250px"}
             value={dateRange}
             handleChange={handleDateRangeFilter}
           />

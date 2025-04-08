@@ -14,7 +14,11 @@ import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddMerchant from "./add";
 import apiCall2 from "app/utils/apiCall2";
@@ -148,25 +152,24 @@ export default function MerchantTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-          {/* <DateRangeFilter
+        {/* <DateRangeFilter
             maxWidth={"250px"}
             value={dateRange}
             handleChange={handleDateRangeFilter}
           /> */}
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              handleSearch(e.target.value);
-            }}
-          />
-          {/* <CustomButton color={"primary"} text={"download csv"} /> */}
-        </div>
-        <CustomButton
-          color={"primary"}
-          text={"Add "}
-          onClick={() => setOpenAddMerchant(true)}
+        <CustomSearchInput
+          handleOnChange={(e) => {
+            handleSearch(e.target.value);
+          }}
         />
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"Add"}
+            onClick={() => setOpenAddMerchant(true)}
+          />
+        </StyledButtonWrapper>
+        {/* <CustomButton color={"primary"} text={"download csv"} /> */}
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ width: "1400px" }}>

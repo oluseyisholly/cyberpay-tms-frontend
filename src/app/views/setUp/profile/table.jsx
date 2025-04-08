@@ -20,7 +20,7 @@ import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
-import { StyledTable } from "app/views/styles";
+import { StyledButtonWrapper, StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import {
@@ -43,8 +43,6 @@ import {
 } from "app/components/Toast/ToastNotification";
 import AddProfile from "./add";
 import { mapOptions } from "app/utils/utils";
-
-
 
 export default function ProfileTable() {
   const [page, setPage] = useState(0);
@@ -365,34 +363,25 @@ export default function ProfileTable() {
 
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
+      <StyledTableSection1>
         {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
         /> */}
         <CustomSearchInput
-          maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
         {/* <CustomButton color={"primary"} text={"download csv"} /> */}
-        <CustomButton
-          color={"primary"}
-          text={"Add Profile"}
-          onClick={() => setOpenAddProfile(true)}
-        />
-      </Box>
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"Add Profile"}
+            onClick={() => setOpenAddProfile(true)}
+          />
+        </StyledButtonWrapper>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>

@@ -1,4 +1,4 @@
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   TableRow,
@@ -19,13 +19,20 @@ import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import AddReciept from "./add";
 import CustomModal from "app/components/CustomModal";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { GETRECEIPT, DELETERECEIPT } from "app/auth/Constants";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
 //   whiteSpace: "pre",
@@ -54,25 +61,21 @@ import { showToastError, showToastSuccess } from "app/components/Toast/ToastNoti
 //   },
 // }));
 
-
-
 export default function RecieptTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [openAddReceipt, setOpenAddReceipt] = useState(false);
   const [openEditReceipt, setOpenEditReceipt] = useState(false);
-  const [receipts, setReceipts] = useState([])
-  const [loading, setLoading] = useState(false)
+  const [receipts, setReceipts] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
-  const [receiptToDelete, setReceiptToDelete] = useState(null)
-  const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
+  const [receiptToDelete, setReceiptToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [filteredReceipt, setFilteredReceipt] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("");
   const [totalrecords, setTotalRecords] = useState(0);
 
-
- 
   const getReceipts = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -80,7 +83,8 @@ export default function RecieptTable() {
       const response = await instance.get(GETRECEIPT);
       setReceipts(response.data.data);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all Receipts";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all Receipts";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
@@ -89,47 +93,50 @@ export default function RecieptTable() {
   useEffect(() => {
     getReceipts();
   }, []);
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
-    if(!dateRange ) return
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
+    if (!dateRange) return;
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETRECEIPT, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETRECEIPT, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-        const sortedReceipt = response.data.data.sort(
-            (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-        );
+      const sortedReceipt = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
 
-        setReceipts(sortedReceipt);
-        setFilteredReceipt(sortedReceipt);
-        setTotalRecords(response.data.pageInfo.total)
+      setReceipts(sortedReceipt);
+      setFilteredReceipt(sortedReceipt);
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-        const errorMessage =
-            e?.response?.data?.message || "Failed to get Receipts";
-        showToastError(errorMessage);
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get Receipts";
+      showToastError(errorMessage);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
+  };
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage, searchTerm, dateRange]);
-  
-  
+
   const handleChangePage = async (_, newPage) => {
-      setPage(newPage);
-     
+    setPage(newPage);
   };
-  
+
   const handleChangeRowsPerPage = async (event) => {
     const newRowsPerPage = +event.target.value;
     setRowsPerPage(newRowsPerPage);
@@ -139,7 +146,7 @@ export default function RecieptTable() {
     setSearchTerm(term);
     handleAllFilter(rowsPerPage, term, dateRange, page);
   };
-  
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -166,7 +173,8 @@ export default function RecieptTable() {
       showToastSuccess("Host deleted successfully");
       getReceipts(); // Refresh data after deletion
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete receipts";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete receipts";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -177,24 +185,22 @@ export default function RecieptTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-        {/* <DateRangeFilter
+          {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
         /> */}
-        <CustomSearchInput
-          maxWidth={"300px"}
-          value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-        />
-        </div>
-
-        <CustomButton
-          color={"primary"}
-          text={"Add "}
-          onClick={() => setOpenAddReceipt(true)}
-        />
+          <CustomSearchInput
+            value={searchTerm}
+            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          />
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"Add "}
+            onClick={() => setOpenAddReceipt(true)}
+          />
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
@@ -209,7 +215,7 @@ export default function RecieptTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
                 <TableCell colSpan={4} align="center">
                   <CircularProgress />
@@ -221,9 +227,8 @@ export default function RecieptTable() {
                   No data to show
                 </TableCell>
               </TableRow>
-              ):
-            (receipts
-              .map((receipt, index) => (
+            ) : (
+              receipts.map((receipt, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{receipt.id}</TableCell>
                   <TableCell align="left">{receipt.name}</TableCell>
@@ -233,7 +238,9 @@ export default function RecieptTable() {
                   <TableCell align="left">
                     {receipt.showbarcode?.toString()}
                   </TableCell>
-                  <TableCell align="left">{receipt.saveforreceipt?.toString()}</TableCell>
+                  <TableCell align="left">
+                    {receipt.saveforreceipt?.toString()}
+                  </TableCell>
                   <TableCell
                     sx={{
                       display: "flex",
@@ -257,26 +264,26 @@ export default function RecieptTable() {
                     </IconButton>
                   </TableCell>
                 </TableRow>
-              )))}
+              ))
+            )}
           </TableBody>
         </StyledTable>
 
-        
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
 
-       <CustomModal
+      <CustomModal
         isModalOpen={openAddReceipt}
         onCancel={handleCloseModal} // Close modal on cancel
         children={<AddReciept onClose={handleCloseModal} />}
@@ -285,9 +292,15 @@ export default function RecieptTable() {
       <CustomModal
         isModalOpen={openEditReceipt}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddReciept editable={true} receiptData={selectedReceipt} onClose={handleCloseModal} />}
-        />
-       <Dialog
+        children={
+          <AddReciept
+            editable={true}
+            receiptData={selectedReceipt}
+            onClose={handleCloseModal}
+          />
+        }
+      />
+      <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}
         aria-labelledby="confirm-delete-dialog"

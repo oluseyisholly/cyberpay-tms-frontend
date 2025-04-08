@@ -1,11 +1,20 @@
-.tablecell{
+.tablecell {
   width: 150px;
 }
-.tablecellIndex{
+.tablecellIndex {
   width: 50px;
 }
 @media print {
-  .no-print, .ant-modal-close, .receipt-title {
+  .no-print,
+  .ant-modal-close,
+  .receipt-title {
     display: none !important;
+  }
+}
+
+.ant-picker-panels,
+.ant-picker-panel {
+  @media (max-width: 600px) {
+    display: block !important;
   }
 }

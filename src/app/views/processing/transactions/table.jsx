@@ -25,6 +25,7 @@ import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
 import { useProfile } from "app/contexts/ProfileContext";
+import { StyledButtonWrapper, StyledTableSection1 } from "app/views/styles";
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
@@ -104,11 +105,9 @@ export default function TransactionTable() {
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
-
   const Refresh = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
-
 
     try {
       const response = await instance.get(GETTRANSACTION, {
@@ -126,7 +125,6 @@ export default function TransactionTable() {
               page: page + 1, // API might expect a 1-based index for pages
             },
       });
-
 
       const sortedTransactions = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
@@ -263,38 +261,29 @@ export default function TransactionTable() {
   };
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
+      <StyledTableSection1>
         <DateRangeFilter
-          maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
         />
-        <CustomSearchInput
-          maxWidth={"300px"}
-          value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-        />
-        <CustomButton
-          color={"primary"}
-          text={"download csv"}
-          onClick={HandleDownloadCSV}
-        />
-        <CustomButton
-          color={"primary"}
-          text={"Refresh"}
-          onClick={handleManualRefresh}
-        />
-      </Box>
+
+        <StyledButtonWrapper>
+          <CustomSearchInput
+            value={searchTerm}
+            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          />
+          <CustomButton
+            color={"primary"}
+            text={"download csv"}
+            onClick={HandleDownloadCSV}
+          />
+          <CustomButton
+            color={"primary"}
+            text={"Refresh"}
+            onClick={handleManualRefresh}
+          />
+        </StyledButtonWrapper>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>

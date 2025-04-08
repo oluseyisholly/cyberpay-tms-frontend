@@ -19,7 +19,11 @@ import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import { GETCALLHOME, DELETECALLHOME } from "app/auth/Constants";
 import {
@@ -158,25 +162,23 @@ export default function CallHomeTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-          {/* <DateRangeFilter
+        {/* <DateRangeFilter
             maxWidth={"250px"}
             value={dateRange}
             handleChange={handleDateRangeFilter}
           /> */}
-          <CustomSearchInput
-            maxWidth={"300px"}
-            value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-          />
-          {/* <CustomButton color={"primary"} text={"download csv"} /> */}
-
+        <CustomSearchInput
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
+        {/* <CustomButton color={"primary"} text={"download csv"} /> */}
+        <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
             text={"Add CallHome"}
             onClick={() => setOpenAddCallhome(true)}
           />
-        </div>
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ width: "1400px" }}>
@@ -278,7 +280,7 @@ export default function CallHomeTable() {
             <AddCallHome
               editable={false}
               onClose={() => setOpenAddCallhome(false)}
-              handleGetAllCallHome = {handleGetAllCallHome}
+              handleGetAllCallHome={handleGetAllCallHome}
             />
           </>
         }
@@ -291,7 +293,7 @@ export default function CallHomeTable() {
             editable={true}
             CallHomeData={selectedCallhome}
             onClose={handleCloseModal}
-            handleGetAllCallHome = {handleGetAllCallHome}
+            handleGetAllCallHome={handleGetAllCallHome}
           />
         }
       />

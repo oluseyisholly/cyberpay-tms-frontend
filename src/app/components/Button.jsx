@@ -8,7 +8,7 @@ const StyledButton = styled(Button)(({ theme }) => ({
 export default function CustomButton({text, color, textColor, height, minWidth, onClick, isLoading = false}) {
   return (
     <>
-      <StyledButton onClick={onClick} sx={{ whiteSpace: 'nowrap', color: textColor ? textColor : '', height, minWidth}} variant="contained" color={color}>
+      <StyledButton onClick={onClick} sx={{ whiteSpace: 'nowrap', color: textColor ? textColor : '', height, minWidth, textTransform: 'capitalize'}} variant="contained" color={color}>
         {isLoading ? <CircularProgress  sx={{color: 'white'}} size={24} /> :  text}
       </StyledButton>
     </>
