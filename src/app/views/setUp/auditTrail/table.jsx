@@ -13,7 +13,7 @@ import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import { GETAUDITTRAIL } from "app/auth/Constants";
 import {
@@ -144,28 +144,16 @@ useEffect(() => {
  
   return (
     <>
-    <Box
-      component={"section"}
-      sx={{
-        paddingBlock: "30px",
-        display: "flex",
-        gap: "20px",
-        alignItems: "center",
-        flexWrap: "wrap",
-      }}
-      width="100%"
-    >
+    <StyledTableSection1>
       <DateRangeFilter
-        maxWidth={"250px"}
         value={dateRange}
         handleChange={handleDateRangeFilter}
       />
       <CustomSearchInput
-        maxWidth={"300px"}
         value={searchTerm}
         handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
       />
-    </Box>
+    </StyledTableSection1>
     <Box overflow="auto">
       <StyledTable>
         <TableHead>

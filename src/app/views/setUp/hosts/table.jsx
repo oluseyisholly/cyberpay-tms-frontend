@@ -13,18 +13,25 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Button
+  Button,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import AddHosts from "./addHosts";
 import CustomModal from "app/components/CustomModal";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { GETHOST, DELETEHOST } from "app/auth/Constants";
 import { saveAs } from "file-saver";
 import { useProfile } from "app/contexts/ProfileContext";
@@ -57,23 +64,20 @@ import { useProfile } from "app/contexts/ProfileContext";
 //   },
 // }));
 
-
-
 export default function HostsTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [openAddHosts, setOpenAddHosts] = useState(false);
   const [openEditHosts, setOpenEditHosts] = useState(false);
-  const {hosts, setHosts}= useProfile()
+  const { hosts, setHosts } = useProfile();
   const [selectedHost, setSelectedHost] = useState(null); // State to store selected host data
-const [hostToDelete, setHostToDelete] = useState(null)
-const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [filteredHost, setFilteredHost]= useState([])
+  const [hostToDelete, setHostToDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [filteredHost, setFilteredHost] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
 
-  
   const getHosts = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
@@ -81,7 +85,8 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
       const response = await instance.get(GETHOST);
       setHosts(response.data.data);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all hosts";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get all hosts";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
@@ -93,7 +98,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
-  
+
     try {
       const response = await instance.get(GETHOST, {
         params: {
@@ -103,23 +108,22 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
           endDate: dateRange[1]?.format("YYYY-MM-DD"),
         },
       });
-  
-      const sortedHost =response.data.data.sort(
+
+      const sortedHost = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
-  
+
       setHosts(sortedHost);
       setFilteredHost(sortedHost);
-
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get HostKeys";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get HostKeys";
       showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
-  
-  
+
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange);
   }, [rowsPerPage, searchTerm, dateRange]);
@@ -136,7 +140,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
 
   const handleGetAllHosts = () => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange);
-  }
+  };
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -151,16 +155,9 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
   const generateCSV = (hosts) => {
-    const headers = [
-     "S/N",
-      "Id",
-      "Name",
-      "IP",
-      "SSL",
-      "Port",
-    ];
+    const headers = ["S/N", "Id", "Name", "IP", "SSL", "Port"];
 
-    const rows = hosts.map((host,index) => [
+    const rows = hosts.map((host, index) => [
       index + 1,
       host.id,
       host.name,
@@ -180,7 +177,6 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const handleCloseModal = () => {
     setOpenAddHosts(false);
     setOpenEditHosts(false);
-
   };
 
   const handleEditHost = (host) => {
@@ -197,9 +193,10 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
     try {
       await instance.delete(`${DELETEHOST}${hostToDelete}`);
       showToastSuccess("Host deleted successfully");
-      handleGetAllHosts()
+      handleGetAllHosts();
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to delete hosts";
+      const errorMessage =
+        e?.response?.data?.message || "Failed to delete hosts";
       showToastError(errorMessage);
     } finally {
       setOpenConfirmDelete(false);
@@ -209,7 +206,6 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   return (
     <>
       <StyledTableSection1>
-        <div>
         {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
@@ -225,18 +221,19 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
           text={"download csv"}
           onClick={() => generateCSV(filteredHost)}
         /> */}
-        </div>
-        <CustomButton
-          color={"primary"}
-          text={"ADD HOSTS"}
-          onClick={() => setOpenAddHosts(true)}
-        />
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"ADD HOSTS"}
+            onClick={() => setOpenAddHosts(true)}
+          />
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-            <TableCell align="left">SN</TableCell>
+              <TableCell align="left">SN</TableCell>
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">Ip</TableCell>
@@ -246,7 +243,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
+            {loading ? (
               <TableRow>
                 <TableCell colSpan={20} align="center">
                   <CircularProgress />
@@ -258,7 +255,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
                   No data to show
                 </TableCell>
               </TableRow>
-              ): (
+            ) : (
               filteredHost.map((Host, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1}</TableCell>
@@ -266,7 +263,8 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
                   <TableCell align="left">{Host.name}</TableCell>
                   <TableCell align="left">{Host.ip}</TableCell>
                   <TableCell align="left">{Host.port}</TableCell>
-                  <TableCell align="left">{String(Host.ssl)}</TableCell> {/* Ensure SSL is displayed as a string */}
+                  <TableCell align="left">{String(Host.ssl)}</TableCell>{" "}
+                  {/* Ensure SSL is displayed as a string */}
                   <TableCell
                     sx={{
                       display: "flex",
@@ -291,8 +289,7 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
                   </TableCell>
                 </TableRow>
               ))
-            ) 
-            }
+            )}
           </TableBody>
         </StyledTable>
 
@@ -312,15 +309,27 @@ const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
       <CustomModal
         isModalOpen={openAddHosts}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddHosts onClose={handleCloseModal} handleGetAllHosts={handleGetAllHosts} />}
+        children={
+          <AddHosts
+            onClose={handleCloseModal}
+            handleGetAllHosts={handleGetAllHosts}
+          />
+        }
       />
 
       <CustomModal
         isModalOpen={openEditHosts}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddHosts editable={true} hostData={selectedHost} onClose={handleCloseModal} handleGetAllHosts={handleGetAllHosts} />}
-        />
-       <Dialog
+        children={
+          <AddHosts
+            editable={true}
+            hostData={selectedHost}
+            onClose={handleCloseModal}
+            handleGetAllHosts={handleGetAllHosts}
+          />
+        }
+      />
+      <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}
         aria-labelledby="confirm-delete-dialog"

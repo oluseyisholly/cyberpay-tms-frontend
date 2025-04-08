@@ -19,7 +19,7 @@ import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
-import { StyledTable } from "app/views/styles";
+import { StyledButtonWrapper, StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
 import { GETCOMMS, DELETECOMMS } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
@@ -196,30 +196,29 @@ export default function CommunicationsTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-          {/* <DateRangeFilter
+        {/* <DateRangeFilter
             maxWidth={"250px"}
             value={dateRange}
             handleChange={handleDateRangeFilter}
           /> */}
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              handleSearch(e.target.value);
-            }}
-          />
-          {/* <CustomButton
+        <CustomSearchInput
+          handleOnChange={(e) => {
+            handleSearch(e.target.value);
+          }}
+        />
+        {/* <CustomButton
             color={"primary"}
             text={"download csv"}
             onClick={() => generateCSV(filteredCommunications)}
           /> */}
 
+        <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
             text={"ADD Communications"}
             onClick={() => setOpenAddComms(true)}
           />
-        </div>
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable style={{ width: "1400px" }}>

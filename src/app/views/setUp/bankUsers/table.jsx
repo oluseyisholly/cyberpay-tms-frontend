@@ -13,7 +13,7 @@ import {
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable } from "app/views/styles";
+import { StyledButtonWrapper, StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
 import { GETUSERS, MERCHANTSACTIVATE } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
@@ -181,29 +181,28 @@ export default function BankUsersTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-          {/* <DateRangeFilter
+        {/* <DateRangeFilter
               maxWidth={"250px"}
               value={dateRange}
               handleChange={handleDateRangeFilter}
             /> */}
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              handleSearch(e.target.value);
-            }}
-          />
-          {/* <CustomButton
+        <CustomSearchInput
+          handleOnChange={(e) => {
+            handleSearch(e.target.value);
+          }}
+        />
+        {/* <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredBankUsers)}
         /> */}
-        </div>
-        <CustomButton
-          color={"primary"}
-          text={"ADD BankUsers"}
-          onClick={() => setOpenAddBankUsers(true)}
-        />
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"ADD BankUsers"}
+            onClick={() => setOpenAddBankUsers(true)}
+          />
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
@@ -263,7 +262,7 @@ export default function BankUsersTable() {
                     />
                   </TableCell>
 
-                  <TableCell sx={{display: 'flex', }} align="left">
+                  <TableCell sx={{ display: "flex" }} align="left">
                     {/* <IconButton
                       onClick={() =>
                         ActivateBankUser(
@@ -280,7 +279,7 @@ export default function BankUsersTable() {
                         <CustomButton color="primary" text="Activate" />
                       )}
                     </IconButton> */}
-                    <IconButton  onClick={() => handleEditBankUser(bankUser)}>
+                    <IconButton onClick={() => handleEditBankUser(bankUser)}>
                       <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>

@@ -3,9 +3,15 @@ import React from "react";
 import { styled } from "@mui/material";
 const { RangePicker } = DatePicker;
 
-const StyledRangePicker = styled(RangePicker)(() => ({
+const StyledRangePicker = styled(RangePicker)(({ theme }) => ({
   display: "flex",
   height: "40px",
+
+  "& ": {
+    maxWidth: "250px",
+    [theme.breakpoints.down("sm")]: { maxWidth: "700px" },
+  },
+
 }));
 
 const DateRangeFilter = ({

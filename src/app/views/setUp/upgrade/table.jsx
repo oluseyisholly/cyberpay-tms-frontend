@@ -18,7 +18,11 @@ import {
 import dayjs from "dayjs";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import { saveAs } from "file-saver";
 import {
@@ -120,8 +124,6 @@ export default function UpgradeTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
-
-
   const handleGetAllUpgrade = () => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   };
@@ -136,7 +138,7 @@ export default function UpgradeTable() {
     setPage(0);
 
     // Fetch data with updated rowsPerPage
-    handleAllFilter(newRowsPerPage, searchTerm, dateRange); 
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
   const generateCSV = (Upgrade) => {
     const headers = ["S/N", "Id", "Name", "Key"];
@@ -220,29 +222,28 @@ export default function UpgradeTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-          {/* <DateRangeFilter
+        {/* <DateRangeFilter
             maxWidth={"250px"}
             value={dateRange}
             handleChange={handleDateRangeFilter}
           /> */}
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              handleSearch(e.target.value);
-            }}
-          />
-          {/* <CustomButton
+        <CustomSearchInput
+          handleOnChange={(e) => {
+            handleSearch(e.target.value);
+          }}
+        />
+        {/* <CustomButton
             color={"primary"}
             text={"download csv"}
             onClick={() => generateCSV(filteredUpgrade)}
           /> */}
-        </div>
-        <CustomButton
-          color={"primary"}
-          text={"ADD UPGRADE"}
-          onClick={() => setOpenAddUpgrade(true)}
-        />
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"ADD UPGRADE"}
+            onClick={() => setOpenAddUpgrade(true)}
+          />
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>

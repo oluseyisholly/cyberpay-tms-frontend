@@ -19,7 +19,11 @@ import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddBank from "./addBank";
 import apiCall2 from "app/utils/apiCall2";
@@ -157,29 +161,28 @@ export default function BankTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-          {/* <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
         /> */}
-          <CustomSearchInput
-            maxWidth={"300px"}
-            value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-          />
-          {/* <CustomButton
+        <CustomSearchInput
+          maxWidth={"300px"}
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
+        {/* <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredBanks)}
         /> */}
-        </div>
-
-        <CustomButton
-          color={"primary"}
-          text={"ADD BANK"}
-          onClick={() => setOpenAddBank(true)}
-        />
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"ADD BANK"}
+            onClick={() => setOpenAddBank(true)}
+          />
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
@@ -251,7 +254,12 @@ export default function BankTable() {
       <CustomModal
         isModalOpen={openAddBank}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddBank onClose={handleCloseModal} handleGetAllBanks = {handleGetAllBanks}/>}
+        children={
+          <AddBank
+            onClose={handleCloseModal}
+            handleGetAllBanks={handleGetAllBanks}
+          />
+        }
       />
 
       <CustomModal
@@ -262,7 +270,7 @@ export default function BankTable() {
             editable={true}
             bankData={selectedBank}
             onClose={handleCloseModal}
-            handleGetAllBanks = {handleGetAllBanks}
+            handleGetAllBanks={handleGetAllBanks}
           />
         }
       />

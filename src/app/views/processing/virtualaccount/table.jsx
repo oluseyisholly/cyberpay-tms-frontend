@@ -21,12 +21,11 @@ import View from "./view";
 import { GETVIRTUALACCOUNT } from "app/auth/Constants";
 import dayjs from "dayjs";
 import apiCall2 from "app/utils/apiCall2";
-import {
-  showToastError
-} from "app/components/Toast/ToastNotification";
+import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
 // STYLED COMPONENT
 import AddVirtualAccount from "./AddVirtualAccount.jsx";
+import { StyledButtonWrapper, StyledTableSection1 } from "app/views/styles";
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
   minWidth: "1500px",
@@ -84,63 +83,63 @@ export default function VirtualAccountTable() {
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
-
-
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     try {
-        const response = await instance.get(GETVIRTUALACCOUNT, {
-            params: {
-              per_page,
-                searchQuery,
-                startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-                endDate: dateRange[1]?.format("YYYY-MM-DD"),
-                page: page + 1, // API might expect a 1-based index for pages
-            },
-        });
+      const response = await instance.get(GETVIRTUALACCOUNT, {
+        params: {
+          per_page,
+          searchQuery,
+          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1, // API might expect a 1-based index for pages
+        },
+      });
 
-        const sortedVirtualAccounts = response.data.data.sort(
-            (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-        );
+      const sortedVirtualAccounts = response.data.data.sort(
+        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
+      );
 
-        setVirtualAccounts(sortedVirtualAccounts);
-        setFilteredVirtualAccounts(sortedVirtualAccounts);
-        setTotalRecords(response.data.pageInfo.total)
+      setVirtualAccounts(sortedVirtualAccounts);
+      setFilteredVirtualAccounts(sortedVirtualAccounts);
+      setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-        const errorMessage =
-            e?.response?.data?.message || "Failed to get VirtualAccounts";
-        showToastError(errorMessage);
+      const errorMessage =
+        e?.response?.data?.message || "Failed to get VirtualAccounts";
+      showToastError(errorMessage);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
-useEffect(() => {
-  handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-}, [page, rowsPerPage, searchTerm, dateRange]);
+  };
+  useEffect(() => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  }, [page, rowsPerPage, searchTerm, dateRange]);
 
-
-const handleChangePage = async (_, newPage) => {
+  const handleChangePage = async (_, newPage) => {
     setPage(newPage);
-   
-};
+  };
 
-const handleChangeRowsPerPage = async (event) => {
-  const newRowsPerPage = +event.target.value;
-  setRowsPerPage(newRowsPerPage);
-  setPage(0);
-};
-const handleSearch = (term) => {
-  setSearchTerm(term);
-  handleAllFilter(rowsPerPage, term, dateRange, page);
-};
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+  };
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    handleAllFilter(rowsPerPage, term, dateRange, page);
+  };
 
-const handleDateRangeFilter = (range) => {
-  setDateRange(range);
-  handleAllFilter(rowsPerPage, searchTerm, range, page);
-};
- 
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+    handleAllFilter(rowsPerPage, searchTerm, range, page);
+  };
 
   const generateCSV = (VirtualAccounts) => {
     const headers = [
@@ -189,8 +188,7 @@ const handleDateRangeFilter = (range) => {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "VirtualAccounts.csv");
   };
- 
-  
+
   const handleCloseModal = () => {
     setOpenVirtualAccount(false);
     setOpenEditAccount(false);
@@ -209,56 +207,68 @@ const handleDateRangeFilter = (range) => {
   };
   return (
     <>
-      <Box
-        component={"section"}
-        sx={{
-          paddingBlock: "30px",
-          display: "flex",
-          gap: "20px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-        width="100%"
-      >
+      <StyledTableSection1>
         {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
         /> */}
         <CustomSearchInput
-          maxWidth={"300px"}
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-        {/* <CustomButton
+        <StyledButtonWrapper>
+          {/* <CustomButton
           color={"primary"}
           text={"download csv"}
           onClick={() => generateCSV(filteredVirtualAccounts)}
         /> */}
-        <CustomButton
-          color={"primary"}
-          text={"ADD Virtual Account"}
-          onClick={() => setOpenVirtualAccount(true)}
-        />
-        
-      </Box>
+          <CustomButton
+            color={"primary"}
+            text={"ADD Virtual Account"}
+            onClick={() => setOpenVirtualAccount(true)}
+          />
+        </StyledButtonWrapper>
+      </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left" className="tablecellIndex">N</TableCell>
-              <TableCell align="left" className="tablecell">Merchant Name</TableCell>
-              <TableCell align="left" className="tablecell">Terminal ID</TableCell>
-              <TableCell align="left" className="tablecell">Merchant Id</TableCell>
-              <TableCell align="left" className="tablecell">Account</TableCell>
-             
-              <TableCell align="left" className="tablecell">Account Name</TableCell>
-              <TableCell align="left" className="tablecell">Bank Transfer Client</TableCell>
-              <TableCell align="left" className="tablecell">Bank Name</TableCell>
-              <TableCell align="left" className="tablecell">Account Type</TableCell>
-              
-              <TableCell align="left" className="tablecell">Collection Account</TableCell>
-              <TableCell align="left" className="tablecell">Date Created</TableCell>
+              <TableCell align="left" className="tablecellIndex">
+                N
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Merchant Name
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Terminal ID
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Merchant Id
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Account
+              </TableCell>
+
+              <TableCell align="left" className="tablecell">
+                Account Name
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Bank Transfer Client
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Bank Name
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Account Type
+              </TableCell>
+
+              <TableCell align="left" className="tablecell">
+                Collection Account
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Date Created
+              </TableCell>
 
               <TableCell align="left" className="tablecell"></TableCell>
             </TableRow>
@@ -278,79 +288,85 @@ const handleDateRangeFilter = (range) => {
               </TableRow>
             ) : (
               filteredVirtualAccounts.map((VirtualAccount, index) => (
-                  <TableRow key={index}>
-                    <TableCell align="left">
-                      {index + 1 + page * rowsPerPage}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.merchant_name, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.tid, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.merchantid, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.account, searchTerm)}
-                    </TableCell>
-                   
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.account_name, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.bank_transfer_client, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.bank_name, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.account_type, searchTerm)}
-                    </TableCell>
-                   
-                   
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.collection_account, searchTerm)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {highlightText(VirtualAccount.created_at, searchTerm)}
-                    </TableCell>
-                   
-                    <TableCell align="right">
+                <TableRow key={index}>
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.merchant_name, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.tid, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.merchantid, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.account, searchTerm)}
+                  </TableCell>
+
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.account_name, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(
+                      VirtualAccount.bank_transfer_client,
+                      searchTerm
+                    )}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.bank_name, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.account_type, searchTerm)}
+                  </TableCell>
+
+                  <TableCell align="left">
+                    {highlightText(
+                      VirtualAccount.collection_account,
+                      searchTerm
+                    )}
+                  </TableCell>
+                  <TableCell align="left">
+                    {highlightText(VirtualAccount.created_at, searchTerm)}
+                  </TableCell>
+
+                  <TableCell align="right">
                     <IconButton onClick={() => openViewModal(VirtualAccount)}>
                       <VisibilityIcon />
                     </IconButton>
-                    <IconButton onClick={() => handleEditTerminal(VirtualAccount)}>
+                    <IconButton
+                      onClick={() => handleEditTerminal(VirtualAccount)}
+                    >
                       <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton>
                   </TableCell>
-                  </TableRow>
-                ))
+                </TableRow>
+              ))
             )}
           </TableBody>
         </StyledTable>
         <TablePagination
-    sx={{ px: 2 }}
-    page={page}
-    component="div"
-    rowsPerPage={rowsPerPage}
-    count={totalrecords} // Use the total number of records
-    onPageChange={handleChangePage}
-    rowsPerPageOptions={[25, 50, 100]}
-    onRowsPerPageChange={handleChangeRowsPerPage}
-    nextIconButtonProps={{ "aria-label": "Next Page" }}
-    backIconButtonProps={{ "aria-label": "Previous Page" }}
-/>
-
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
       </Box>
 
       <CustomModal
-       isModalOpen={openViewVirtualAccounts}
-       onCancel={handleCloseModal}
+        isModalOpen={openViewVirtualAccounts}
+        onCancel={handleCloseModal}
       >
-         <View virtualAccountData={selectedAccount} />
+        <View virtualAccountData={selectedAccount} />
       </CustomModal>
 
       <CustomModal

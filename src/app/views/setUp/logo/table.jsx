@@ -19,7 +19,11 @@ import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
-import { StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import CustomModal from "app/components/CustomModal";
 import AddLogo from "./addLogo";
 import apiCall2 from "app/utils/apiCall2";
@@ -195,18 +199,17 @@ export default function UpgradeTable() {
   return (
     <>
       <StyledTableSection1>
-        <div>
-          <CustomSearchInput
-            maxWidth={"300px"}
-            value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-          />
-        </div>
-        <CustomButton
-          color={"primary"}
-          text={"Add Logo"}
-          onClick={() => setOpenAddLogo(true)}
+        <CustomSearchInput
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
+        <StyledButtonWrapper>
+          <CustomButton
+            color={"primary"}
+            text={"Add Logo"}
+            onClick={() => setOpenAddLogo(true)}
+          />
+        </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
@@ -321,8 +324,6 @@ export default function UpgradeTable() {
           </Button>
         </DialogActions>
       </Dialog>
-
-      
     </>
   );
 }
