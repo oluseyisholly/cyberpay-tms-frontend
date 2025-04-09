@@ -20,12 +20,14 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
-import { GETTRANSACTION, GETTRANSACTIONREPORT } from "app/auth/Constants";
+import { GETMERCHANTTRANSACTION, GETMERCHANTTRANSACTIONREPORT, GETTRANSACTION, GETTRANSACTIONREPORT } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
 import { useProfile } from "app/contexts/ProfileContext";
 import { StyledButtonWrapper, StyledTableSection1 } from "app/views/styles";
+import useAuth from "app/hooks/useAuth";
+import { authRoles } from "app/auth/authRoles";
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
@@ -104,13 +106,19 @@ export default function TransactionTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
+  const {role} = useAuth()
 
   const Refresh = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
+
+       const endpoint = authRoles.merchantRole === role
+                          ? GETMERCHANTTRANSACTION
+                          : GETTRANSACTION
+
     try {
-      const response = await instance.get(GETTRANSACTION, {
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               per_page: rowsPerPage,
@@ -130,8 +138,8 @@ export default function TransactionTable() {
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
 
-      setTransactions(sortedTransactions);
-      setFilteredTransactions(sortedTransactions);
+      setTransactions(response.data.data);
+      setFilteredTransactions(response.data.data);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
       const errorMessage =
@@ -160,8 +168,12 @@ export default function TransactionTable() {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
+    const endpoint = authRoles.merchantRole === role
+                          ? GETMERCHANTTRANSACTION
+                          : GETTRANSACTION
+
     try {
-      const response = await instance.get(GETTRANSACTION, {
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               per_page,
@@ -181,8 +193,8 @@ export default function TransactionTable() {
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
 
-      setTransactions(sortedTransactions);
-      setFilteredTransactions(sortedTransactions);
+      setTransactions(response.data.data);
+      setFilteredTransactions(response.data.data);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
       const errorMessage =
@@ -220,9 +232,13 @@ export default function TransactionTable() {
   };
 
   const HandleDownloadCSV = async () => {
-    const instance = apiCall2({ useFormData: false }); // Use the same instance you used to fetch transactions
+    const instance = apiCall2({ useFormData: false });
+    
+    const endpoint = authRoles.merchantRole === role
+                          ? GETMERCHANTTRANSACTIONREPORT
+                          : GETTRANSACTIONREPORT// Use the same instance you used to fetch transactions
     try {
-      const response = await instance.get(GETTRANSACTIONREPORT, {
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               searchQuery: searchTerm,
@@ -354,7 +370,7 @@ export default function TransactionTable() {
               </TableRow>
             ) : (
               filteredTransactions.map((transaction, index) => (
-                <TableRow key={index}>
+                <TableRow key={transaction.id}>
                   <TableCell align="left">
                     {index + 1 + page * rowsPerPage}
                   </TableCell>
@@ -362,7 +378,7 @@ export default function TransactionTable() {
                     {highlightText(transaction.terminal_id, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
-                    {highlightText(transaction.mid, searchTerm)}
+                    {highlightText(transaction.merchant_id, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.rrn, searchTerm)}

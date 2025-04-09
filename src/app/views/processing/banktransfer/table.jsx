@@ -19,12 +19,14 @@ import {
   StyledTableSection1,
 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETBANKTRANSFER, GETBANKTRANSFERREPORT } from "app/auth/Constants";
+import { GETBANKTRANSFER, GETBANKTRANSFERREPORT, GETMERCHANTBANKTRANSFER, GETMERCHANTBANKTRANSFERREPORT } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { seperateDateTime } from "app/utils/utils";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
+import { authRoles } from "app/auth/authRoles";
+import useAuth from "app/hooks/useAuth";
 
 export default function RecieptTable() {
   const [page, setPage] = useState(0);
@@ -37,6 +39,7 @@ export default function RecieptTable() {
   const [totalrecords, setTotalRecords] = useState(0);
   const [transaction, setTransactionData] = useState("");
   const [openViewTransactions, setOpenViewTransactions] = useState(false);
+  const {role} = useAuth();
 
   const handleAllFilter = async (
     per_page,
@@ -47,8 +50,12 @@ export default function RecieptTable() {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
+    const endpoint = authRoles.merchantRole === role
+         ? GETMERCHANTBANKTRANSFER
+         : GETBANKTRANSFER
+
     try {
-      const response = await instance.get(GETBANKTRANSFER, {
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               per_page,
@@ -105,7 +112,12 @@ export default function RecieptTable() {
   const HandleDownloadCSV = async () => {
     const instance = apiCall2({ useFormData: false }); // Use the same instance you used to fetch transactions
     try {
-      const response = await instance.get(GETBANKTRANSFERREPORT, {
+
+      const endpoint = authRoles.merchantRole === role
+         ? GETMERCHANTBANKTRANSFERREPORT
+         : GETBANKTRANSFERREPORT
+
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               searchQuery: searchTerm,

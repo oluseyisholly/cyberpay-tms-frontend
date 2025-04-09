@@ -1,0 +1,204 @@
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Card,
+  Checkbox,
+  Grid,
+  TextField,
+  Box,
+  IconButton,
+  InputAdornment,
+  styled,
+  useTheme,
+} from "@mui/material";
+import { LoadingButton } from "@mui/lab";
+import * as Yup from "yup";
+import useAuth from "app/hooks/useAuth";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import OtpInput from "react-otp-input";
+import Logo from "app/components/Logo";
+
+// STYLED COMPONENTS
+const FlexBox = styled(Box)(() => ({
+  display: "flex",
+}));
+
+const ContentBox = styled("div")(() => ({
+  height: "100%",
+  maxWidth: "350px",
+  padding: "32px",
+  position: "relative",
+  background: "rgba(0, 0, 0, 0.01)",
+}));
+
+const OtpInputInner = styled("input")((props) => ({
+  ...props,
+  maxwidth: "40px!important",
+  width: "100%!important",
+  height: "50px",
+  borderRadius: "5px",
+  border: "black solid 1px",
+  disabled: "true",
+  fontSize: "20px",
+}));
+
+const StyledRoot = styled("div")(() => ({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "#1A2038",
+  minHeight: "100% !important",
+  "& .card": {
+    maxWidth: 800,
+    minHeight: 400,
+    margin: "1rem",
+    display: "flex",
+    borderRadius: 12,
+    alignItems: "center",
+  },
+
+  ".img-wrapper": {
+    height: "100%",
+    minWidth: 320,
+    display: "flex",
+    padding: "2rem",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  ".button-wrapper": {
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    paddingBlock: "10px",
+
+    button: {
+      marginTop: "0px!important",
+      marginBottom: "0px!important",
+    },
+  },
+}));
+
+// form field validation schema
+const validationSchema = Yup.object().shape({
+  password: Yup.string()
+    .min(6, "Password must be 6 character length")
+    .required("Password is required!"),
+  username: Yup.string().required("Username is required!"),
+});
+
+export default function JwtLogin() {
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [searchParams] = useSearchParams();
+
+  const [otp, setOtp] = useState("");
+  const username = searchParams.get("username");
+
+  // useEffect(() => {
+  //   // Retrieve the login attempts count from localStorage
+  //   const storedAttempts = localStorage.getItem("loginAttempts");
+  //   if (storedAttempts) {
+  //     setLoginAttempts(parseInt(storedAttempts, 10));
+  //   }
+  // }, []);
+
+  const { verifyMerchantLogin } = useAuth();
+
+  // Initial login credentials
+  const initialValues = {
+    username: "",
+    password: "",
+    remember: true,
+  };
+
+  const handleBank = () => {
+    navigate(-1);
+  };
+
+  const handleFormSubmit = async () => {
+    setLoading(true);
+    try {
+      const response = await verifyMerchantLogin(username, otp);
+
+      if (response.success) {
+        // const role = sessionStorage.getItem("userRole");
+
+          navigate("/merchant-dashboard");
+      } else {
+        showToastError(response.success);
+        navigate("/merchant/login");
+      }
+    } catch (e) {
+      showToastError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <StyledRoot>
+      <Card className="card">
+        <Grid container>
+          <Grid item sm={6} xs={12}>
+            <div className="img-wrapper">
+              <img
+                src="/assets/images/illustrations/dreamer.svg"
+                width="100%"
+                alt=""
+              />
+            </div>
+          </Grid>
+
+          <Grid item sm={6} xs={12}>
+            <ContentBox>
+              <Logo />
+
+              <h2>Enter Otp</h2>
+              <OtpInput
+                value={otp}
+                numInputs={6}
+                onChange={(otp) => setOtp(otp)}
+                renderSeparator={<span>-</span>}
+                renderInput={(props) => (
+                  <OtpInputInner
+                    type="tel"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    autocomplete="one-time-code"
+                    {...props}
+                  />
+                )}
+              />
+
+              <div className="button-wrapper">
+                <LoadingButton
+                  type="submit"
+                  color="primary"
+                  style={{ width: "100%" }}
+                  loading={loading}
+                  variant="contained"
+                  sx={{ my: 2 }}
+                  onClick={() => handleFormSubmit()}
+                >
+                  Verify Otp
+                </LoadingButton>
+                <LoadingButton
+                  type="submit"
+                  color="primary"
+                  style={{ width: "100%" }}
+                  variant="outlined"
+                  sx={{ my: 2 }}
+                  onClick={() => handleBank()}
+                >
+                  Back
+                </LoadingButton>
+              </div>
+            </ContentBox>
+          </Grid>
+        </Grid>
+      </Card>
+    </StyledRoot>
+  );
+}

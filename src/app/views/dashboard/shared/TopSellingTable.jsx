@@ -12,12 +12,14 @@ import {
   // IconButton,
 } from "@mui/material";
 import { Paragraph } from "app/components/Typography";
-import { TOPTENERRORS } from "app/auth/Constants";
+import { MERCHANTTOPTENERRORS, TOPTENERRORS } from "app/auth/Constants";
 import { useState, useEffect } from "react";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import dayjs from "dayjs";
 import { round } from "app/utils/utils";
+import { authRoles } from "app/auth/authRoles";
+import useAuth from "app/hooks/useAuth";
 
 // STYLED COMPONENTS
 const CardHeader = styled(Box)(() => ({
@@ -62,6 +64,7 @@ const Small = styled("small")(({ bgcolor }) => ({
 
 export default function TopSellingTable({ dateRange }) {
   const { palette } = useTheme();
+  const {role} = useAuth();
   const [chartData, setChartData] = useState([]);
   const bgError = palette.error.main;
   // const bgPrimary = palette.primary.main;
@@ -69,9 +72,12 @@ export default function TopSellingTable({ dateRange }) {
 
   const getCardType = async (dateRange) => {
     const instance = apiCall2({ useFormData: false });
+
+    const endpoint =
+          authRoles.merchantRole === role ? MERCHANTTOPTENERRORS : TOPTENERRORS;
    
     try {
-      const response = await instance.get(TOPTENERRORS, {
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               startDate: dayjs(dateRange[0]).format("YYYY-MM-DD"),

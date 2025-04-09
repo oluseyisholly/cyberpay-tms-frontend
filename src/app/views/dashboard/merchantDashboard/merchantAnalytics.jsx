@@ -8,6 +8,9 @@ import DoughnutChart from "./shared/MerchantDoughnut";
 // import UpgradeCard from "./shared/UpgradeCard";
 import TopSellingTable from "./shared/MerchantTopSellingTable";
 import ComparisonChart from "app/views/charts/echarts/ComparisonChart";
+import { useState } from "react";
+import dayjs from "dayjs";
+
 
 // STYLED COMPONENTS
 const ContentBox = styled("div")(({ theme }) => ({
@@ -38,6 +41,11 @@ const SubTitle = styled("span")(({ theme }) => ({
 export default function MerchantAnalytics() {
   const theme = useTheme();
 
+  const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+
+  const handleDateRangeFilter = (range) => {
+    setDateRange(range);
+  };
   return (
     <Fragment>
       <ContentBox className="analytics">
@@ -53,7 +61,7 @@ export default function MerchantAnalytics() {
             <ComparisonChart
               height="350px"
               color={[theme.palette.primary.dark, theme.palette.primary.light]}
-              isMerchant = {true}
+              isMerchant={true}
             />
           </Grid>
 
@@ -62,9 +70,7 @@ export default function MerchantAnalytics() {
               <Title>Acquire Performance By Card</Title>
               <SubTitle>Today</SubTitle>
 
-              <DoughnutChart
-                height="300px"
-              />
+              <DoughnutChart height="300px" />
 
               <Campaigns />
             </Card>
