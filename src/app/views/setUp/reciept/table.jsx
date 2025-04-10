@@ -144,7 +144,8 @@ export default function RecieptTable() {
   };
   const handleSearch = (term) => {
     setSearchTerm(term);
-    handleAllFilter(rowsPerPage, term, dateRange, page);
+    setPage(0);
+    handleAllFilter(rowsPerPage, term, dateRange);
   };
 
   const handleDateRangeFilter = (range) => {

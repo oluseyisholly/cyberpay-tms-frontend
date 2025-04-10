@@ -63,8 +63,7 @@ export default function StockTable() {
   const [openViewTerminal, setOpenViewTerminal] = useState(false);
   const [profile, setProfile] = useState([]);
   const [totalrecords, setTotalRecords] = useState(0);
-  const [isLoadingDownload, setIsLoadingDownload] = useState(false)
-
+  const [isLoadingDownload, setIsLoadingDownload] = useState(false);
 
   const GetProfile = async () => {
     const instance = apiCall2({ useFormData: false });
@@ -126,11 +125,14 @@ export default function StockTable() {
   }, []);
 
   useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange);
-  }, [rowsPerPage, searchTerm, dateRange]);
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  }, [page, rowsPerPage, dateRange]);
+
+  console.log(page);
 
   const handleSearch = (term) => {
     setSearchTerm(term);
+    setPage(0);
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
@@ -144,13 +146,13 @@ export default function StockTable() {
   };
 
   const handleChangePage = (_, newPage) => {
+    console.log(newPage);
     setPage(newPage);
   };
 
   const handleChangeRowsPerPage = async (event) => {
     const newRowsPerPage = +event.target.value;
     setRowsPerPage(newRowsPerPage);
-    setPage(0);
 
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
@@ -247,21 +249,24 @@ export default function StockTable() {
     setOpenViewTerminal(true);
   };
 
-  const handleDownload  = async () => {
-    setIsLoadingDownload(true)
-    await downloadFile(`${process.env.REACT_APP_BASE_URL}/templates/terminal.xlsx`, 'terminal_template')
-    setIsLoadingDownload(false)
-  }
+  const handleDownload = async () => {
+    setIsLoadingDownload(true);
+    await downloadFile(
+      `${process.env.REACT_APP_BASE_URL}/templates/terminal.xlsx`,
+      "terminal_template"
+    );
+    setIsLoadingDownload(false);
+  };
 
   return (
     <>
       <StyledTableSection1>
-          <CustomSearchInput
-            maxWidth={"300px"}
-            handleOnChange={(e) => {
-              handleSearch(e.target.value);
-            }}
-          />
+        <CustomSearchInput
+          maxWidth={"300px"}
+          handleOnChange={(e) => {
+            handleSearch(e.target.value);
+          }}
+        />
         <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
@@ -316,7 +321,7 @@ export default function StockTable() {
               filteredTerminal.map((Terminal, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">
-                    {index + 1 + page * rowsPerPage}
+                    {index + 1 + (page) * rowsPerPage}
                   </TableCell>
                   <TableCell align="left">{Terminal.merchantname}</TableCell>
                   <TableCell align="left">{Terminal.serialnumber}</TableCell>

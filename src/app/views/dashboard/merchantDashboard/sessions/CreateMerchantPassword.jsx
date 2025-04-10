@@ -14,6 +14,8 @@ import {
 import { LoadingButton } from "@mui/lab";
 import { Formik } from "formik";
 import * as Yup from "yup";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+
 
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
@@ -23,6 +25,8 @@ import {
 } from "app/components/Toast/ToastNotification";
 import apiCallForMerchant from "app/utils/merchantapiCall";
 import { CREATEMERCHANTPASSWORD } from "app/auth/Constants";
+import Logo from "app/components/Logo";
+import { RemoveRedEyeSharp } from "@mui/icons-material";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -43,8 +47,8 @@ const StyledRoot = styled("div")(({ theme }) => ({
   backgroundColor: "#1A2038",
   minHeight: "100% !important",
   "& .card": {
-    width: "35%",
-    minWidth:"400px",
+    width: "400px",
+    minWidth: "200px",
     minHeight: 400,
     margin: "1rem",
     display: "flex",
@@ -57,8 +61,7 @@ const StyledRoot = styled("div")(({ theme }) => ({
   },
 
   ".img-wrapper": {
-    height: "100%",
-    minWidth: 320,
+    paddingTop: "20px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -80,6 +83,7 @@ export default function CreateUserPassword() {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
 
@@ -117,6 +121,8 @@ export default function CreateUserPassword() {
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
   };
+
+
   const handleClickCOnfirmShowPassword = () => {
     setShowConfirmPassword(!showPassword);
   };
@@ -126,11 +132,7 @@ export default function CreateUserPassword() {
       <Card className="card">
         <Grid>
           <div className="img-wrapper">
-            <div>
-              <img src="/assets/images/logo2.png" alt="Logo" width={100} />
-              <h3 style={{ fontSize: "14px" }}>CYBERPAY</h3>
-              <p style={{ fontSize: "10px" }}>TERMINAL MANAGEMENT SYSTEM</p>
-            </div>
+            <Logo />
           </div>
 
           <ContentBox>
@@ -200,7 +202,11 @@ export default function CreateUserPassword() {
                             onClick={handleClickShowPassword}
                             edge="end"
                           >
-                            {/* Add an icon here */}
+                            {showPassword ? (
+                              <VisibilityOffIcon />
+                            ) : (
+                              <RemoveRedEyeSharp />
+                            )}
                           </IconButton>
                         </InputAdornment>
                       ),
@@ -230,11 +236,15 @@ export default function CreateUserPassword() {
                       endAdornment: (
                         <InputAdornment position="end">
                           <IconButton
-                            aria-label="toggle confirmpassword visibility"
+                            aria-label="toggle password visibility"
                             onClick={handleClickCOnfirmShowPassword}
                             edge="end"
                           >
-                            {/* Add an icon here */}
+                            {showConfirmPassword ? (
+                              <VisibilityOffIcon />
+                            ) : (
+                              <RemoveRedEyeSharp />
+                            )}
                           </IconButton>
                         </InputAdornment>
                       ),

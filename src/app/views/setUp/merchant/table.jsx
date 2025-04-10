@@ -89,6 +89,7 @@ export default function MerchantTable() {
 
   const handleSearch = (term) => {
     setSearchTerm(term);
+    setPage(0);
     getMerchants(rowsPerPage, term, dateRange);
   };
 
