@@ -9,10 +9,11 @@ import {
 import { useNavigate } from "react-router-dom";
 import apiCall from "app/utils/apiCall";
 import apiCallForMerchant from "app/utils/merchantapiCall";
-import { LOGIN, MERCHANTLOGIN, LOGINVERIFY } from "app/auth/Constants";
+import { LOGIN, MERCHANTLOGIN, LOGINVERIFY, MERCHANTLOGINVERIFY } from "app/auth/Constants";
 
 const initialState = {
   user: null,
+  role: sessionStorage.getItem('userRole') || null,
   isInitialized: false,
   isAuthenticated: false,
 };
@@ -25,10 +26,10 @@ const reducer = (state, action) => {
     }
 
     case "LOGIN": {
-      return { ...state, isAuthenticated: true, user: action.payload.user };
+      return { ...state, isAuthenticated: true, user: action.payload.user, role: action.payload.role };
     }
     case "MERCHANTLOGIN": {
-      return { ...state, isAuthenticated: true, user: action.payload.user };
+      return { ...state, isAuthenticated: true, user: action.payload.user, role: action.payload.role };
     }
 
     case "LOGOUT": {
@@ -39,6 +40,7 @@ const reducer = (state, action) => {
       const { user } = action.payload;
       return { ...state, isAuthenticated: true, user };
     }
+    
 
     default:
       return state;
@@ -84,6 +86,31 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const merchantLogin = async (username, password, count) => {
+    try {
+      // const response = await instance.post(LOGIN, {
+      //   username,
+      //   password,
+      //   count,
+      // });
+
+      const response = await axios.post(
+        `${process.env.REACT_APP_BASE_URL}${MERCHANTLOGIN}`,
+        {
+          username,
+          password,
+          count,
+        }
+      );
+
+      return { success: true, message: response?.data?.message };
+    } catch (error) {
+      const errorMessage = error?.response?.data?.message || "Login failed";
+      showToastError(errorMessage);
+      return { success: false, message: errorMessage };
+    }
+  };
+
   const verifyLogin = async (username, otp) => {
     const instance = apiCall({ useFormData: false }); // Adjust useFormData as needed
     try {
@@ -98,6 +125,7 @@ export const AuthProvider = ({ children }) => {
       // Save token and user info to session storage
       sessionStorage.setItem("token", token);
       sessionStorage.setItem("userRole", role);
+      localStorage.setItem("userRole", role);
       sessionStorage.setItem("userType", usertype);
       sessionStorage.setItem("userName", username);
       sessionStorage.setItem("fullName", fullname);
@@ -117,28 +145,28 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const merchantLogin = async (username, password, count) => {
-    const instance = apiCallForMerchant({ useFormData: false }); // Adjust useFormData as needed
+  
+  const verifyMerchantLogin = async (username, otp) => {
+    const instance = apiCall({ useFormData: false }); // Adjust useFormData as needed
     try {
-      const response = await instance.post(MERCHANTLOGIN, {
+      const response = await instance.post(MERCHANTLOGINVERIFY, {
         username,
-        password,
-        count,
+        otp,
       });
-      const { token, role, usertype, message } = response.data;
 
-      // Save token and user info to session storage
-      sessionStorage.setItem("merchanttoken", token);
-      sessionStorage.setItem("merchantuserRole", role);
-      sessionStorage.setItem("merchantuserType", usertype);
-      sessionStorage.setItem("merchantuserName", username);
+      const { token, role, usertype, message } =
+        response.data;
+
+       // Save token and user info to session storage
+       sessionStorage.setItem("token", token);
+       sessionStorage.setItem("merchantuserRole", role);
+       sessionStorage.setItem("userRole", role);
+       sessionStorage.setItem("merchantuserType", usertype);
+       sessionStorage.setItem("merchantuserName", username);
+ 
 
       // Store the username
-
-      dispatch({
-        type: "MERCHANTLOGIN",
-        payload: { role, usertype, username },
-      });
+      dispatch({ type: "MERCHANTLOGIN", payload: { role, usertype, username } });
       showToastSuccess(message || "Login successful");
 
       return { success: true, role }; // Return the role for further navigation handling
@@ -149,6 +177,39 @@ export const AuthProvider = ({ children }) => {
       // Return the error for handling in JwtLogin
     }
   };
+
+  // const merchantLogin = async (username, password, count) => {
+  //   const instance = apiCallForMerchant({ useFormData: false }); // Adjust useFormData as needed
+  //   try {
+  //     const response = await instance.post(MERCHANTLOGIN, {
+  //       username,
+  //       password,
+  //       count,
+  //     });
+  //     const { token, role, usertype, message } = response.data;
+
+  //     // Save token and user info to session storage
+  //     sessionStorage.setItem("merchanttoken", token);
+  //     sessionStorage.setItem("merchantuserRole", role);
+  //     sessionStorage.setItem("merchantuserType", usertype);
+  //     sessionStorage.setItem("merchantuserName", username);
+
+  //     // Store the username
+
+  //     dispatch({
+  //       type: "MERCHANTLOGIN",
+  //       payload: { role, usertype, username },
+  //     });
+  //     showToastSuccess(message || "Login successful");
+
+  //     return { success: true, role }; // Return the role for further navigation handling
+  //   } catch (error) {
+  //     const errorMessage = error?.response?.data?.message || "Login failed";
+  //     showToastError(errorMessage);
+  //     return { success: false, error: errorMessage };
+  //     // Return the error for handling in JwtLogin
+  //   }
+  // };
 
   const register = async (username, password) => {
     const response = await axios.post("/api/auth/register", {
@@ -255,6 +316,7 @@ export const AuthProvider = ({ children }) => {
         merchantLogin,
         logout,
         register,
+        verifyMerchantLogin
       }}
     >
       {children}

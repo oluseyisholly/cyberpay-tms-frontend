@@ -1,6 +1,10 @@
+import { authRoles } from "app/auth/authRoles";
 import axios from "axios";
 
-export const apiCall2 = ({useFormData}) => {
+export const apiCall2 = ({ useFormData }) => {
+
+  const role = sessionStorage.getItem("userRole");
+
   const instance = axios.create({
     baseURL: process.env.REACT_APP_REPORTING_URL,
     // env: {
@@ -12,16 +16,18 @@ export const apiCall2 = ({useFormData}) => {
   // Set up axios request interceptors
   instance.interceptors.request.use(
     function (config) {
-       
       config.baseURL = process.env.REACT_APP_REPORTING_URL;
 
       const token = sessionStorage.getItem("token");
+
 
       config.headers = {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
         "X-XSS-Protection": "1; mode=block",
-        "Content-Type": useFormData ? 'multipart/form-data' : "application/json" ,
+        "Content-Type": useFormData
+          ? "multipart/form-data"
+          : "application/json",
         "Cross-Origin-Embedder-Policy": "require-corp",
         "Content-Security-Policy":
           "script-src 'self' 'unsafe-inline' kit.fontawesome.com code.jquery.com cdn.jsdelivr.net embed.tawk.to static-v.tawk.to stackpath.bootstrapcdn.com cdn.datatables.net pharmmall.azurewebsites.net https://standard.paystack.co https://merchant-api.staging.cyberpay.ng",
@@ -58,7 +64,9 @@ export const apiCall2 = ({useFormData}) => {
 
       if (error?.response?.status === 401) {
         sessionStorage.removeItem("token");
-        window.location.replace("/");
+        role === authRoles.merchant
+          ? window.location.replace("/merchant/login")
+          : window.location.replace("/");
       }
 
       return Promise.reject(error);

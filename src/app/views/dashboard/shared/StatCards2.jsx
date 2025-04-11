@@ -6,10 +6,13 @@ import {
   CheckCircle,
 } from "@mui/icons-material";
 import { Card, Fab, Grid, lighten, styled, useTheme } from "@mui/material";
-import { GETALLTRANSACTIONS } from "app/auth/Constants";
+import { GETALLTRANSACTIONS, GETMERCHANTTRANSACTIONS } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import apiCall2 from "app/utils/apiCall2";
 import dayjs from "dayjs";
+import apiCallForMerchant2 from "app/utils/merchantapicall2";
+import useAuth from "app/hooks/useAuth";
+import { authRoles } from "app/auth/authRoles";
 
 // STYLED COMPONENTS
 const ContentBox = styled("div")(() => ({
@@ -56,6 +59,8 @@ export default function StatCards2({ dateRange }) {
   const { palette } = useTheme();
   const bgError = lighten(palette.error.main, 0.85);
   const [loading, setLoading] = useState(false);
+  const { role } = useAuth();
+
 
   // State for the fetched data
   const [stats, setStats] = useState({
@@ -73,15 +78,21 @@ export default function StatCards2({ dateRange }) {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
 
+
     try {
-      const response = await instance.get(GETALLTRANSACTIONS, {
-        params: dateRange
-          ? {
-              startDate: dayjs(dateRange[0]).format("YYYY-MM-DD"),
-              endDate: dayjs(dateRange[1]).format("YYYY-MM-DD"),
-            }
-          : {},
-      });
+      const response = await instance.get(
+        authRoles.merchantRole === role
+          ? GETMERCHANTTRANSACTIONS
+          : GETALLTRANSACTIONS,
+        {
+          params: dateRange
+            ? {
+                startDate: dayjs(dateRange[0]).format("YYYY-MM-DD"),
+                endDate: dayjs(dateRange[1]).format("YYYY-MM-DD"),
+              }
+            : {},
+        }
+      );
       const responseData = response.data.data;
       setStats({
         totalTransactions: responseData.total.count,
@@ -127,7 +138,9 @@ export default function StatCards2({ dateRange }) {
             <IconBox sx={{ backgroundColor: "success.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
-            <Span color="#08ad6c">{String(stats.totalPercentageDiff ?? '')}</Span>
+            <Span color="#08ad6c">
+              {String(stats.totalPercentageDiff ?? "")}
+            </Span>
           </ContentBox>
         </Card>
       </Grid>
@@ -151,7 +164,9 @@ export default function StatCards2({ dateRange }) {
             <IconBox sx={{ backgroundColor: "success.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
-            <Span color="#08ad6c">{String(stats.successfulPercentageDiff ?? '')}</Span>
+            <Span color="#08ad6c">
+              {String(stats.successfulPercentageDiff ?? "")}
+            </Span>
           </ContentBox>
         </Card>
       </Grid>
@@ -175,7 +190,9 @@ export default function StatCards2({ dateRange }) {
             <IconBox sx={{ backgroundColor: "error.main" }}>
               <ExpandLess className="icon" />
             </IconBox>
-            <Span color="error.main">{String(stats.failedPercentageDiff ?? '')}</Span>
+            <Span color="error.main">
+              {String(stats.failedPercentageDiff ?? "")}
+            </Span>
           </ContentBox>
         </Card>
       </Grid>

@@ -18,10 +18,13 @@ import {
   StyledTableSection1,
 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETTERMINALSTATE, GETTERMINALSTATEREPORT } from "app/auth/Constants";
+import { GETMERCHANTTERMINALSTATE, GETMERCHANTTERMINALSTATEREPORT, GETTERMINALSTATE, GETTERMINALSTATEREPORT } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
+import { authRoles } from "app/auth/authRoles";
+import useAuth from "app/hooks/useAuth";
 
 export default function CallHomeTable() {
+  const {role} = useAuth();
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
 
@@ -37,7 +40,11 @@ export default function CallHomeTable() {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
     try {
-      const response = await instance.get(GETTERMINALSTATE);
+      const endpoint = authRoles.merchantRole === role
+                                ? GETMERCHANTTERMINALSTATE
+                                : GETTERMINALSTATE
+
+      const response = await instance.get(endpoint);
       setCallHome(response.data.data);
     } catch (e) {
       const errorMessage =
@@ -61,7 +68,12 @@ export default function CallHomeTable() {
     const instance = apiCall2({ useFormData: false });
 
     try {
-      const response = await instance.get(GETTERMINALSTATE, {
+
+      const endpoint = authRoles.merchantRole === role
+                                ? GETMERCHANTTERMINALSTATE
+                                : GETTERMINALSTATE// Use the same instance you used to fetch transactions
+
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               per_page,
@@ -81,8 +93,10 @@ export default function CallHomeTable() {
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
 
-      setCallHome(sortedCallhome);
-      setFilteredCallHome(sortedCallhome);
+      
+
+      setCallHome( response.data.data);
+      setFilteredCallHome( response.data.data);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
       const errorMessage =
@@ -107,7 +121,8 @@ export default function CallHomeTable() {
   };
   const handleSearch = (term) => {
     setSearchTerm(term);
-    handleAllFilter(rowsPerPage, term, dateRange, page);
+    setPage(0);
+    handleAllFilter(rowsPerPage, term, dateRange);
   };
 
   const handleDateRangeFilter = (range) => {
@@ -115,9 +130,15 @@ export default function CallHomeTable() {
     handleAllFilter(rowsPerPage, searchTerm, range, page);
   };
   const HandleDownloadCSV = async () => {
-    const instance = apiCall2({ useFormData: false }); // Use the same instance you used to fetch transactions
+    const instance = apiCall2({ useFormData: false });
+     // Use the same instance you used to fetch transactions
+
+     const endpoint = authRoles.merchantRole === role
+     ? GETMERCHANTTERMINALSTATEREPORT
+     : GETTERMINALSTATEREPORT
+
     try {
-      const response = await instance.get(GETTERMINALSTATEREPORT, {
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               searchQuery: searchTerm,
@@ -187,8 +208,6 @@ export default function CallHomeTable() {
               <TableCell align="left">Manufacturer</TableCell>
               <TableCell align="left">Last Transaction</TableCell>
               <TableCell align="left">Date</TableCell>
-
-              <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -228,18 +247,7 @@ export default function CallHomeTable() {
                   </TableCell>
                   <TableCell align="left">{callhome.date}</TableCell>
 
-                  <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    {/* <IconButton>
-                      <VisibilityIcon />
-                    </IconButton> */}
-                  </TableCell>
+          
                 </TableRow>
               ))
             )}

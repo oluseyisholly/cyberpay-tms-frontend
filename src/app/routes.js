@@ -15,6 +15,8 @@ import materialRoutes from "app/views/material-kit/MaterialRoutes";
 const NotFound = Loadable(lazy(() => import("app/views/sessions/NotFound")));
 const JwtLogin = Loadable(lazy(() => import("app/views/sessions/JwtLogin")));
 const VerifyLogin = Loadable(lazy(() => import("app/views/sessions/verifyLogin")));
+const MerchantVerifyLogin = Loadable(lazy(() => import("app/views/sessions/merchantVerifyLogin")));
+
 
 const MerchantLogin = Loadable(lazy(() => import("app/views/sessions/MerchantLogin")));
 
@@ -156,7 +158,7 @@ const routes = [
       },
       {
         path: "/merchant-dashboard",
-        element: <MerchantAnalytics />,
+        element: <Analytics />,
         auth: authRoles.merchant,
       },
       // e-chart route
@@ -182,11 +184,11 @@ const routes = [
       { path: "/setUp/broadcast" , element: <Broadcast /> },
       { path: "/setUp/call-home" , element: <CallHomeSetup /> },
       { path: "/processing/transactions", element: <Transaction /> }, 
-      { path: "processing/merchantTransactions", element: <MerchantTransaction /> },
+      { path: "processing/merchantTransactions", element: <Transaction /> },
       { path: "/processing/callhome" , element: <CallHome /> },
-      { path: "processing/merchantCallhome" , element: <MerchantCallHome/> },
+      { path: "processing/merchantCallhome" , element: <CallHome/> },
       { path: "/processing/banktransfer" , element: <BankTransfer /> },
-      { path: "processing/merchantBankTransfer" , element: <MerchantBankTransfer/> },
+      { path: "processing/merchantBankTransfer" , element: <BankTransfer/> },
       { path: "/processing/virtualaccount" , element: <VirtualAccount /> },
       { path: "/management/users/all" , element: <AllUsers />},
       { path: "/setUp/upgrade" , element: <Upgrade /> },
@@ -213,6 +215,8 @@ const routes = [
   { path: "/", element: <JwtLogin /> },
   { path: "/merchant/login", element: <MerchantLogin /> },
   { path: "/login-verify", element: <VerifyLogin /> },
+  { path: "/merchant/login-verify", element: <MerchantVerifyLogin /> },
+
 
 
   { path: "/session/signup", element: <JwtRegister /> },

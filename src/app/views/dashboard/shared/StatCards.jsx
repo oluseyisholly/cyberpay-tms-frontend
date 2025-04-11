@@ -13,8 +13,10 @@ import {
 import { Small } from "app/components/Typography";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { GETTERMINALSUMMARY } from "app/auth/Constants";
+import { GETMERCHANTTERMINALSUMMARY, GETTERMINALSUMMARY } from "app/auth/Constants";
 import { useState, useEffect } from "react";
+import useAuth from "app/hooks/useAuth";
+import { authRoles } from "app/auth/authRoles";
 
 // STYLED COMPONENTS
 const StyledCard = styled(Card)(({ theme }) => ({
@@ -50,6 +52,7 @@ const Heading = styled("h6")(({ theme }) => ({
 export default function StatCards({dateRange}) {
  
   const [loading, setLoading] = useState(false); 
+  const {role} = useAuth();
 
   const [stats, setStats] = useState({
     all: 0,
@@ -60,8 +63,12 @@ export default function StatCards({dateRange}) {
   const getTerminalSummary = async () => {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
+
+    const endpoint = authRoles.merchantRole === role
+                  ? GETMERCHANTTERMINALSUMMARY
+                  : GETTERMINALSUMMARY
     try {
-      const response = await instance.get(GETTERMINALSUMMARY);
+      const response = await instance.get(endpoint);
       const responseData = response.data.data
       setStats({
         all: responseData.all,

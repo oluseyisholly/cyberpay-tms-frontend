@@ -108,6 +108,7 @@ export default function BlockRequest() {
 
   const handleSearch = (term) => {
     setSearchTerm(term);
+    setPage(0);
     handleAllFilter(rowsPerPage, term, dateRange);
   };
   const handleDateRangeFilter = (range) => {

@@ -2,14 +2,17 @@ import { useState, useEffect } from "react";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import dayjs from "dayjs";
-import { GETCARDTYPE } from "app/auth/Constants";
+import { GETCARDTYPE, GETMERCHANTCARDTYPE } from "app/auth/Constants";
 import { Box } from "@mui/material";
 import { Small } from "app/components/Typography";
 import { MatxProgressBar, SimpleCard } from "app/components";
 import { UseDateRange } from "app/contexts/DateRangeContext";
+import useAuth from "app/hooks/useAuth";
+import { authRoles } from "app/auth/authRoles";
 
 export default function Campaigns({ dateRange }) {
   const [chartData, setChartData] = useState([]);
+  const {role} = useAuth()
   const processData = (data) => {
     if (!data || !data.length) return [];
 
@@ -29,14 +32,16 @@ export default function Campaigns({ dateRange }) {
     const endDate = dateRange[1]
       ? dayjs(dateRange[1]).format("YYYY-MM-DD")
       : null;
+
+    const endpoint =
+      authRoles.merchantRole === role ? GETMERCHANTCARDTYPE : GETCARDTYPE;
     try {
-      const response = await instance.get(GETCARDTYPE, {
+      const response = await instance.get(endpoint, {
         params: {
           startDate,
           endDate,
         },
       });
-
 
       const responseData = response.data.data; // Adjust based on actual response structure
       setChartData(() => processData(responseData));
@@ -47,7 +52,6 @@ export default function Campaigns({ dateRange }) {
       showToastError(errorMessage);
     }
   };
-
 
   useEffect(() => {
     getCardType(dateRange);
@@ -82,8 +86,6 @@ export default function Campaigns({ dateRange }) {
 
 const percentage = (value, total) => {
   const result = ((Number(value) / Number(total)) * 100).toFixed(1);
-
-
 
   return isNaN(result) ? 0 : result;
 };

@@ -91,6 +91,7 @@ export default function EditRequest() {
 
   const handleSearch = (term) => {
     setSearchTerm(term);
+    setPage(0);
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 

@@ -16,6 +16,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import apiCallForMerchant2 from "app/utils/merchantapicall2";
+import { authRoles } from "app/auth/authRoles";
+import useAuth from "app/hooks/useAuth";
 
 export default function ComparisonChart({
   height,
@@ -25,13 +27,17 @@ export default function ComparisonChart({
   const theme = useTheme();
   const [stats, setStats] = useState([]);
   const year = new Date().getFullYear();
+  const {role} = useAuth();
 
   // Fetch data from API
   const getTerminalSummary = async () => {
     const apiInstance = isMerchant
       ? apiCallForMerchant2({ useFormData: false })
       : apiCall2({ useFormData: false });
-    const endpoint = isMerchant ? GETMERCHANTGRAPH : GETGRAPH;
+
+    const endpoint = authRoles.merchantRole === role
+                      ? GETMERCHANTGRAPH
+                      : GETGRAPH
 
     try {
       const response = await apiInstance.get(endpoint);

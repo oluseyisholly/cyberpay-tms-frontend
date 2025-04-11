@@ -22,6 +22,8 @@ import {
 } from "recharts";
 import apiCallForMerchant2 from "app/utils/merchantapicall2";
 import dayjs from "dayjs";
+import useAuth from "app/hooks/useAuth";
+import { authRoles } from "app/auth/authRoles";
 
 export default function BankMetricsBarChart({
   height,
@@ -32,6 +34,8 @@ export default function BankMetricsBarChart({
   const theme = useTheme();
   const [stats, setStats] = useState([]);
   const [rich, setRich] = useState({});
+  const { role } = useAuth();
+
 
 
   // Fetch data from API
@@ -40,7 +44,11 @@ export default function BankMetricsBarChart({
       ? apiCallForMerchant2({ useFormData: false })
       : apiCall2({ useFormData: false });
 
-    const endpoint = isMerchant ? GETMERCHANTBANKSMETRICS : GETBANKSMETRICS;
+    // const endpoint = isMerchant ? GETMERCHANTBANKSMETRICS : GETBANKSMETRICS;
+
+    const endpoint = authRoles.merchantRole === role
+              ? GETMERCHANTBANKSMETRICS
+              : GETBANKSMETRICS
 
 
     try {

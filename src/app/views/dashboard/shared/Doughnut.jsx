@@ -4,14 +4,17 @@ import { useState, useEffect } from "react";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import dayjs from "dayjs";
-import { GETCARDTYPE } from "app/auth/Constants";
+import { GETCARDTYPE, GETMERCHANTCARDTYPE } from "app/auth/Constants";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import { UseDateRange } from "app/contexts/DateRangeContext";
+import useAuth from "app/hooks/useAuth";
+import { authRoles } from "app/auth/authRoles";
 
 export default function DoughnutChart({ height, dateRange }) {
   const theme = useTheme();
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true); // Loading state to handle API call
+  const {role} = useAuth()
 
   const processData = (data) => {
     if (!data || !data.length) return [];
@@ -27,9 +30,13 @@ export default function DoughnutChart({ height, dateRange }) {
   const getCardType = async (dateRange) => {
     const instance = apiCall2({ useFormData: false });
 
+    const endpoint = authRoles.merchantRole === role
+                      ? GETMERCHANTCARDTYPE
+                      : GETCARDTYPE
+
     setLoading(true);
     try {
-      const response = await instance.get(GETCARDTYPE, {
+      const response = await instance.get(endpoint, {
         params: dateRange
           ? {
               startDate: dayjs(dateRange[0]).format("YYYY-MM-DD"),

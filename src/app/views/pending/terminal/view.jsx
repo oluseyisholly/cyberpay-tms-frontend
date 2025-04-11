@@ -148,7 +148,6 @@ const View = ({
           await instance.patch(`${urlData[type].reject}${id}`);
           break;
         case "delete":
-          console.log("delete");
           await instance.delete(`${urlData[type].reject}/${id}`);
           break;
       }
