@@ -94,7 +94,7 @@ const View = ({ transactionData }) => {
                 : ""
             }
             alt="merchant logo"
-            style={{ width: "120px" }}
+            style={{ width: "80px" }}
           />
           <p style={{ margin: "0px" }}>{bankName}</p>
         </div>

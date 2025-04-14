@@ -81,4 +81,21 @@ const StyledTableSection1 = styled("section")(({ theme }) => ({
   },
 }));
 
-export { StyledTable, Container, StyledModalHeader, StyledTableSection1, StyledButtonWrapper };
+const OtpInputInner = styled("input")((props) => ({
+  ...props,
+  // maxWidth: "40px!important",
+  width: "100%!important",
+  height: "50px",
+  borderRadius: "5px",
+  border: "1px solid black",
+  fontSize: "20px",
+}));
+
+export {
+  StyledTable,
+  Container,
+  StyledModalHeader,
+  StyledTableSection1,
+  StyledButtonWrapper,
+  OtpInputInner,
+};

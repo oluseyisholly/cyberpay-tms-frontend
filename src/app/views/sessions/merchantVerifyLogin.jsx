@@ -17,6 +17,7 @@ import useAuth from "app/hooks/useAuth";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import OtpInput from "react-otp-input";
 import Logo from "app/components/Logo";
+import { OtpInputInner } from "../styles";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -31,16 +32,7 @@ const ContentBox = styled("div")(() => ({
   background: "rgba(0, 0, 0, 0.01)",
 }));
 
-const OtpInputInner = styled("input")((props) => ({
-  ...props,
-  maxwidth: "40px!important",
-  width: "100%!important",
-  height: "50px",
-  borderRadius: "5px",
-  border: "black solid 1px",
-  disabled: "true",
-  fontSize: "20px",
-}));
+
 
 const StyledRoot = styled("div")(() => ({
   display: "flex",
