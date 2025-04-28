@@ -60,7 +60,6 @@ const View = ({ transactionData }) => {
     }
   }, [transactionData?.id]);
 
-
   return (
     <>
       <div
@@ -194,6 +193,13 @@ const View = ({ transactionData }) => {
           <h4>RRN</h4>
           <span>{transactionData?.rrn}</span>
         </div>
+
+        {transactionData?.extras && (
+          <div>
+            <h4>EXTRAS</h4>
+            <span>{(transactionData?.extras || "")?.replace("=", " ")}</span>
+          </div>
+        )}
       </StyledViewBody>
       <div
         style={{
