@@ -197,7 +197,7 @@ const View = ({ transactionData }) => {
         {transactionData?.extras && (
           <div>
             <h4>EXTRAS</h4>
-            <span>{(transactionData?.extras || "")?.replace("=", " ")}</span>
+            <span>{transactionData?.extras?.replace("=", " ")}</span>
           </div>
         )}
       </StyledViewBody>
