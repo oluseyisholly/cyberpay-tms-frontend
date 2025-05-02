@@ -31,6 +31,9 @@ const StyledPrintArea = styled("div")({
 const View = ({ transactionData }) => {
   const [logo, setLogo] = useState("");
   const [bankName, setBankName] = useState("");
+
+  const extras = transactionData?.extras?.split("=");
+
   const handlePrint = () => {
     window.print();
   };
@@ -196,8 +199,8 @@ const View = ({ transactionData }) => {
 
         {transactionData?.extras && (
           <div>
-            <h4>EXTRAS</h4>
-            <span>{transactionData?.extras?.replace("=", " ")}</span>
+            <h4 style={{ textTransform: "uppercase" }}>{extras[0]}</h4>
+            <span>{extras[1]}</span>
           </div>
         )}
       </StyledViewBody>
