@@ -137,6 +137,10 @@ export default function VirtualAccountTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const handleGetAllVirtualAccount = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
+  };
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -374,7 +378,10 @@ export default function VirtualAccountTable() {
         isModalOpen={openVirtualAccount}
         onCancel={handleCloseModal} // Ensure onCancel closes the modal
       >
-        <AddVirtualAccount onClose={handleCloseModal} />
+        <AddVirtualAccount
+          onClose={handleCloseModal}
+          handleGetAllVirtualAccount={handleGetAllVirtualAccount}
+        />
       </CustomModal>
 
       <CustomModal
@@ -385,6 +392,7 @@ export default function VirtualAccountTable() {
           editable={true}
           VirtualData={selectedAccount}
           onClose={handleCloseModal}
+          handleGetAllVirtualAccount={handleGetAllVirtualAccount}
         />
       </CustomModal>
     </>
