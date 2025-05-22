@@ -7,7 +7,10 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { CREATEVIRTUALACCT, EDITVIRTUALACCT } from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
 import CustomSelectInput from "app/components/CustomSelectInput";
@@ -33,12 +36,18 @@ const banks = [
 const validationSchema = Yup.object().shape({
   preferredName: Yup.string().required(" required"),
   merchantid: Yup.string().required(" required"),
-  merchant_name: Yup.string().required(" required"),
+  firstName: Yup.string().required(" required"),
+  lastName: Yup.string().required(" required"),
+  email: Yup.string().required(" required"),
+  phone: Yup.string().required(" required"),
   tid: Yup.string().required(" required"),
-  collectionAccount: Yup.string().required(" required"),
   bank: Yup.string()
     .required("Bank is required")
-    .oneOf(banks.map(bank => bank.name),)
+    .oneOf(banks.map((bank) => bank.name)),
+});
+
+const validationSchema2 = Yup.object().shape({
+  preferredName: Yup.string().required(" required"),
 });
 
 const bankOptions = banks.map((item, index) => (
@@ -47,7 +56,12 @@ const bankOptions = banks.map((item, index) => (
   </MenuItem>
 ));
 
-const AddVirtualAccount = ({ editable = false, VirtualData, onClose }) => {
+const AddVirtualAccount = ({
+  editable = false,
+  VirtualData,
+  onClose,
+  handleGetAllVirtualAccount,
+}) => {
   const [loading, setLoading] = useState(false); // State for loading status
 
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -55,18 +69,30 @@ const AddVirtualAccount = ({ editable = false, VirtualData, onClose }) => {
     try {
       const instance = apiCall({ useFormData: false });
 
+      console.log(values);
+
       let response;
-      const Editpayloads={
-        preferredName: values.account_name,
-        bank: values.bank_name,
-      }
+      const Editpayloads = {
+        preferredName: values.preferredName,
+        bank: values.bank,
+      };
+
+      console.log(Editpayloads);
       if (editable) {
-        response = await instance.patch(`${EDITVIRTUALACCT}${VirtualData.account}`, Editpayloads); 
-        showToastSuccess(response.data.message || "Bank updated successfully");
+        response = await instance.patch(
+          `${EDITVIRTUALACCT}${VirtualData.account}`,
+          Editpayloads
+        );
+        showToastSuccess(
+          response.data.message || "Virtual Account updated successfully"
+        );
+        handleGetAllVirtualAccount();
         onClose();
       } else {
         response = await instance.post(CREATEVIRTUALACCT, values);
-        showToastSuccess(response.data.message || "Virtual Account created successfully");
+        showToastSuccess(
+          response.data.message || "Virtual Account created successfully"
+        );
         onClose();
       }
     } catch (error) {
@@ -74,22 +100,23 @@ const AddVirtualAccount = ({ editable = false, VirtualData, onClose }) => {
       showToastError(errorMessage);
     } finally {
       setLoading(false);
-      setSubmitting(false); 
+      setSubmitting(false);
     }
   };
-
-  
 
   const formik = useFormik({
     initialValues: {
       preferredName: "",
       merchantid: "",
-      merchant_name: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
       tid: "",
       collectionAccount: "",
       bank: "",
     },
-    validationSchema,
+    validationSchema: editable ? validationSchema2 : validationSchema,
     onSubmit: handleSubmit,
   });
   useEffect(() => {
@@ -113,41 +140,68 @@ const AddVirtualAccount = ({ editable = false, VirtualData, onClose }) => {
       </StyledModalHeader>
 
       <FormikProvider value={formik}>
-      <StyledFormBody>
+        <StyledFormBody>
           <Field
             name="preferredName"
             type="text"
             as={CustomFormInput}
             label="Name"
-            disabled={loading} 
+            disabled={loading}
           />
           <Field
             name="merchantid"
             type="text"
             as={CustomFormInput}
             label="Merchant ID"
-            disabled={editable || loading} 
+            disabled={editable || loading}
           />
-          <Field
-            name="merchant_name"
-            type="text"
-            as={CustomFormInput}
-            label="Merchant Name"
-            disabled={editable || loading} 
-          />
+          {!editable && (
+            <>
+              <Field
+                name="firstName"
+                type="text"
+                as={CustomFormInput}
+                label="First Name"
+                disabled={editable || loading}
+              />
+              <Field
+                name="lastName"
+                type="text"
+                as={CustomFormInput}
+                label="Last Name"
+                disabled={editable || loading}
+              />
+              <Field
+                name="email"
+                type="email"
+                as={CustomFormInput}
+                label="Email"
+                disabled={editable || loading}
+              />
+              <Field
+                name="phone"
+                type="text"
+                as={CustomFormInput}
+                label="Phone"
+                disabled={editable || loading}
+              />
+            </>
+          )}
+
           <Field
             name="tid"
             type="text"
             as={CustomFormInput}
             label="Terminal ID"
-            disabled={editable || loading} 
+            disabled={editable || loading}
           />
           <Field
             name="collectionAccount"
             type="text"
             as={CustomFormInput}
+            asterisk={false}
             label="Collection Account"
-            disabled={editable || loading} 
+            disabled={editable || loading}
           />
           <Field
             name="bank"
@@ -159,20 +213,17 @@ const AddVirtualAccount = ({ editable = false, VirtualData, onClose }) => {
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-          
-        <LoadingButton
-                      type="submit"
-                      color="primary"
-                      loading={loading}
-                      variant="contained"
-                      sx={{ my: 2 }}
-                      onClick={formik.handleSubmit}
-                      disabled={loading} // Disable button when loading
-
-                    >
-                      Submit
-                    </LoadingButton>
-          
+          <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={formik.handleSubmit}
+            disabled={loading} // Disable button when loading
+          >
+            Submit
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>

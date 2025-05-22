@@ -20,7 +20,12 @@ import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
-import { GETMERCHANTTRANSACTION, GETMERCHANTTRANSACTIONREPORT, GETTRANSACTION, GETTRANSACTIONREPORT } from "app/auth/Constants";
+import {
+  GETMERCHANTTRANSACTION,
+  GETMERCHANTTRANSACTIONREPORT,
+  GETTRANSACTION,
+  GETTRANSACTIONREPORT,
+} from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
@@ -106,16 +111,14 @@ export default function TransactionTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
-  const {role} = useAuth()
+  const { role } = useAuth();
 
   const Refresh = async () => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
-
-       const endpoint = authRoles.merchantRole === role
-                          ? GETMERCHANTTRANSACTION
-                          : GETTRANSACTION
+    const endpoint =
+      authRoles.merchantRole === role ? GETMERCHANTTRANSACTION : GETTRANSACTION;
 
     try {
       const response = await instance.get(endpoint, {
@@ -168,9 +171,8 @@ export default function TransactionTable() {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
-    const endpoint = authRoles.merchantRole === role
-                          ? GETMERCHANTTRANSACTION
-                          : GETTRANSACTION
+    const endpoint =
+      authRoles.merchantRole === role ? GETMERCHANTTRANSACTION : GETTRANSACTION;
 
     try {
       const response = await instance.get(endpoint, {
@@ -234,10 +236,11 @@ export default function TransactionTable() {
 
   const HandleDownloadCSV = async () => {
     const instance = apiCall2({ useFormData: false });
-    
-    const endpoint = authRoles.merchantRole === role
-                          ? GETMERCHANTTRANSACTIONREPORT
-                          : GETTRANSACTIONREPORT// Use the same instance you used to fetch transactions
+
+    const endpoint =
+      authRoles.merchantRole === role
+        ? GETMERCHANTTRANSACTIONREPORT
+        : GETTRANSACTIONREPORT; // Use the same instance you used to fetch transactions
     try {
       const response = await instance.get(endpoint, {
         params: dateRange
@@ -342,6 +345,9 @@ export default function TransactionTable() {
               <TableCell align="left" className="tablecell">
                 Merchant
               </TableCell>
+              <TableCell align="left" className="tablecell">
+                Extras
+              </TableCell>
               <TableCell align="left" style={{ width: "100px" }}>
                 AuthCode
               </TableCell>
@@ -425,6 +431,9 @@ export default function TransactionTable() {
                   </TableCell>
                   <TableCell align="left">
                     {highlightText(transaction.merchantname, searchTerm)}
+                  </TableCell>
+                  <TableCell align="">
+                    {highlightText(transaction.extras || 'N/A', searchTerm)}
                   </TableCell>
 
                   <TableCell align="left">
