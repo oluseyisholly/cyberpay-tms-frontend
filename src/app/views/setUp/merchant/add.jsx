@@ -37,23 +37,7 @@ const validationSchema = Yup.object().shape({
   fullname: Yup.string().required("Full Name is required"),
   username: Yup.string().required("User Name is required"),
   email: Yup.string().required("Email is required"),
-  phonenumber: Yup.string()
-    .matches(/^[+]?[0-9\s-]{10,15}$/, "Phone number is not valid")
-    .required("Phone Number is required"),
-  dob: Yup.string().required("Date of Birth is required"),
-  address: Yup.string().required("Address is required"),
-  lga: Yup.string().required("LGA is required"),
-  state: Yup.string().required("State is required"),
-  city: Yup.string().required("City is required"),
-  businessaddress: Yup.string().required("Business Address is required"),
-  bankname: Yup.string().required("bankname is required"),
-  businesstype: Yup.string().required("Business Type is required"),
   businessname: Yup.string().required("Business Name is required"),
-  bankaccountnumber: Yup.string().required("Bank Account Number is required"),
-  bankcode: Yup.string().required("Bank Code is required"),
-  nin: Yup.string().required("NIN is required"),
-  bvn: Yup.string().required("BVN is required"),
-  cac: Yup.string().required("CAC Number is required"),
   merchantid: Yup.string().required("Merchant ID is required"),
 });
 
@@ -71,7 +55,10 @@ const AddMerchant = ({
       const instance = apiCall({ useFormData: false });
 
       if (editable) {
-        const response = await instance.patch(`${EDITMERCHANTS}${merchantData.id}` , values);
+        const response = await instance.patch(
+          `${EDITMERCHANTS}${merchantData.id}`,
+          values
+        );
         showToastSuccess(
           response.data.message || "Merchant Edited successfully"
         );
@@ -156,75 +143,115 @@ const AddMerchant = ({
             disabled={editable}
           />
           <Field
-            name="phonenumber"
-            type="text"
-            as={CustomFormInput}
-            label="Phone Number"
-          />
-          <Field
-            name="dob"
-            type="date"
-            as={CustomFormInput}
-            label="Date Of Birth"
-          />
-          <Field
-            name="address"
-            type="text"
-            as={CustomFormInput}
-            label="Address"
-          />
-          <Field name="lga" type="text" as={CustomFormInput} label="LGA" />
-          <Field name="state" type="text" as={CustomFormInput} label="State" />
-          <Field name="city" type="text" as={CustomFormInput} label="City" />
-          <Field
-            name="businessaddress"
-            type="text"
-            as={CustomFormInput}
-            label="Business Address"
-          />
-          <Field
-            name="businesstype"
-            type="text"
-            as={CustomFormInput}
-            label="Business Type"
-          />
-          <Field
             name="businessname"
             type="text"
             as={CustomFormInput}
             label="Business Name"
           />
           <Field
+            name="merchantid"
+            type="text"
+            as={CustomFormInput}
+            label="Merchant Id"
+          />
+          <Field
+            name="phonenumber"
+            type="text"
+            as={CustomFormInput}
+            label="Phone Number"
+            asterisk={false}
+          />
+          <Field
+            name="dob"
+            type="date"
+            as={CustomFormInput}
+            label="Date Of Birth"
+            asterisk={false}
+          />
+          <Field
+            name="address"
+            type="text"
+            as={CustomFormInput}
+            label="Address"
+            asterisk={false}
+          />
+          <Field
+            name="lga"
+            type="text"
+            as={CustomFormInput}
+            asterisk={false}
+            label="LGA"
+          />
+          <Field
+            name="state"
+            type="text"
+            as={CustomFormInput}
+            label="State"
+            asterisk={false}
+          />
+          <Field
+            name="city"
+            type="text"
+            as={CustomFormInput}
+            label="City"
+            asterisk={false}
+          />
+          <Field
+            name="businessaddress"
+            type="text"
+            as={CustomFormInput}
+            label="Business Address"
+            asterisk={false}
+          />
+          <Field
+            name="businesstype"
+            type="text"
+            as={CustomFormInput}
+            label="Business Type"
+            asterisk={false}
+          />
+
+          <Field
             name="bankaccountnumber"
             type="text"
             as={CustomFormInput}
             label="Bank Account Number"
+            asterisk={false}
           />
           <Field
             name="bankname"
             type="text"
             as={CustomFormInput}
             label="Bank Name"
+            asterisk={false}
           />
           <Field
             name="bankcode"
             type="text"
             as={CustomFormInput}
             label="Bank Code"
+            asterisk={false}
           />
-          <Field name="nin" type="text" as={CustomFormInput} label="NIN" />
-          <Field name="bvn" type="text" as={CustomFormInput} label="BVN" />
+          <Field
+            name="nin"
+            type="text"
+            as={CustomFormInput}
+            label="NIN"
+            asterisk={false}
+          />
+          <Field
+            name="bvn"
+            type="text"
+            as={CustomFormInput}
+            label="BVN"
+            asterisk={false}
+          />
           <Field
             name="cac"
             type="text"
             as={CustomFormInput}
             label="CAC Number"
-          />
-          <Field
-            name="merchantid"
-            type="text"
-            as={CustomFormInput}
-            label="Merchant Id Number"
+            asterisk={false}
           />
         </StyledFormBody>
 
@@ -236,7 +263,10 @@ const AddMerchant = ({
             variant="contained"
             sx={{ my: 2 }}
             onClick={formik.handleSubmit}
-            disabled = {  ((loading || merchantData?.status !== verifyData?.rejected) && editable)}
+            disabled={
+              (loading || merchantData?.status !== verifyData?.rejected) &&
+              editable
+            }
           >
             Submit
           </LoadingButton>
