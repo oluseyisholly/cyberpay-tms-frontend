@@ -128,7 +128,6 @@ export default function StockTable() {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage, dateRange]);
 
-  console.log(page);
 
   const handleSearch = (term) => {
     setSearchTerm(term);
@@ -146,7 +145,6 @@ export default function StockTable() {
   };
 
   const handleChangePage = (_, newPage) => {
-    console.log(newPage);
     setPage(newPage);
   };
 
