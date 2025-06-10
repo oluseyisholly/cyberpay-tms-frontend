@@ -151,7 +151,7 @@ export default function JwtLogin() {
             <ContentBox>
               <Logo />
 
-              <h2>Enter Otp</h2>
+              <h2>Enter OTP</h2>
               <OtpInput
                 value={otp}
                 numInputs={6}
@@ -178,7 +178,7 @@ export default function JwtLogin() {
                   sx={{ my: 2 }}
                   onClick={() => handleFormSubmit()}
                 >
-                  Verify Otp
+                  Verify OTP
                 </LoadingButton>
                 <LoadingButton
                   type="submit"
