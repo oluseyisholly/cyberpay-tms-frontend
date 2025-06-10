@@ -1,28 +1,63 @@
-# Node.js with React
-# Build a Node.js project that uses React.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
-
 trigger:
-- dev
+  branches:
+    include:
+    - dev  # Trigger on pushes to dev branch
 
-pool:
-  vmImage: ubuntu-latest
+# resources:
+#   pipelines:
+#   - pipeline: buildPipeline
+#     source: cyberpay-tms-api-v2-deploy-stag
+#     trigger: none  # Disable pipeline resource trigger since we're using branch trigger
 
-steps:
-- task: NodeTool@0
-  inputs:
-    versionSpec: '20.x'
-  displayName: 'Install Node.js'
+stages:
+- stage: Build
+  displayName: 'Build Application'
+  jobs:
+  - job: Build
+    displayName: 'Build Job'
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '20.x'
+      displayName: 'Install Node.js'
 
-- script: |
-    npm install
-    npm run build
-  displayName: 'npm install and build'
+    - script: |
+        npm install
+        npm run build
+      displayName: 'Build Application'
+      workingDirectory: '$(Build.SourcesDirectory)'
+      env:
+        REACT_APP_REPORTING_URL: $(REACT_APP_REPORTING_URL)
+        REACT_APP_BASE_URL: $(REACT_APP_BASE_URL)
 
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: 'build'
-    ArtifactName: 'drop'
-    publishLocation: 'Container'
-  displayName: 'Publish build artifact'
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: '$(Build.SourcesDirectory)/build'
+        artifact: 'drop'
+        publishLocation: 'pipeline'
+
+- stage: DeployToDev
+  displayName: 'Deploy to Dev Environment'
+  jobs:
+  - deployment: DevDeploy
+    displayName: 'Dev Environment Deployment'
+    environment: 'dev'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              artifact: 'drop'
+              path: '$(Pipeline.Workspace)/drop'
+            displayName: 'Download Artifact'
+
+          # - task: CopyFilesOverSSH@0
+          #   inputs:
+          #     sshEndpoint: 'StagingServerConnection'
+          #     sourceFolder: '$(Pipeline.Workspace)/drop'
+          #     contents: '**'
+          #     targetFolder: '/var/www/cyberpay-tms-frontend-v2/build'
+          #   displayName: 'Deploy to Dev Server'
