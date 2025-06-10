@@ -43,13 +43,9 @@ const validationSchema = Yup.object().shape({
   // transactiontypesarray: Yup.string().required("required"),
   // hostarray: Yup.string().required("required"),
   // remarks: Yup.string().required("required"),
-  host2id: Yup.string().required("required"),
-  fswitchkeyid: Yup.string().required("required"),
+  // host2id: Yup.string().required("required"),
+  // fswitchkeyid: Yup.string().required("required"),
   rlogoid: Yup.string().required("required"),
-  blogoid: Yup.string().required("required"),
-  vas: Yup.string().required("required"),
-  tmspay: Yup.string().required("required"),
-  cardschemekeytypes: Yup.string().required("required"),
 });
 
 const AddProfile = ({
@@ -212,6 +208,7 @@ const AddProfile = ({
             as={CustomSelectInput}
             options={options.BLogoOptions}
             label="Background Logo"
+            asterisk={false}
           />
           <Field
             name="hostid"
@@ -224,6 +221,7 @@ const AddProfile = ({
             as={CustomSelectInput}
             options={options.Hosts2Options}
             label="USSD Host"
+            asterisk={false}
           />
           <Field
             name="switchkeyid"
@@ -236,6 +234,7 @@ const AddProfile = ({
             as={CustomSelectInput}
             options={options.HostKeysOptions}
             label="USSD Switch Key"
+            asterisk={false}
           />
           {/* <Field name="transactiontypesarray" as={CustomSelectInput} options={transactionArrayOptions} label="Transaction Type" /> */}
           {/* <Field name="hostarray" as={CustomSelectInput} options={hostArrayOptions} label="Host Array" /> */}
@@ -244,18 +243,21 @@ const AddProfile = ({
             as={CustomSelectInput}
             options={vasArrayOptions}
             label="VAS"
+            asterisk={false}
           />
           <Field
             name="tmspay"
             as={CustomSelectInput}
             options={tmspayArrayOptions}
             label="TMS PAY"
+            asterisk={false}
           />
           <Field
             name="cardschemekeytypes"
             as={CustomSelectInput}
             options={cardSchemeKeyOptions}
             label="Card Type"
+            asterisk={false}
           />
           <Field
             name="remarks"

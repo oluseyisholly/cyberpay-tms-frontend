@@ -128,7 +128,6 @@ export default function StockTable() {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage, dateRange]);
 
-
   const handleSearch = (term) => {
     setSearchTerm(term);
     setPage(0);
@@ -319,7 +318,7 @@ export default function StockTable() {
               filteredTerminal.map((Terminal, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">
-                    {index + 1 + (page) * rowsPerPage}
+                    {index + 1 + page * rowsPerPage}
                   </TableCell>
                   <TableCell align="left">{Terminal.merchantname}</TableCell>
                   <TableCell align="left">{Terminal.serialnumber}</TableCell>
@@ -401,7 +400,13 @@ export default function StockTable() {
       <CustomModal
         isModalOpen={openAddTerminal}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddTerminal onClose={handleCloseModal} profile={profile} />}
+        children={
+          <AddTerminal
+            onClose={handleCloseModal}
+            handleTableRefresh={handleGetAllTerminal}
+            profile={profile}
+          />
+        }
       />
 
       <CustomModal
@@ -411,6 +416,7 @@ export default function StockTable() {
           <AddTerminal
             editable={true}
             TerminalData={selectedTerminal}
+            handleTableRefresh={handleGetAllTerminal}
             onClose={handleCloseModal}
             profile={profile}
           />

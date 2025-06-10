@@ -54,7 +54,13 @@ const validationSchema = Yup.object().shape({
   enablepwtransfer: Yup.string(),
 });
 
-const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
+const AddTerminal = ({
+  editable = false,
+  TerminalData,
+  onClose,
+  profile,
+  handleTableRefresh,
+}) => {
   const [loading, setLoading] = useState(false);
 
   const yesOrNo = [
@@ -82,12 +88,14 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
           values
         );
         showToastSuccess(response.data.message || "Host updated successfully");
+        handleTableRefresh();
         onClose();
       } else {
         response = await instance.post(CREATETERMINAL, values);
         showToastSuccess(
           response.data.message || "Terminal created successfully"
         );
+        handleTableRefresh();
         onClose();
       }
     } catch (error) {
