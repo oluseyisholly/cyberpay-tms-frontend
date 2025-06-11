@@ -293,7 +293,7 @@ export default function VirtualAccountTable() {
               </TableRow>
             ) : (
               filteredVirtualAccounts.map((VirtualAccount, index) => (
-                <TableRow key={index}>
+                <TableRow key={VirtualAccount.id}>
                   <TableCell align="left">
                     {index + 1 + page * rowsPerPage}
                   </TableCell>

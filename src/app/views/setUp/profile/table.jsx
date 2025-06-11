@@ -460,7 +460,7 @@ export default function ProfileTable() {
         children={
           <AddProfile
             onClose={handleCloseModal}
-            handleTableRefresh={handleTableRefresh}
+            handleTableRefresh={handleRefresh}
             options={options}
           />
         }
@@ -473,7 +473,7 @@ export default function ProfileTable() {
           <AddProfile
             editable={true}
             ProfileData={selectedProfile}
-            handleTableRefresh={handleTableRefresh}
+            handleTableRefresh={handleRefresh}
             onClose={handleCloseModal}
             options={options}
           />
@@ -486,7 +486,7 @@ export default function ProfileTable() {
       >
         <DialogTitle id="confirm-delete-dialog">Confirm Delete</DialogTitle>
         <DialogContent>
-          Are you sure you want to delete this host?
+          Are you sure you want to delete this Profile?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirmDelete(false)} color="primary">

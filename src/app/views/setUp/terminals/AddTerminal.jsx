@@ -44,38 +44,23 @@ const validationSchema = Yup.object().shape({
   email: Yup.string().required("required"),
   country: Yup.string().required("required"),
   countrycode: Yup.string().required("required"),
-  ptsp: Yup.string().required("required"),
   lga: Yup.string().required("required"),
   appname: Yup.string().required("required"),
   dialogheading: Yup.string().required("required"),
   changepin: Yup.string().required("required"),
-  simserial: Yup.string().required("required"),
-  simnumber: Yup.string().required("required"),
-  sanefnumber: Yup.string().required("required"),
-  hostswitchamount: Yup.string().required("required"),
-  msc: Yup.string(),
-  mcc: Yup.string(),
-  iswtid: Yup.string(),
-  iswmid: Yup.string(),
-  bills: Yup.string(),
-  percentagerule: Yup.string(),
-  tmsfeerule: Yup.string(),
-  superagentfeerule: Yup.string(),
   wtsupersuper: Yup.string(),
-  wdcapped: Yup.string(),
-  wdsharesa: Yup.string(),
   wdsharess: Yup.string(),
-  tmstransferrule: Yup.string(),
-  superagenttransferrule: Yup.string(),
-  cttms: Yup.string(),
-  ctsuperagent: Yup.string(),
-  ctsupersuperagent: Yup.string(),
-  integrationkey: Yup.string().required("required"),
   enableqrcode: Yup.string(),
   enablepwtransfer: Yup.string(),
 });
 
-const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
+const AddTerminal = ({
+  editable = false,
+  TerminalData,
+  onClose,
+  profile,
+  handleTableRefresh,
+}) => {
   const [loading, setLoading] = useState(false);
 
   const yesOrNo = [
@@ -103,12 +88,14 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
           values
         );
         showToastSuccess(response.data.message || "Host updated successfully");
+        handleTableRefresh();
         onClose();
       } else {
         response = await instance.post(CREATETERMINAL, values);
         showToastSuccess(
           response.data.message || "Terminal created successfully"
         );
+        handleTableRefresh();
         onClose();
       }
     } catch (error) {
@@ -126,6 +113,7 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
       mid: "",
       serialnumber: "",
       profileid: "",
+      percentagerule: "",
       profilename: "",
       maxamount: "",
       merchantname: "",
@@ -192,7 +180,6 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
         email: TerminalData.email,
         country: TerminalData.country,
         countrycode: TerminalData.countrycode,
-        ptsp: TerminalData.ptsp,
         lga: TerminalData.lga,
         appname: TerminalData.appname,
         dialogheading: TerminalData.dialogheading,
@@ -200,34 +187,14 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
         terminalmanufacturer: TerminalData.terminalmanufacturer,
         initapplicationversion: TerminalData.initapplicationversion,
         changepin: TerminalData.changepin,
-        simserial: TerminalData.simserial,
-        simnumber: TerminalData.simnumber,
         sanefnumber: TerminalData.sanefnumber,
-        hostswitchamount: TerminalData.hostswitchamount,
-        msc: TerminalData.msc,
-        mcc: TerminalData.mcc,
-        iswtid: TerminalData.iswtid,
-        iswmid: TerminalData.iswmid,
-        bills: TerminalData.bills,
-        percentagerule: TerminalData.percentagerule,
-        tmsfeerule: TerminalData.tmsfeerule,
-        superagentfeerule: TerminalData.superagentfeerule,
         wtsupersuper: TerminalData.wtsupersuper,
-        wdcapped: TerminalData.wdcapped,
-        wdsharesa: TerminalData.wdsharesa,
         wdsharess: TerminalData.wdsharess,
-        tmstransferrule: TerminalData.tmstransferrule,
-        superagenttransferrule: TerminalData.superagenttransferrule,
-        cttms: TerminalData.cttms,
-        ctsuperagent: TerminalData.ctsuperagent,
-        ctsupersuperagent: TerminalData.ctsupersuperagent,
-        integrationkey: TerminalData.integrationkey,
         enableqrcode: TerminalData.enableqrcode,
         enablepwtransfer: TerminalData.enablepwtransfer,
       });
     }
   }, [editable, TerminalData]);
-
 
   useEffect(() => {
     if (!formik.values.profileid) return;
@@ -334,12 +301,6 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
             label="Super Agent"
           /> */}
           <Field
-            name="integrationkey"
-            type="text"
-            as={CustomFormInput}
-            label="Integration Key"
-          />
-          <Field
             name="country"
             type="text"
             as={CustomFormInput}
@@ -351,7 +312,6 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
             as={CustomFormInput}
             label="Country Code"
           />
-          <Field name="ptsp" type="text" as={CustomFormInput} label="PTSP" />
           <Field name="lga" type="text" as={CustomFormInput} label="LGA" />
           <Field
             name="appname"
@@ -365,125 +325,33 @@ const AddTerminal = ({ editable = false, TerminalData, onClose, profile }) => {
             as={CustomFormInput}
             label="Dialog Heading"
           />
-
-          <Field
-            name="simserial"
-            type="text"
-            as={CustomFormInput}
-            label="Sim Serial"
-          />
-          <Field
-            name="simnumber"
-            type="text"
-            as={CustomFormInput}
-            label="Sim Number"
-          />
-          <Field
-            name="sanefnumber"
-            type="text"
-            as={CustomFormInput}
-            label="Sanef Number"
-          />
-          <Field
-            name="hostswitchamount"
-            type="text"
-            as={CustomFormInput}
-            label="Host switch Amout"
-          />
-          <Field name="msc" type="text" as={CustomFormInput} label="Msc" />
-          <Field name="mcc" type="text" as={CustomFormInput} label="Mcc" />
-          <Field
-            name="iswtid"
-            type="text"
-            as={CustomFormInput}
-            label="ISW TID"
-          />
-          <Field
-            name="iswmid"
-            type="text"
-            as={CustomFormInput}
-            label="ISW MID"
-          />
-          <Field name="bills" type="text" as={CustomFormInput} label="Bills" />
-          <Field
-            name="percentagerule"
-            type="text"
-            as={CustomFormInput}
-            label="Percentage Rule"
-          />
-          <Field
-            name="tmsfeerule"
-            type="text"
-            as={CustomFormInput}
-            label="TMS Rule"
-          />
-          <Field
-            name="superagentfeerule"
-            type="text"
-            as={CustomFormInput}
-            label="Super Agent Rule"
-          />
           <Field
             name="wtsupersuper"
             type="text"
             as={CustomFormInput}
             label="Merchant Name"
           />
-          <Field
-            name="wdcapped"
-            type="text"
-            as={CustomFormInput}
-            label="WD Capped"
-          />
-          <Field
-            name="wdsharesa"
-            type="text"
-            as={CustomFormInput}
-            label="WD Share"
-          />
+
           <Field
             name="wdsharess"
             type="text"
             as={CustomFormInput}
             label="WD Shares"
           />
-          <Field
-            name="tmstransferrule"
-            type="text"
-            as={CustomFormInput}
-            label="TMS Transfer Rule"
-          />
-          <Field
-            name="superagenttransferrule"
-            type="text"
-            as={CustomFormInput}
-            label="Super Agent Transfer Rule"
-          />
-          <Field name="cttms" type="text" as={CustomFormInput} label="CT TMS" />
-          <Field
-            name="ctsuperagent"
-            type="text"
-            as={CustomFormInput}
-            label="CT Super Agent"
-          />
 
-          <Field
-            name="ctsupersuperagent"
-            type="text"
-            as={CustomFormInput}
-            label="CT Super Super Agent"
-          />
           <Field
             name="enableqrcode"
             type="text"
-            as={CustomFormInput}
             label="Enable QR Code"
+            as={CustomSelectInput}
+            options={yesOrNoOptions}
           />
           <Field
             name="enablepwtransfer"
             type="text"
-            as={CustomFormInput}
             label="Enable Transfer"
+            as={CustomSelectInput}
+            options={yesOrNoOptions}
           />
         </StyledFormBody>
         <StyledButtonWrapper>

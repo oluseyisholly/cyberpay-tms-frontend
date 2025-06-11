@@ -117,13 +117,17 @@ export const anchorOrigin = {
 };
 
 export function extractErrorValues(errors) {
-  let extractedValues = "";
+  try {
+    let extractedValues = "";
 
-  errors.forEach((error, index) => {
-    extractedValues = extractedValues + `${index ? "; " : ""} ${error}`;
-  });
+    errors.forEach((error, index) => {
+      extractedValues = extractedValues + `${index ? "; " : ""} ${error}`;
+    });
 
-  return extractedValues;
+    return extractedValues;
+  } catch (error) {
+    return "";
+  }
 }
 
 export const mapOptions = (data, labelField, valueField = null) =>
@@ -138,7 +142,10 @@ export function errorResolver(error) {
     error?.response?.data?.statusCode == 400 &&
     error?.response?.data?.validationErrors
   )
-    return extractErrorValues(error?.response?.data?.validationErrors);
+    return (
+      extractErrorValues(error?.response?.data?.validationErrors) ||
+      error?.response?.data?.validationErrors
+    );
 
   if (error?.response?.data?.message) return error?.response?.data?.message;
 
@@ -185,10 +192,8 @@ export const downloadFile = async (url, filename) => {
     // Clean up
     document.body.removeChild(link);
     URL.revokeObjectURL(objectURL);
-
   } catch (error) {
     console.error("File download error:", error);
     showToastError("Failed to download file");
-   
-  }  
+  }
 };

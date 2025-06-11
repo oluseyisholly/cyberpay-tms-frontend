@@ -14,6 +14,7 @@ import {
 import { CREATEVIRTUALACCT, EDITVIRTUALACCT } from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
 import CustomSelectInput from "app/components/CustomSelectInput";
+import { errorResolver } from "app/utils/utils";
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
   gap: "10px",
@@ -27,19 +28,16 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 const banks = [
   {
-    name: "fcmb",
+    name: "FCMB",
   },
   {
-    name: "zenith",
+    name: "ZENITH",
+  },
+  {
+    name: "CHASE_MFB",
   },
 ];
 const validationSchema = Yup.object().shape({
-  preferredName: Yup.string().required(" required"),
-  merchantid: Yup.string().required(" required"),
-  firstName: Yup.string().required(" required"),
-  lastName: Yup.string().required(" required"),
-  email: Yup.string().required(" required"),
-  phone: Yup.string().required(" required"),
   tid: Yup.string().required(" required"),
   bank: Yup.string()
     .required("Bank is required")
@@ -69,7 +67,6 @@ const AddVirtualAccount = ({
     try {
       const instance = apiCall({ useFormData: false });
 
-      console.log(values);
 
       let response;
       const Editpayloads = {
@@ -77,7 +74,6 @@ const AddVirtualAccount = ({
         bank: values.bank,
       };
 
-      console.log(Editpayloads);
       if (editable) {
         response = await instance.patch(
           `${EDITVIRTUALACCT}${VirtualData.account}`,
@@ -93,11 +89,12 @@ const AddVirtualAccount = ({
         showToastSuccess(
           response.data.message || "Virtual Account created successfully"
         );
+        handleGetAllVirtualAccount();
+
         onClose();
       }
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Operation failed";
-      showToastError(errorMessage);
+      showToastError(errorResolver(error));
     } finally {
       setLoading(false);
       setSubmitting(false);
@@ -147,22 +144,32 @@ const AddVirtualAccount = ({
             as={CustomFormInput}
             label="Name"
             disabled={loading}
-          />
-          <Field
-            name="merchantid"
-            type="text"
-            as={CustomFormInput}
-            label="Merchant ID"
-            disabled={editable || loading}
+            asterisk={false}
           />
           {!editable && (
             <>
+              <Field
+                name="tid"
+                type="text"
+                as={CustomFormInput}
+                label="Terminal ID"
+                disabled={editable || loading}
+              />
+              <Field
+                name="bank"
+                type="text"
+                as={CustomSelectInput}
+                label="Bank Name"
+                options={bankOptions}
+                disabled={editable || loading}
+              />
               <Field
                 name="firstName"
                 type="text"
                 as={CustomFormInput}
                 label="First Name"
                 disabled={editable || loading}
+                asterisk={false}
               />
               <Field
                 name="lastName"
@@ -170,6 +177,7 @@ const AddVirtualAccount = ({
                 as={CustomFormInput}
                 label="Last Name"
                 disabled={editable || loading}
+                asterisk={false}
               />
               <Field
                 name="email"
@@ -177,6 +185,7 @@ const AddVirtualAccount = ({
                 as={CustomFormInput}
                 label="Email"
                 disabled={editable || loading}
+                asterisk={false}
               />
               <Field
                 name="phone"
@@ -184,31 +193,17 @@ const AddVirtualAccount = ({
                 as={CustomFormInput}
                 label="Phone"
                 disabled={editable || loading}
+                asterisk={false}
               />
             </>
           )}
 
-          <Field
-            name="tid"
-            type="text"
-            as={CustomFormInput}
-            label="Terminal ID"
-            disabled={editable || loading}
-          />
           <Field
             name="collectionAccount"
             type="text"
             as={CustomFormInput}
             asterisk={false}
             label="Collection Account"
-            disabled={editable || loading}
-          />
-          <Field
-            name="bank"
-            type="text"
-            as={CustomSelectInput}
-            label="Bank Name"
-            options={bankOptions}
             disabled={editable || loading}
           />
         </StyledFormBody>
