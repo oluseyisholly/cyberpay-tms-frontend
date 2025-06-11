@@ -1,6 +1,6 @@
 import { MenuItem } from "@mui/material";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { differenceInSeconds } from "date-fns";
+import { differenceInSeconds, format } from "date-fns";
 import { useSnackbar } from "notistack";
 
 export const convertHexToRGB = (hex) => {
@@ -197,3 +197,7 @@ export const downloadFile = async (url, filename) => {
     showToastError("Failed to download file");
   }
 };
+
+export function formatDateTime(date) {
+  return format(new Date(date), "yyyy-MM-dd hh:mm:ss a");
+}
