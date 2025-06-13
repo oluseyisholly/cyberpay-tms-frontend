@@ -148,7 +148,7 @@ const Layout1Topbar = () => {
                 <Avatar src={FullName?.avatar || "/default-avatar.png"} sx={{ cursor: "pointer" }} />
               </UserMenu>
             }>
-            <StyledItem>
+            {/* <StyledItem>
               <Link to="/">
                 <Home />
                 <Span>Home</Span>
@@ -165,7 +165,7 @@ const Layout1Topbar = () => {
             <StyledItem>
               <Settings />
               <Span>Settings</Span>
-            </StyledItem>
+            </StyledItem> */}
 
             <StyledItem onClick={logout}>
               <PowerSettingsNew />
