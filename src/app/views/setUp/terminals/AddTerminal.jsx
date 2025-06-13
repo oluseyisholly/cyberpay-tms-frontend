@@ -29,8 +29,12 @@ const StyledButtonWrapper = styled("div")(() => ({
 
 const validationSchema = Yup.object().shape({
   merchantpin: Yup.string().required(" required"),
-  tid: Yup.string().required(" required").length(8, 'Terminal Id must be exactly 8 characters'),
-  mid: Yup.string().required("required").length(15, 'Merchant Id must be exactly 15 characters'),
+  tid: Yup.string()
+    .required(" required")
+    .length(8, "Terminal Id must be exactly 8 characters"),
+  mid: Yup.string()
+    .required("required")
+    .length(15, "Merchant Id must be exactly 15 characters"),
   serialnumber: Yup.string().required("required"),
   profileid: Yup.string().required(" required"),
   profilename: Yup.string().required(" required"),
@@ -82,7 +86,7 @@ const AddTerminal = ({
   const yesOrNoOptions = mapOptions(yesOrNo, "name", "value");
   const countryOptions = mapOptions(country, "name", "abbv");
 
-  const handleSubmit = async (values, { setSubmitting }) => {
+  const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
@@ -103,6 +107,8 @@ const AddTerminal = ({
         handleTableRefresh();
         onClose();
       }
+
+      resetForm();
     } catch (error) {
       showToastError(errorResolver(error));
     } finally {
@@ -236,7 +242,6 @@ const AddTerminal = ({
             type="text"
             as={CustomFormInput}
             label="Serial Number"
-            disabled={editable}
           />
           <Field
             name="profileid"
