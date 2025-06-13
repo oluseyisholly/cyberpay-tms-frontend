@@ -14,7 +14,7 @@ import { CREATETERMINAL, EDITTERMINAL } from "app/auth/Constants";
 import { useEffect } from "react";
 import { LoadingButton } from "@mui/lab";
 import CustomSelectInput from "app/components/CustomSelectInput";
-import { mapOptions } from "app/utils/utils";
+import { errorResolver, mapOptions } from "app/utils/utils";
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
   gap: "7px",
@@ -29,27 +29,23 @@ const StyledButtonWrapper = styled("div")(() => ({
 
 const validationSchema = Yup.object().shape({
   merchantpin: Yup.string().required(" required"),
-  tid: Yup.string().required(" required"),
-  mid: Yup.string().required("required"),
+  tid: Yup.string().required(" required").length(8, 'Terminal Id must be exactly 8 characters'),
+  mid: Yup.string().required("required").length(15, 'Merchant Id must be exactly 15 characters'),
   serialnumber: Yup.string().required("required"),
   profileid: Yup.string().required(" required"),
   profilename: Yup.string().required(" required"),
-  maxamount: Yup.string().required(" required"),
   merchantname: Yup.string().required("required"),
   merchantaddress: Yup.string().required("required"),
   adminpin: Yup.string().required("required"),
   ownerusername: Yup.string().required("required"),
   contactname: Yup.string().required("required"),
   contactphone: Yup.string().required("required"),
-  email: Yup.string().required("required"),
+  email: Yup.string().email("invalid email address").required("required"),
   country: Yup.string().required("required"),
   countrycode: Yup.string().required("required"),
-  lga: Yup.string().required("required"),
-  appname: Yup.string().required("required"),
   dialogheading: Yup.string().required("required"),
   changepin: Yup.string().required("required"),
   wtsupersuper: Yup.string(),
-  wdsharess: Yup.string(),
   enableqrcode: Yup.string(),
   enablepwtransfer: Yup.string(),
 });
@@ -74,8 +70,17 @@ const AddTerminal = ({
     },
   ];
 
+  const country = [
+    {
+      code: "566",
+      abbv: "NG",
+      name: "Nigeria",
+    },
+  ];
+
   const profileOptions = mapOptions(profile, "name", "id");
   const yesOrNoOptions = mapOptions(yesOrNo, "name", "value");
+  const countryOptions = mapOptions(country, "name", "abbv");
 
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true);
@@ -99,8 +104,7 @@ const AddTerminal = ({
         onClose();
       }
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Operation failed";
-      showToastError(errorMessage);
+      showToastError(errorResolver(error));
     } finally {
       setLoading(false);
       setSubmitting(false);
@@ -155,12 +159,13 @@ const AddTerminal = ({
       ctsuperagent: "",
       ctsupersuperagent: "",
       integrationkey: "",
-      enableqrcode: "",
-      enablepwtransfer: "",
+      enableqrcode: "true",
+      enablepwtransfer: "true",
     },
     onSubmit: handleSubmit,
     validationSchema,
   });
+
   useEffect(() => {
     if (editable && TerminalData) {
       formik.setValues({
@@ -170,7 +175,6 @@ const AddTerminal = ({
         serialnumber: TerminalData.serialnumber,
         profileid: TerminalData.profileid,
         profilename: TerminalData.profilename,
-        maxamount: TerminalData.maxamount,
         merchantname: TerminalData.merchantname,
         merchantaddress: TerminalData.merchantaddress,
         adminpin: TerminalData.adminpin,
@@ -180,8 +184,6 @@ const AddTerminal = ({
         email: TerminalData.email,
         country: TerminalData.country,
         countrycode: TerminalData.countrycode,
-        lga: TerminalData.lga,
-        appname: TerminalData.appname,
         dialogheading: TerminalData.dialogheading,
         terminalmodel: TerminalData.terminalmodel,
         terminalmanufacturer: TerminalData.terminalmanufacturer,
@@ -189,7 +191,6 @@ const AddTerminal = ({
         changepin: TerminalData.changepin,
         sanefnumber: TerminalData.sanefnumber,
         wtsupersuper: TerminalData.wtsupersuper,
-        wdsharess: TerminalData.wdsharess,
         enableqrcode: TerminalData.enableqrcode,
         enablepwtransfer: TerminalData.enablepwtransfer,
       });
@@ -201,6 +202,12 @@ const AddTerminal = ({
     const result = profile.find((item) => item?.id == formik.values?.profileid);
     formik.setFieldValue("profilename", result?.name);
   }, [formik.values.profileid]);
+
+  useEffect(() => {
+    if (!formik.values.country) return;
+    const result = country.find((item) => item?.abbv == formik.values?.country);
+    formik.setFieldValue("countrycode", result?.code);
+  }, [formik.values.country]);
   return (
     <>
       <StyledModalHeader>
@@ -238,18 +245,14 @@ const AddTerminal = ({
             label="Profile Name"
             options={profileOptions}
           />
-          <Field
-            name="maxamount"
-            type="text"
-            as={CustomFormInput}
-            label="Max. Amount"
-          />
+
           <Field
             name="merchantname"
             type="text"
             as={CustomFormInput}
             label="Merchant Name"
           />
+
           <Field
             name="merchantaddress"
             type="text"
@@ -303,40 +306,16 @@ const AddTerminal = ({
           <Field
             name="country"
             type="text"
-            as={CustomFormInput}
             label="Country"
+            as={CustomSelectInput}
+            options={countryOptions}
           />
-          <Field
-            name="countrycode"
-            type="text"
-            as={CustomFormInput}
-            label="Country Code"
-          />
-          <Field name="lga" type="text" as={CustomFormInput} label="LGA" />
-          <Field
-            name="appname"
-            type="text"
-            as={CustomFormInput}
-            label="App Name"
-          />
+
           <Field
             name="dialogheading"
             type="text"
             as={CustomFormInput}
             label="Dialog Heading"
-          />
-          <Field
-            name="wtsupersuper"
-            type="text"
-            as={CustomFormInput}
-            label="Merchant Name"
-          />
-
-          <Field
-            name="wdsharess"
-            type="text"
-            as={CustomFormInput}
-            label="WD Shares"
           />
 
           <Field
