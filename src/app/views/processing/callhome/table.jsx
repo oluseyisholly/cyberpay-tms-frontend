@@ -18,13 +18,19 @@ import {
   StyledTableSection1,
 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETMERCHANTTERMINALSTATE, GETMERCHANTTERMINALSTATEREPORT, GETTERMINALSTATE, GETTERMINALSTATEREPORT } from "app/auth/Constants";
+import {
+  GETMERCHANTTERMINALSTATE,
+  GETMERCHANTTERMINALSTATEREPORT,
+  GETTERMINALSTATE,
+  GETTERMINALSTATEREPORT,
+} from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { authRoles } from "app/auth/authRoles";
 import useAuth from "app/hooks/useAuth";
+import { formatDateTime } from "app/utils/utils";
 
 export default function CallHomeTable() {
-  const {role} = useAuth();
+  const { role } = useAuth();
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
 
@@ -40,9 +46,10 @@ export default function CallHomeTable() {
     setLoading(true); // Start loading
     const instance = apiCall2({ useFormData: false });
     try {
-      const endpoint = authRoles.merchantRole === role
-                                ? GETMERCHANTTERMINALSTATE
-                                : GETTERMINALSTATE
+      const endpoint =
+        authRoles.merchantRole === role
+          ? GETMERCHANTTERMINALSTATE
+          : GETTERMINALSTATE;
 
       const response = await instance.get(endpoint);
       setCallHome(response.data.data);
@@ -68,10 +75,10 @@ export default function CallHomeTable() {
     const instance = apiCall2({ useFormData: false });
 
     try {
-
-      const endpoint = authRoles.merchantRole === role
-                                ? GETMERCHANTTERMINALSTATE
-                                : GETTERMINALSTATE// Use the same instance you used to fetch transactions
+      const endpoint =
+        authRoles.merchantRole === role
+          ? GETMERCHANTTERMINALSTATE
+          : GETTERMINALSTATE; // Use the same instance you used to fetch transactions
 
       const response = await instance.get(endpoint, {
         params: dateRange
@@ -93,10 +100,8 @@ export default function CallHomeTable() {
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
 
-      
-
-      setCallHome( response.data.data);
-      setFilteredCallHome( response.data.data);
+      setCallHome(response.data.data);
+      setFilteredCallHome(response.data.data);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
       const errorMessage =
@@ -131,11 +136,12 @@ export default function CallHomeTable() {
   };
   const HandleDownloadCSV = async () => {
     const instance = apiCall2({ useFormData: false });
-     // Use the same instance you used to fetch transactions
+    // Use the same instance you used to fetch transactions
 
-     const endpoint = authRoles.merchantRole === role
-     ? GETMERCHANTTERMINALSTATEREPORT
-     : GETTERMINALSTATEREPORT
+    const endpoint =
+      authRoles.merchantRole === role
+        ? GETMERCHANTTERMINALSTATEREPORT
+        : GETTERMINALSTATEREPORT;
 
     try {
       const response = await instance.get(endpoint, {
@@ -245,9 +251,9 @@ export default function CallHomeTable() {
                   <TableCell align="left">
                     {callhome.last_transaction_attempt_time}
                   </TableCell>
-                  <TableCell align="left">{callhome.date}</TableCell>
-
-          
+                  <TableCell align="left">
+                    {formatDateTime(callhome.date)}
+                  </TableCell>
                 </TableRow>
               ))
             )}

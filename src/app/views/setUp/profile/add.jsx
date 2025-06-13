@@ -77,7 +77,7 @@ const AddProfile = ({
   const tmspayArrayOptions = mapOptions(tmspayArray, "name", "id");
   const cardSchemeKeyOptions = mapOptions(cardSchemeKeyTypes, "name", "id");
 
-  const handleSubmit = async (values, { setSubmitting }) => {
+  const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
@@ -101,6 +101,8 @@ const AddProfile = ({
         onClose();
         handleTableRefresh();
       }
+
+      resetForm();
     } catch (error) {
       showToastError(errorResolver(error));
     } finally {
