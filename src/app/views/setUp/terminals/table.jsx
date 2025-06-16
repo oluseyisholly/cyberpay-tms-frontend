@@ -43,6 +43,9 @@ import View from "./view";
 import { Visibility } from "@mui/icons-material";
 import { verifyData } from "app/utils/constant";
 import { downloadFile } from "app/utils/utils";
+import { useCallback } from "react";
+import debounce from 'lodash.debounce';
+
 
 export default function StockTable() {
   const [openAddTerminal, setOpenAddTerminal] = useState(false);
@@ -133,6 +136,9 @@ export default function StockTable() {
     setPage(0);
     handleAllFilter(rowsPerPage, term, dateRange);
   };
+
+  const debouncedSearch = useCallback(debounce(handleSearch, 500), []);
+
 
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
@@ -261,7 +267,7 @@ export default function StockTable() {
         <CustomSearchInput
           maxWidth={"300px"}
           handleOnChange={(e) => {
-            handleSearch(e.target.value);
+            debouncedSearch(e.target.value);
           }}
         />
         <StyledButtonWrapper>

@@ -272,7 +272,6 @@ export default function ProfileTable() {
     dateRange,
     page = 0
   ) => {
-    if (!dateRange) return;
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
