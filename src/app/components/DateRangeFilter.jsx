@@ -20,7 +20,7 @@ const DateRangeFilter = ({
   options,
   label,
   value,
-  maxWidth,
+  maxWidth = '280px',
   ...props
 }) => {
   const onDateChange = (dates, dateStrings) => {

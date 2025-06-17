@@ -20,6 +20,13 @@ const StyledFormBody = styled("div")(() => ({
   marginBlock: "10px",
 }));
 
+const StyledMenu = styled("menu")(() => ({
+  paddingInlineStart: "0px",
+  color: "red",
+  marginBlock: "1px",
+  fontSize: "13px",
+}));
+
 const StyledButtonWrapper = styled("div")(() => ({
   display: "flex",
   justifyContent: "end",
@@ -27,12 +34,10 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 
 const validationSchema = Yup.object().shape({
-  version: Yup.string().required(" required"),
-  description: Yup.string().required(" required"),
-  bankcode: Yup.string().required("required"),
+  description: Yup.string(),
   bankname: Yup.string().required("required"),
   isreceipt: Yup.string().required("required"),
-  remarks: Yup.string().required("required"),
+  remarks: Yup.string(),
   logo: Yup.mixed().required("required"),
 });
 
@@ -47,7 +52,6 @@ const AddLogo = ({ onClose, allbanks, handleGetAllLogo }) => {
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true);
     const formData = new FormData();
-    formData.append("version", values.version);
     formData.append("description", values.description);
     formData.append("bankname", values.bankname);
     formData.append("bankcode", values.bankcode);
@@ -71,11 +75,10 @@ const AddLogo = ({ onClose, allbanks, handleGetAllLogo }) => {
 
   const formik = useFormik({
     initialValues: {
-      version: "",
       description: "",
       bankname: "",
       bankcode: "",
-      isreceipt: "",
+      isreceipt: "true",
       remarks: "",
       logo: null,
     },
@@ -111,38 +114,12 @@ const AddLogo = ({ onClose, allbanks, handleGetAllLogo }) => {
       <FormikProvider value={formik}>
         <StyledFormBody>
           <Field
-            name="version"
-            type="text"
-            as={CustomFormInput}
-            label="Version"
-          />
-          <Field
             name="bankname"
             type="text"
             as={CustomSelectInput}
             label="Bank"
             options={bankOptions}
             onChange={handleBankChange}
-          />
-          <Field
-            name="bankcode"
-            type="text"
-            as={CustomFormInput}
-            label="Bank Code"
-            disabled={true}
-            readOnly
-          />
-          <Field
-            name="description"
-            type="text"
-            as={CustomFormInput}
-            label="Description"
-          />
-          <Field
-            name="remarks"
-            type="text"
-            as={CustomFormInput}
-            label="Remarks"
           />
           <Field
             name="isreceipt"
@@ -155,6 +132,21 @@ const AddLogo = ({ onClose, allbanks, handleGetAllLogo }) => {
               </MenuItem>
             ))}
           />
+          <Field
+            name="description"
+            type="text"
+            as={CustomFormInput}
+            label="Description"
+            asterisk={false}
+          />
+          <Field
+            name="remarks"
+            type="text"
+            as={CustomFormInput}
+            label="Remarks"
+            asterisk={false}
+          />
+
           <label htmlFor="logo">Logo</label>
           <input
             id="logo"
@@ -163,6 +155,12 @@ const AddLogo = ({ onClose, allbanks, handleGetAllLogo }) => {
             onChange={handleFileChange}
             accept="image/*"
           />
+          {formik.errors.logo && (
+            <StyledMenu>
+              <span>&#42;</span>
+              {formik.errors.logo}
+            </StyledMenu>
+          )}
         </StyledFormBody>
         <StyledButtonWrapper>
           <LoadingButton

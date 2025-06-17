@@ -36,9 +36,13 @@ const StyledButtonWrapper = styled("div")(() => ({
 const validationSchema = Yup.object().shape({
   fullname: Yup.string().required("Full Name is required"),
   username: Yup.string().required("User Name is required"),
-  email: Yup.string().required("Email is required"),
+  email: Yup.string()
+    .email("invalid email address")
+    .required("Email is required"),
   businessname: Yup.string().required("Business Name is required"),
-  merchantid: Yup.string().required("Merchant ID is required"),
+  merchantid: Yup.string()
+    .required("Merchant ID is required")
+    .length(15, "Merchant Id must be exactly 15 characters"),
 });
 
 const AddMerchant = ({

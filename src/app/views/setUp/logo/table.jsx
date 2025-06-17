@@ -245,7 +245,6 @@ export default function UpgradeTable() {
                   <TableCell align="left">
                     {logo.isreceipt ? "Yes" : "No"}
                   </TableCell>
-                  <TableCell align="left">{logo.version}</TableCell>
                   <TableCell align="left">
                     <IconButton
                       onClick={() =>
