@@ -26,13 +26,20 @@ const StyledButtonWrapper = styled("div")(() => ({
   marginBlock: "30px",
 }));
 
+const StyledMenu = styled("menu")(() => ({
+  paddingInlineStart: "0px",
+  color: "red",
+  marginBlock: "1px",
+  fontSize: "13px",
+}));
+
 const validationSchema = Yup.object().shape({
   version: Yup.string().required(" required"),
-  description: Yup.string().required(" required"),
+  description: Yup.string(),
   brand: Yup.string().required("required"),
   model: Yup.string().required("required"),
   fix: Yup.string().required("required"),
-  remarks: Yup.string().required(""),
+  remarks: Yup.string(),
   upload: Yup.mixed().required("required"),
   terminals: Yup.string().required("required"),
 });
@@ -147,12 +154,7 @@ const AddUpgrade = ({ onClose, handleGetAllUpgrade }) => {
             as={CustomFormInput}
             label="Version"
           />
-          <Field
-            name="description"
-            type="text"
-            as={CustomFormInput}
-            label="Description"
-          />
+
           <Field
             name="brand"
             type="text"
@@ -168,13 +170,27 @@ const AddUpgrade = ({ onClose, handleGetAllUpgrade }) => {
             options={modelOptions}
           />
           <Field name="fix" type="text" as={CustomFormInput} label="Fix" />
+
+          <Field
+            name="terminals"
+            type="text"
+            as={CustomFormInput}
+            label="Terminals"
+          />
           <Field
             name="remarks"
             type="text"
             as={CustomFormInput}
             label="Remarks"
+            asterisk={false}
           />
-
+          <Field
+            name="description"
+            type="text"
+            as={CustomFormInput}
+            label="Description"
+            asterisk={false}
+          />
           <label htmlFor="upload">upload</label>
           <input
             id="upload"
@@ -183,12 +199,12 @@ const AddUpgrade = ({ onClose, handleGetAllUpgrade }) => {
             onChange={handleFileChange}
             accept=".apk,.aab,.sh,.deb,.rpm"
           />
-          <Field
-            name="terminals"
-            type="text"
-            as={CustomFormInput}
-            label="Terminals"
-          />
+           {formik.errors.upload && (
+            <StyledMenu>
+              <span>&#42;</span>
+              {formik.errors.upload}
+            </StyledMenu>
+          )}
         </StyledFormBody>
         <StyledButtonWrapper>
           <LoadingButton

@@ -221,6 +221,7 @@ const AddBroadCast = ({
               type="text"
               as={CustomFormInput}
               label="Remarks"
+              asterisk={false}
             />
           </StyledFormBody>
           <StyledButtonWrapper>
