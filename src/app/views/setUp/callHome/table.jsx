@@ -195,9 +195,9 @@ export default function CallHomeTable() {
               <TableCell align="left">Available</TableCell>
               <TableCell align="left">Added By</TableCell>
               <TableCell align="left">Date Created</TableCell>
-              <TableCell align="left">Name Created</TableCell>
+              {/* <TableCell align="left">Name Created</TableCell>
               <TableCell align="left">Date Modified</TableCell>
-              <TableCell align="left">Name Modified</TableCell>
+              <TableCell align="left">Name Modified</TableCell> */}
 
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -232,9 +232,9 @@ export default function CallHomeTable() {
                   <TableCell align="left">{callhome.ifavailable}</TableCell>
                   <TableCell align="left">{callhome.addedby}</TableCell>
                   <TableCell align="left">{callhome.datecreated}</TableCell>
-                  <TableCell align="left">{callhome.namecreated}</TableCell>
+                  {/* <TableCell align="left">{callhome.namecreated}</TableCell>
                   <TableCell align="left">{callhome.datemodified}</TableCell>
-                  <TableCell align="left">{callhome.namemodified}</TableCell>
+                  <TableCell align="left">{callhome.namemodified}</TableCell> */}
                   <TableCell
                     sx={{
                       display: "flex",

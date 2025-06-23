@@ -14,10 +14,23 @@ import {
 import { LoadingButton } from "@mui/lab";
 import * as Yup from "yup";
 import useAuth from "app/hooks/useAuth";
-import { showToastError } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import OtpInput from "react-otp-input";
 import Logo from "app/components/Logo";
-import { OtpInputInner } from "../styles";
+import {
+  Anchor,
+  AnchorWrapper,
+  OtpInputInner,
+  OtpSpan,
+  TimerWrapper,
+} from "../styles";
+import apiCall from "app/utils/apiCall";
+import { errorResolver, formatTime } from "app/utils/utils";
+import { RESENMERCHANTDOTP } from "app/auth/Constants";
+import { useCountDownTimer } from "./countDownTimerHook";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -31,8 +44,6 @@ const ContentBox = styled("div")(() => ({
   position: "relative",
   background: "rgba(0, 0, 0, 0.01)",
 }));
-
-
 
 const StyledRoot = styled("div")(() => ({
   display: "flex",
@@ -84,6 +95,9 @@ export default function JwtLogin() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
+  const { timeLeft, setTimeLeft } = useCountDownTimer();
+
+  const numInputs = 4;
 
   const [otp, setOtp] = useState("");
   const username = searchParams.get("username");
@@ -110,22 +124,36 @@ export default function JwtLogin() {
   };
 
   const handleFormSubmit = async () => {
-    setLoading(true);
     try {
+      if (otp?.length !== numInputs) return showToastError("incomplete OTP");
+      setLoading(true);
+
       const response = await verifyMerchantLogin(username, otp);
 
       if (response.success) {
         // const role = sessionStorage.getItem("userRole");
 
-          navigate("/merchant-dashboard");
+        navigate("/merchant-dashboard");
       } else {
         showToastError(response.success);
-        navigate("/merchant/login");
       }
     } catch (e) {
       showToastError(e.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const resendOpt = async () => {
+    try {
+      const instance = apiCall({ useFormData: false });
+      const response = await instance.post(`${RESENMERCHANTDOTP}`, {
+        username,
+      }); // EDITBANK should be the edit endpoint
+      showToastSuccess(response.data.message || "Otp Resent");
+      setTimeLeft(120);
+    } catch (error) {
+      showToastError(errorResolver(error));
     }
   };
 
@@ -150,9 +178,9 @@ export default function JwtLogin() {
               <h2>Enter OTP</h2>
               <OtpInput
                 value={otp}
-                numInputs={6}
+                numInputs={numInputs}
                 onChange={(otp) => setOtp(otp)}
-                renderSeparator={<span>-</span>}
+                renderSeparator={<OtpSpan />}
                 renderInput={(props) => (
                   <OtpInputInner
                     type="tel"
@@ -163,6 +191,13 @@ export default function JwtLogin() {
                   />
                 )}
               />
+              <TimerWrapper>{formatTime(timeLeft)}</TimerWrapper>
+              <AnchorWrapper>
+                Experiencing issues receiving the code?{" "}
+                <Anchor disabled={!!timeLeft} onClick={() => resendOpt()}>
+                  Resend code
+                </Anchor>
+              </AnchorWrapper>
 
               <div className="button-wrapper">
                 <LoadingButton

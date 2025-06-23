@@ -42,10 +42,9 @@ import AddTerminal from "./AddTerminal";
 import View from "./view";
 import { Visibility } from "@mui/icons-material";
 import { verifyData } from "app/utils/constant";
-import { downloadFile } from "app/utils/utils";
+import { debounceTimer, downloadFile } from "app/utils/utils";
 import { useCallback } from "react";
-import debounce from 'lodash.debounce';
-
+import debounce from "lodash.debounce";
 
 export default function StockTable() {
   const [openAddTerminal, setOpenAddTerminal] = useState(false);
@@ -137,8 +136,10 @@ export default function StockTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
-  const debouncedSearch = useCallback(debounce(handleSearch, 500), []);
-
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
 
   const handleDateRangeFilter = (range) => {
     setDateRange(range);

@@ -33,6 +33,9 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
+import { useCallback } from "react";
+import { debounce } from "lodash";
+import { debounceTimer } from "app/utils/utils";
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
 //   whiteSpace: "pre",
@@ -99,7 +102,6 @@ export default function RecieptTable() {
     dateRange,
     page = 0
   ) => {
-    if (!dateRange) return;
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
@@ -148,6 +150,8 @@ export default function RecieptTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(debounce(handleSearch, debounceTimer), []);
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -186,15 +190,15 @@ export default function RecieptTable() {
   return (
     <>
       <StyledTableSection1>
-          {/* <DateRangeFilter
+        {/* <DateRangeFilter
           maxWidth={"250px"}
           value={dateRange}
           handleChange={handleDateRangeFilter}
         /> */}
-          <CustomSearchInput
-            value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-          />
+        <CustomSearchInput
+          value={searchTerm}
+          handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
+        />
         <StyledButtonWrapper>
           <CustomButton
             color={"primary"}

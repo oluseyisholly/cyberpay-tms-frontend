@@ -6,8 +6,7 @@ import {
   TableCell,
   TableHead,
   TablePagination,
-  CircularProgress
-  
+  CircularProgress,
 } from "@mui/material";
 import dayjs from "dayjs";
 import DateRangeFilter from "app/components/DateRangeFilter";
@@ -16,9 +15,8 @@ import CustomButton from "app/components/Button";
 import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import { GETAUDITTRAIL } from "app/auth/Constants";
-import {
-  showToastError,
-} from "app/components/Toast/ToastNotification";
+import { showToastError } from "app/components/Toast/ToastNotification";
+import { formatDateTime } from "app/utils/utils";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -55,7 +53,7 @@ export default function AuditTrailsTable() {
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [loading, setLoading] = useState(false);
   const [audits, setAudits] = useState([]);
-  const [filteredAudit, setFilteredAudit] = useState([]);  
+  const [filteredAudit, setFilteredAudit] = useState([]);
   const [totalrecords, setTotalRecords] = useState(0);
 
   const getAudit = async () => {
@@ -72,11 +70,16 @@ export default function AuditTrailsTable() {
       setLoading(false); // End loading
     }
   };
-  const handleAllFilter = async (per_page, searchQuery, dateRange, page = 0) => {
-    if(!dateRange ) return
+  const handleAllFilter = async (
+    per_page,
+    searchQuery,
+    dateRange,
+    page = 0
+  ) => {
+    if (!dateRange) return;
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
-  
+
     try {
       const response = await instance.get(GETAUDITTRAIL, {
         params: {
@@ -87,15 +90,14 @@ export default function AuditTrailsTable() {
           page: page + 1, // Backend might be 1-based, hence adding 1 to the page index
         },
       });
-  
+
       const sortedAudit = response.data.data.sort(
         (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
       );
-  
+
       setAudits(sortedAudit);
       setFilteredAudit(sortedAudit);
       setTotalRecords(response.data.pageInfo.total);
-  
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to get all Audit";
@@ -104,32 +106,30 @@ export default function AuditTrailsTable() {
       setLoading(false);
     }
   };
-  
- 
-  
+
+  // useEffect(() => {
+  //   getAudit();
+  // }, []);
+  // Update the handleChangePage to directly call handleAllFilter with the correct newPage value
+  const handleChangePage = async (_, newPage) => {
+    setPage(newPage); // Update page state
+    // Fetch data with updated page
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, newPage);
+  };
+
+  // Modify the handleChangeRowsPerPage similarly
+  const handleChangeRowsPerPage = async (event) => {
+    const newRowsPerPage = +event.target.value;
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+    // Fetch data with updated rowsPerPage and reset to the first page
+    handleAllFilter(newRowsPerPage, searchTerm, dateRange, 0);
+  };
+
+  // useEffect to load data when page or rowsPerPage changes
   useEffect(() => {
-    getAudit();
-  }, []);
- // Update the handleChangePage to directly call handleAllFilter with the correct newPage value
-const handleChangePage = async (_, newPage) => {
-  setPage(newPage); // Update page state
-  // Fetch data with updated page
-  handleAllFilter(rowsPerPage, searchTerm, dateRange, newPage);
-};
-
-// Modify the handleChangeRowsPerPage similarly
-const handleChangeRowsPerPage = async (event) => {
-  const newRowsPerPage = +event.target.value;
-  setRowsPerPage(newRowsPerPage);
-  setPage(0);
-  // Fetch data with updated rowsPerPage and reset to the first page
-  handleAllFilter(newRowsPerPage, searchTerm, dateRange, 0);
-};
-
-// useEffect to load data when page or rowsPerPage changes
-useEffect(() => {
-  handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-}, [rowsPerPage, searchTerm, dateRange, page]);
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+  }, [rowsPerPage, searchTerm, dateRange, page]);
 
   const handleSearch = (term) => {
     setSearchTerm(term);
@@ -142,76 +142,78 @@ useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, range);
   };
 
- 
   return (
     <>
-    <StyledTableSection1>
-      <DateRangeFilter
-        value={dateRange}
-        handleChange={handleDateRangeFilter}
-      />
-      <CustomSearchInput
-        value={searchTerm}
-        handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
-      />
-    </StyledTableSection1>
-    <Box overflow="auto">
-      <StyledTable>
-        <TableHead>
-          <TableRow>
-          <TableCell align="left">N</TableCell>
-          <TableCell align="left">Time</TableCell>
-            <TableCell align="left">Message</TableCell>
-            <TableCell width={"20px"}></TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-        {loading ? (
+      <StyledTableSection1>
+        <DateRangeFilter
+          value={dateRange}
+          handleChange={handleDateRangeFilter}
+        />
+        <CustomSearchInput
+          value={searchTerm}
+          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+        />
+      </StyledTableSection1>
+      <Box overflow="auto">
+        <StyledTable>
+          <TableHead>
             <TableRow>
-              <TableCell colSpan={4} align="center">
-                <CircularProgress />
-              </TableCell>
+              <TableCell align="left">N</TableCell>
+              <TableCell align="left">Time</TableCell>
+              <TableCell align="left">Message</TableCell>
+              <TableCell width={"20px"}></TableCell>
             </TableRow>
-          ) : audits.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={8} align="center">
-                No data to show
-              </TableCell>
-            </TableRow>
-            ):
-          (audits.map((audit, index) => (
-              <TableRow key={index}>
-                <TableCell align="left">{index + 1 + page * rowsPerPage}</TableCell>
-                <TableCell align="left">{audit.time}</TableCell>
-                <TableCell align="left">{audit.message}</TableCell>
-                <TableCell
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    flexDirection: "row",
-                  }}
-                  align="right"
-                >
-                  
+          </TableHead>
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
                 </TableCell>
               </TableRow>
-            )))}
-        </TableBody>
-      </StyledTable>
+            ) : audits.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
+            ) : (
+              audits.map((audit, index) => (
+                <TableRow key={index}>
+                  <TableCell align="left">
+                    {index + 1 + page * rowsPerPage}
+                  </TableCell>
+                  <TableCell align="left">
+                    {formatDateTime(audit.time)}
+                  </TableCell>
+                  <TableCell align="left">{audit.message}</TableCell>
+                  <TableCell
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      flexDirection: "row",
+                    }}
+                    align="right"
+                  ></TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </StyledTable>
 
-      <TablePagination
-        sx={{ px: 2 }}
-        page={page}
-        component="div"
-        rowsPerPage={rowsPerPage}
-        count={totalrecords} // Use the total number of records
-        onPageChange={handleChangePage}
-        rowsPerPageOptions={[25, 50, 100]}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-        nextIconButtonProps={{ "aria-label": "Next Page" }}
-        backIconButtonProps={{ "aria-label": "Previous Page" }}
-      />
-    </Box>
-  </>
+        <TablePagination
+          sx={{ px: 2 }}
+          page={page}
+          component="div"
+          rowsPerPage={rowsPerPage}
+          count={totalrecords} // Use the total number of records
+          onPageChange={handleChangePage}
+          rowsPerPageOptions={[25, 50, 100]}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          nextIconButtonProps={{ "aria-label": "Next Page" }}
+          backIconButtonProps={{ "aria-label": "Previous Page" }}
+        />
+      </Box>
+    </>
   );
 }

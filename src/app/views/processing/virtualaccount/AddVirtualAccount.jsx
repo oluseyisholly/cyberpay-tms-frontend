@@ -38,7 +38,7 @@ const banks = [
   },
 ];
 const validationSchema = Yup.object().shape({
-  tid: Yup.string().required(" required"),
+  tid: Yup.string().required(" required").length(8, "Terminal Id must be exactly 8 characters"),
   bank: Yup.string()
     .required("Bank is required")
     .oneOf(banks.map((bank) => bank.name)),

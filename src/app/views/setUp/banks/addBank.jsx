@@ -30,10 +30,10 @@ const validationSchema = Yup.object().shape({
   name: Yup.string().required(" required"),
   code: Yup.string()
     .required()
-    .test("is-three-digits", "code must be three digits", (value) => {
+    .test("is-three-digits", "code must be three characters", (value) => {
       return value.toString().length === 3;
     }),
-  remarks: Yup.string().required("required"),
+  remarks: Yup.string(),
 });
 
 const AddBank = ({
