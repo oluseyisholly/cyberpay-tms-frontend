@@ -91,6 +91,48 @@ const OtpInputInner = styled("input")((props) => ({
   fontSize: "20px",
 }));
 
+const OtpSpan = styled("div")((props) => ({
+  ...props,
+  // maxWidth: "40px!important",
+  width: "70px",
+  height: "1px",
+  margin: "10px",
+  borderBlockStart: "2px solid black",
+}));
+
+const Anchor = styled("button")((props) => ({
+  ...props,
+  background: "none",
+  border: "none",
+  padding: 0,
+  margin: 0,
+  font: "inherit",
+  pointerEvents: "auto",
+
+  cursor: "pointer",
+  color: "#3498db",
+  textDecoration: "underline",
+  "&:disabled": {
+    color: "lightgray",
+    cursor: "not-allowed",
+  },
+}));
+
+const AnchorWrapper = styled("p")((props) => ({
+  ...props,
+  marginBlock: "10px",
+
+  // maxWidth: "40px!important",
+}));
+
+const TimerWrapper = styled("div")((props) => ({
+  ...props,
+  paddingTop: "10px",
+  textAlign: "center",
+
+  // maxWidth: "40px!important",
+}));
+
 export {
   StyledTable,
   Container,
@@ -98,4 +140,8 @@ export {
   StyledTableSection1,
   StyledButtonWrapper,
   OtpInputInner,
+  OtpSpan,
+  Anchor,
+  AnchorWrapper,
+  TimerWrapper
 };

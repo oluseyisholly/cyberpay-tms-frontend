@@ -201,6 +201,10 @@ export const downloadFile = async (url, filename) => {
 export function formatDateTime(date) {
   return format(new Date(date), "yyyy-MM-dd hh:mm:ss a");
 }
+export const formatTime = (seconds) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+};
 
-
-export const debounceTimer = 500
+export const debounceTimer = 500;

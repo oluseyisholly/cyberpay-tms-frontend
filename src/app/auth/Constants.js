@@ -40,6 +40,10 @@ export const CREATECURRENCY= '/currency'
 export const CREATECALLHOME= '/CallHome'
 export const CREATEVIRTUALACCT= `/virtual-account`
 export const CREATEREPORTSCHEDULER= `/reportScheduler/`
+export const RESENDOTP= `/users/resend-otp`
+export const RESENMERCHANTDOTP= `/merchants/resend-otp`
+
+
 
 
 
