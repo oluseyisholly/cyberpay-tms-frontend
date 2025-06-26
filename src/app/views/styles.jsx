@@ -121,6 +121,7 @@ const Anchor = styled("button")((props) => ({
 const AnchorWrapper = styled("p")((props) => ({
   ...props,
   marginBlock: "10px",
+  textAlign: "center",
 
   // maxWidth: "40px!important",
 }));
@@ -143,5 +144,5 @@ export {
   OtpSpan,
   Anchor,
   AnchorWrapper,
-  TimerWrapper
+  TimerWrapper,
 };
