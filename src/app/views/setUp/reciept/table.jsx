@@ -150,11 +150,20 @@ export default function RecieptTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
-  const debouncedSearch = useCallback(debounce(handleSearch, debounceTimer), []);
+ 
+
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
 
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
+  };
+
+  const handleGetAllReciept = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
   };
 
   const handleCloseModal = () => {
@@ -171,6 +180,7 @@ export default function RecieptTable() {
     setReceiptToDelete(hostId);
     setOpenConfirmDelete(true);
   };
+
   const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
     try {
@@ -181,6 +191,7 @@ export default function RecieptTable() {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete receipts";
       showToastError(errorMessage);
+      handleGetAllReciept(); // Refresh data on error as well
     } finally {
       setOpenConfirmDelete(false);
       setReceiptToDelete(null);
@@ -198,11 +209,12 @@ export default function RecieptTable() {
         <CustomSearchInput
           value={searchTerm}
           handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
+          placeholder={"search by receipt name"}
         />
         <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
-            text={"Add "}
+            text={"Add Receipt"}
             onClick={() => setOpenAddReceipt(true)}
           />
         </StyledButtonWrapper>
@@ -279,7 +291,7 @@ export default function RecieptTable() {
           page={page}
           component="div"
           rowsPerPage={rowsPerPage}
-          count={totalrecords} // Use the total number of records
+          count={receipts.length} // Use the total number of records
           onPageChange={handleChangePage}
           rowsPerPageOptions={[25, 50, 100]}
           onRowsPerPageChange={handleChangeRowsPerPage}
@@ -291,7 +303,12 @@ export default function RecieptTable() {
       <CustomModal
         isModalOpen={openAddReceipt}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddReciept onClose={handleCloseModal} />}
+        children={
+          <AddReciept
+            onClose={handleCloseModal}
+            handleGetAllReciept={handleGetAllReciept}
+          />
+        }
       />
 
       <CustomModal
@@ -302,6 +319,7 @@ export default function RecieptTable() {
             editable={true}
             receiptData={selectedReceipt}
             onClose={handleCloseModal}
+            handleGetAllReciept={handleGetAllReciept}
           />
         }
       />

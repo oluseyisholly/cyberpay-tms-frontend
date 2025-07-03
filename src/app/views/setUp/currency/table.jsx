@@ -31,6 +31,10 @@ import {
 import { saveAs } from "file-saver";
 import AddCurrency from "./addCurrency";
 import CustomModal from "app/components/CustomModal";
+import { debounceTimer } from "app/utils/utils";
+import { debounce } from "lodash";
+import { useCallback } from "react";
+
 export default function CurrencyTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
@@ -111,6 +115,11 @@ export default function CurrencyTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range);
@@ -190,7 +199,7 @@ export default function CurrencyTable() {
         <CustomSearchInput
           maxWidth={"300px"}
           handleOnChange={(e) => {
-            handleSearch(e.target.value);
+            debouncedSearch(e.target.value);
           }}
         />
         {/* <CustomButton

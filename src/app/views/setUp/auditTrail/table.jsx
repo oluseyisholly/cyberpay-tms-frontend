@@ -16,7 +16,9 @@ import { StyledTable, StyledTableSection1 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import { GETAUDITTRAIL } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { formatDateTime } from "app/utils/utils";
+import { debounceTimer, formatDateTime } from "app/utils/utils";
+import { useCallback } from "react";
+import { debounce } from "lodash";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -137,6 +139,11 @@ export default function AuditTrailsTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range);
@@ -151,17 +158,19 @@ export default function AuditTrailsTable() {
         />
         <CustomSearchInput
           value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          handleOnChange={(e) => {
+            debouncedSearch(e.target.value);
+          }} // Handle search input change
         />
       </StyledTableSection1>
       <Box overflow="auto">
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">N</TableCell>
-              <TableCell align="left">Time</TableCell>
+              <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Message</TableCell>
-              <TableCell width={"20px"}></TableCell>
+
+              <TableCell align="left">Time</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -183,18 +192,13 @@ export default function AuditTrailsTable() {
                   <TableCell align="left">
                     {index + 1 + page * rowsPerPage}
                   </TableCell>
-                  <TableCell align="left">
-                    {formatDateTime(audit.time)}
-                  </TableCell>
                   <TableCell align="left">{audit.message}</TableCell>
                   <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  ></TableCell>
+                    sx={{ width: "200px", whiteSpace: "nowrap  !important" }}
+                    align="left"
+                  >
+                    {formatDateTime(audit.time)}
+                  </TableCell>
                 </TableRow>
               ))
             )}

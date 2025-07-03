@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Box,
   TableRow,
@@ -20,7 +20,11 @@ import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
 import CustomButton from "app/components/Button";
 import CustomModal from "app/components/CustomModal";
-import { StyledButtonWrapper, StyledTable, StyledTableSection1 } from "app/views/styles";
+import {
+  StyledButtonWrapper,
+  StyledTable,
+  StyledTableSection1,
+} from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import {
@@ -43,6 +47,8 @@ import {
 } from "app/components/Toast/ToastNotification";
 import AddProfile from "./add";
 import { mapOptions } from "app/utils/utils";
+import { debounce } from "lodash";
+import { debounceTimer } from "app/utils/utils";
 
 export default function ProfileTable() {
   const [page, setPage] = useState(0);
@@ -329,6 +335,11 @@ export default function ProfileTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -371,7 +382,7 @@ export default function ProfileTable() {
         /> */}
         <CustomSearchInput
           value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
         />
         {/* <CustomButton color={"primary"} text={"download csv"} /> */}
         <StyledButtonWrapper>

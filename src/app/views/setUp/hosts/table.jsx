@@ -35,6 +35,9 @@ import {
 import { GETHOST, DELETEHOST } from "app/auth/Constants";
 import { saveAs } from "file-saver";
 import { useProfile } from "app/contexts/ProfileContext";
+import { debounce } from "lodash";
+import { debounceTimer } from "app/utils/utils";
+import { useCallback } from "react";
 
 // STYLED COMPONENT
 // const StyledTable = styled(Table)(() => ({
@@ -134,6 +137,11 @@ export default function HostsTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+   const debouncedSearch = useCallback(
+      debounce(handleSearch, debounceTimer),
+      []
+    );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range);
@@ -215,7 +223,7 @@ export default function HostsTable() {
         <CustomSearchInput
           maxWidth={"300px"}
           value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
         />
         {/* <CustomButton
           color={"primary"}

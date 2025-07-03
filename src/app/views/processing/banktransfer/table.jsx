@@ -21,12 +21,14 @@ import {
 import apiCall2 from "app/utils/apiCall2";
 import { GETBANKTRANSFER, GETBANKTRANSFERREPORT, GETMERCHANTBANKTRANSFER, GETMERCHANTBANKTRANSFERREPORT } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { seperateDateTime } from "app/utils/utils";
+import { debounceTimer, seperateDateTime } from "app/utils/utils";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
 import { authRoles } from "app/auth/authRoles";
 import useAuth from "app/hooks/useAuth";
+import { useCallback } from "react";
+import { debounce } from "lodash";
 
 export default function RecieptTable() {
   const [page, setPage] = useState(0);
@@ -105,6 +107,11 @@ export default function RecieptTable() {
     handleAllFilter(rowsPerPage, term, dateRange, page);
   };
 
+   const debouncedSearch = useCallback(
+      debounce(handleSearch, debounceTimer),
+      []
+    );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -168,7 +175,7 @@ export default function RecieptTable() {
         <StyledButtonWrapper>
           <CustomSearchInput
             value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+            handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
           />
           <CustomButton
             color={"primary"}
