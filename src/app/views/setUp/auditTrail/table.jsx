@@ -192,9 +192,7 @@ export default function AuditTrailsTable() {
                   <TableCell align="left">
                     {index + 1 + page * rowsPerPage}
                   </TableCell>
-                  <TableCell width={"100px"} align="left">
-                    {audit.message}
-                  </TableCell>
+                  <TableCell align="left">{audit.message}</TableCell>
                   <TableCell
                     sx={{ width: "200px", whiteSpace: "nowrap  !important" }}
                     align="left"
