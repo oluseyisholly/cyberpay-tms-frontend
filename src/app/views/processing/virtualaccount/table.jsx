@@ -26,6 +26,9 @@ import { saveAs } from "file-saver"; // Import the file-saver package
 // STYLED COMPONENT
 import AddVirtualAccount from "./AddVirtualAccount.jsx";
 import { StyledButtonWrapper, StyledTableSection1 } from "app/views/styles";
+import { useCallback } from "react";
+import { debounceTimer } from "app/utils/utils";
+import { debounce } from "lodash";
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
   minWidth: "1500px",
@@ -137,6 +140,11 @@ export default function VirtualAccountTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
+
   const handleGetAllVirtualAccount = () => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange);
   };
@@ -220,7 +228,7 @@ export default function VirtualAccountTable() {
         /> */}
         <CustomSearchInput
           value={searchTerm}
-          handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
         />
         <StyledButtonWrapper>
           {/* <CustomButton

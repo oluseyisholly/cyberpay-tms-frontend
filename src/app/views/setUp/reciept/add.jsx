@@ -41,8 +41,12 @@ const validationSchema = Yup.object().shape({
   normalfontsize: Yup.number().required("Font Size is required"),
   headerfontsize: Yup.number().required("Header Font Size is required"),
   amountfontsize: Yup.number().required("Amount Font Size is required"),
-  printmerchantcopynumber: Yup.number().required("Print Merchant Copy Number is required"),
-  printclientcopynumber: Yup.number().required("Print Client Copy Number is required"),
+  printmerchantcopynumber: Yup.number().required(
+    "Print Merchant Copy Number is required"
+  ),
+  printclientcopynumber: Yup.number().required(
+    "Print Client Copy Number is required"
+  ),
   headervalue: Yup.string().required("Header Value is required"),
 });
 const isLogoOptions = [
@@ -58,13 +62,18 @@ const isSaveReprintOptions = [
   { label: "false", value: "false" },
 ];
 
-const AddReciept = ({ editable = false, receiptData, onClose }) => {
+const AddReciept = ({
+  editable = false,
+  receiptData,
+  onClose,
+  handleGetAllReciept,
+}) => {
   const [loading, setLoading] = useState(false);
-  const handleSubmit = async (values, { setSubmitting }) => {
+  const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
-  
+
       // Convert string values to booleans
       const formattedValues = {
         ...values,
@@ -72,7 +81,7 @@ const AddReciept = ({ editable = false, receiptData, onClose }) => {
         showlogo: values.showlogo === "true",
         saveforreceipt: values.saveforreceipt === "true",
       };
-  
+
       let response;
       if (editable) {
         response = await instance.patch(
@@ -83,13 +92,17 @@ const AddReciept = ({ editable = false, receiptData, onClose }) => {
           response.data.message || "Receipt updated successfully"
         );
         onClose();
+        handleGetAllReciept(); // Refresh the receipt list after editing
       } else {
         response = await instance.post(CREATERECEIPT, formattedValues);
         showToastSuccess(
           response.data.message || "Receipt created successfully"
         );
         onClose();
+        handleGetAllReciept(); // Refresh the receipt list after editing
       }
+
+      resetForm();
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);
@@ -98,7 +111,7 @@ const AddReciept = ({ editable = false, receiptData, onClose }) => {
       setSubmitting(false); // Reset form submitting state
     }
   };
-  
+
   const formik = useFormik({
     initialValues: {
       name: "",
@@ -119,7 +132,7 @@ const AddReciept = ({ editable = false, receiptData, onClose }) => {
     onSubmit: handleSubmit,
     validationSchema,
   });
-  
+
   useEffect(() => {
     if (editable && receiptData) {
       formik.setValues({
@@ -150,13 +163,13 @@ const AddReciept = ({ editable = false, receiptData, onClose }) => {
       <FormikProvider value={formik}>
         <StyledFormBody>
           <Field name="name" type="text" as={CustomFormInput} label="Name" />
-         
-           <Field
+
+          <Field
             name="showbarcode"
             type="text"
             as={CustomSelectInput}
             label="Print Bar Code"
-            options={isBarCodeOptions.map(option => (
+            options={isBarCodeOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}
               </MenuItem>
@@ -167,19 +180,19 @@ const AddReciept = ({ editable = false, receiptData, onClose }) => {
             type="text"
             as={CustomSelectInput}
             label="Print Logo"
-            options={isLogoOptions.map(option => (
+            options={isLogoOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}
               </MenuItem>
             ))}
           />
-         
+
           <Field
             name="saveforreceipt"
             type="text"
             as={CustomSelectInput}
             label="Save For Reprint"
-            options={isSaveReprintOptions.map(option => (
+            options={isSaveReprintOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}
               </MenuItem>
@@ -253,7 +266,7 @@ const AddReciept = ({ editable = false, receiptData, onClose }) => {
             loading={loading}
             variant="contained"
             sx={{ my: 2 }}
-            onClick={() => formik.handleSubmit()} 
+            onClick={() => formik.handleSubmit()}
             disabled={loading}
           >
             Submit

@@ -35,6 +35,10 @@ import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
 import { saveAs } from "file-saver";
 import { useProfile } from "app/contexts/ProfileContext";
+import { debounce } from "lodash";
+import { debounceTimer } from "app/utils/utils";
+import { useCallback } from "react";
+
 
 export default function HostKeysTable() {
   const [page, setPage] = useState(0);
@@ -119,6 +123,11 @@ export default function HostKeysTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range);
@@ -194,7 +203,7 @@ export default function HostKeysTable() {
             /> */}
         <CustomSearchInput
           handleOnChange={(e) => {
-            handleSearch(e.target.value);
+            debouncedSearch(e.target.value);
           }}
         />
         {/* <CustomButton

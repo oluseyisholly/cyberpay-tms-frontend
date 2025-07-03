@@ -27,7 +27,9 @@ import {
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { authRoles } from "app/auth/authRoles";
 import useAuth from "app/hooks/useAuth";
-import { formatDateTime } from "app/utils/utils";
+import { debounceTimer, formatDateTime } from "app/utils/utils";
+import { useCallback } from "react";
+import { debounce } from "lodash";
 
 export default function CallHomeTable() {
   const { role } = useAuth();
@@ -130,6 +132,11 @@ export default function CallHomeTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -189,7 +196,7 @@ export default function CallHomeTable() {
         <StyledButtonWrapper>
           <CustomSearchInput
             value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+            handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
           />
           <CustomButton
             color={"primary"}

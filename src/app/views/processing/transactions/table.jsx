@@ -33,6 +33,9 @@ import { useProfile } from "app/contexts/ProfileContext";
 import { StyledButtonWrapper, StyledTableSection1 } from "app/views/styles";
 import useAuth from "app/hooks/useAuth";
 import { authRoles } from "app/auth/authRoles";
+import { useCallback } from "react";
+import { debounceTimer } from "app/utils/utils";
+import { debounce } from "lodash";
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
@@ -225,6 +228,11 @@ export default function TransactionTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
+
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range, page);
@@ -290,7 +298,7 @@ export default function TransactionTable() {
         <StyledButtonWrapper>
           <CustomSearchInput
             value={searchTerm}
-            handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+            handleOnChange={(e) => debouncedSearch(e.target.value)} // Handle search input change
           />
           <CustomButton
             color={"primary"}
@@ -433,7 +441,7 @@ export default function TransactionTable() {
                     {highlightText(transaction.merchantname, searchTerm)}
                   </TableCell>
                   <TableCell align="">
-                    {highlightText(transaction.extras || 'N/A', searchTerm)}
+                    {highlightText(transaction.extras || "N/A", searchTerm)}
                   </TableCell>
 
                   <TableCell align="left">
