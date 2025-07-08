@@ -4,9 +4,7 @@ import * as Yup from "yup";
 import React from "react";
 import ImageIcon from "@mui/icons-material/Image";
 import CustomFormInput from "app/components/CustomInput";
-import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
-import CustomSelectInput from "app/components/CustomSelectInput";
 import { CREATEMERCHANTS, EDITMERCHANTS } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
 import {
@@ -18,6 +16,8 @@ import { LoadingButton } from "@mui/lab";
 import { errorResolver } from "app/utils/utils";
 import { useEffect } from "react";
 import { verifyData } from "app/utils/constant";
+import naijaStates from "naija-state-local-government";
+import CustomSelectInput from "app/components/CustomSelectInput";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -43,6 +43,13 @@ const validationSchema = Yup.object().shape({
   merchantid: Yup.string()
     .required("Merchant ID is required")
     .length(15, "Merchant Id must be exactly 15 characters"),
+  // nin: Yup.string().length(11, "NIN must be exactly 11 characters"),
+  // bvn: Yup.string().length(11, "BVN must be exactly 11 characters"),
+  phonenumber: Yup.string().matches(/^0\d{10}$/, "Invalid phone number"),
+  // bankaccountnumber: Yup.string().length(
+  //   10,
+  //   "Account Number must be exactly 10 characters"
+  // ),
 });
 
 const AddMerchant = ({
@@ -117,6 +124,34 @@ const AddMerchant = ({
     validationSchema,
   });
 
+  const states = naijaStates.states();
+  const lgas = formik.values.state
+    ? naijaStates.lgas(formik.values.state).lgas
+    : [];
+
+  console.log("Selected State:", states);
+  console.log("Selected State:", lgas);
+
+  const lgaOptions = lgas.map((item, index) => (
+    <MenuItem key={index} value={item}>
+      {item}
+    </MenuItem>
+  ));
+
+  const stateOptions = states.map((item, index) => (
+    <MenuItem key={index} value={item}>
+      {item}
+    </MenuItem>
+  ));
+
+  const handleLgaChange = (event) => {
+    formik.setFieldValue("lga", event.target.value);
+  };
+
+  const handleStateChange = (event) => {
+    formik.setFieldValue("state", event.target.value);
+  };
+
   return (
     <>
       <StyledModalHeader>
@@ -180,19 +215,25 @@ const AddMerchant = ({
             asterisk={false}
           />
           <Field
+            name="state"
+            type="text"
+            as={CustomSelectInput}
+            label="State"
+            options={stateOptions}
+            onChange={handleStateChange}
+            asterisk={false}
+          />
+          <Field
             name="lga"
             type="text"
-            as={CustomFormInput}
+            as={CustomSelectInput}
+            options={lgaOptions}
+            onChange={handleLgaChange}
+            disabled={!formik.values.state}
             asterisk={false}
             label="LGA"
           />
-          <Field
-            name="state"
-            type="text"
-            as={CustomFormInput}
-            label="State"
-            asterisk={false}
-          />
+
           <Field
             name="city"
             type="text"
@@ -215,14 +256,14 @@ const AddMerchant = ({
             asterisk={false}
           />
 
-          <Field
+          {/* <Field
             name="bankaccountnumber"
             type="text"
             as={CustomFormInput}
             label="Bank Account Number"
             asterisk={false}
-          />
-          <Field
+          /> */}
+          {/* <Field
             name="bankname"
             type="text"
             as={CustomFormInput}
@@ -235,8 +276,8 @@ const AddMerchant = ({
             as={CustomFormInput}
             label="Bank Code"
             asterisk={false}
-          />
-          <Field
+          /> */}
+          {/* <Field
             name="nin"
             type="text"
             as={CustomFormInput}
@@ -249,14 +290,14 @@ const AddMerchant = ({
             as={CustomFormInput}
             label="BVN"
             asterisk={false}
-          />
-          <Field
+          /> */}
+          {/* <Field
             name="cac"
             type="text"
             as={CustomFormInput}
             label="CAC Number"
             asterisk={false}
-          />
+          /> */}
         </StyledFormBody>
 
         <StyledButtonWrapper>

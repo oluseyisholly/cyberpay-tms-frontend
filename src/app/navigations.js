@@ -10,32 +10,39 @@ export const navigations = [
         path: "/processing/transactions",
       },
       { name: "Call Home", iconText: "SI", path: "/processing/callhome" },
-      { name: "Bank Transfer", iconText: "SI", path: "/processing/banktransfer" },
-
+      {
+        name: "Bank Transfer",
+        iconText: "SI",
+        path: "/processing/banktransfer",
+      },
     ],
   },
   {
     name: "SetUp",
     icon: "settings",
     children: [
+      { name: "Terminals", iconText: "SI", path: "/setUp/terminals" },
+      { name: "Profile", iconText: "SI", path: "/setUp/profile" },
+      { name: "Merchants", iconText: "SI", path: "/setUp/merchants" },
+      {
+        name: "Virtual Account",
+        iconText: "SI",
+        path: "/processing/virtualaccount",
+      },
+      { name: "Audit Trails", iconText: "SI", path: "/setUp/audit-trials" },
 
-      { name: "Profile", iconText: "SI", path: "/setUp/profile"},
-      { name: "Reciept", iconText: "SI", path: "/setUp/reciept"},
-      { name: "Audit Trails", iconText: "SI", path: "/setUp/audit-trials"},
-      { name: "Merchants", iconText: "SI", path: "/setUp/merchants"},
+      { name: "Reciept", iconText: "SI", path: "/setUp/reciept" },
       { name: "Logo", iconText: "SI", path: "/setUp/logo" },
       { name: "Bank", iconText: "SI", path: "/setUp/bank" },
-      { name: "Virtual Account", iconText: "SI", path: "/processing/virtualaccount" },
+
       { name: "Call Home", iconText: "SI", path: "/setUp/call-home" },
       { name: "BroadCast", iconText: "SI", path: "/setUp/broadcast" },
       { name: "Upgrade", iconText: "SI", path: "/setUp/upgrade " },
       // { name: "Report Scheduler", iconText: "SI", path: "/setUp/report-scheduler" },
-      { name: "Terminals", iconText: "SI", path: "/setUp/terminals" },
       { name: "Stock", iconText: "SI", path: "/setUp/stock" },
       { name: "Bank Users", iconText: "SI", path: "/setUp/bank-users" },
       { name: "Communications", iconText: "SI", path: "/setUp/communications" },
       { name: "Currency", iconText: "SI", path: "/setUp/currency" },
-
     ],
   },
   {
@@ -62,11 +69,36 @@ export const navigations = [
     icon: "people",
     role: "admin",
     children: [
-      {id: 1,  name: "All Users", iconText: "SI", path: "/management/users/all"},
-      { id: 2, name: "All Admin", iconText: "SI", path: "/management/admin/all"},
-      { id: 4, name: "New User", iconText: "SI", path: "/management/users/new" },
-      { id: 5, name: "Admin User", iconText: "SI", path: "/management/admin-users/new" },
-      { id: 6, name: "Change Password", iconText: "SI", path: "/management/change-password"},
+      {
+        id: 1,
+        name: "All Users",
+        iconText: "SI",
+        path: "/management/users/all",
+      },
+      {
+        id: 2,
+        name: "All Admin",
+        iconText: "SI",
+        path: "/management/admin/all",
+      },
+      {
+        id: 4,
+        name: "New User",
+        iconText: "SI",
+        path: "/management/users/new",
+      },
+      {
+        id: 5,
+        name: "Admin User",
+        iconText: "SI",
+        path: "/management/admin-users/new",
+      },
+      {
+        id: 6,
+        name: "Change Password",
+        iconText: "SI",
+        path: "/management/change-password",
+      },
     ],
   },
 
@@ -74,8 +106,18 @@ export const navigations = [
     name: "Management",
     icon: "people",
     children: [
-      { id: 3, name: "Modify Details", iconText: "SI", path: "/management/modify-details" },
-      { id: 6, name: "Change Password", iconText: "SI", path: "/management/change-password"},
+      {
+        id: 3,
+        name: "Modify Details",
+        iconText: "SI",
+        path: "/management/modify-details",
+      },
+      {
+        id: 6,
+        name: "Change Password",
+        iconText: "SI",
+        path: "/management/change-password",
+      },
     ],
   },
   // { label: "PAGES", type: "label" },

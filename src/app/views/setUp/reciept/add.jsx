@@ -115,9 +115,9 @@ const AddReciept = ({
   const formik = useFormik({
     initialValues: {
       name: "",
-      showbarcode: false,
-      showlogo: false,
-      saveforreceipt: false,
+      showbarcode: "false",
+      showlogo: "false",
+      saveforreceipt: "false",
       footertext: "",
       customercopylabel: "",
       merchantcopylabel: "",
@@ -137,9 +137,9 @@ const AddReciept = ({
     if (editable && receiptData) {
       formik.setValues({
         name: receiptData.name,
-        showbarcode: receiptData.showbarcode,
-        showlogo: receiptData.showlogo,
-        saveforreceipt: receiptData.saveforreceipt,
+        showbarcode: receiptData.showbarcode ? "true" : "false",
+        showlogo: receiptData.showlogo ? "true" : "false",
+        saveforreceipt: receiptData.saveforreceipt ? "true" : "false",
         footertext: receiptData.footertext,
         customercopylabel: receiptData.customercopylabel,
         merchantcopylabel: receiptData.merchantcopylabel,
