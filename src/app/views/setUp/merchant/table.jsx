@@ -180,10 +180,8 @@ export default function MerchantTable() {
               <TableCell align="left">Id</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>
-              <TableCell align="left">Business Name</TableCell>
-              <TableCell align="left">NIN</TableCell>
-              <TableCell align="left">BVN</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
+              <TableCell align="left">Business Name</TableCell>
               <TableCell align="left">Verfication Status</TableCell>
               <TableCell align="left">Blocked Status</TableCell>
               <TableCell align="left">Actions</TableCell>
