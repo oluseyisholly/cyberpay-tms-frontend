@@ -176,14 +176,11 @@ export default function MerchantTable() {
         <StyledTable style={{ width: "1400px" }}>
           <TableHead>
             <TableRow>
-              <TableCell align="left">SN</TableCell>
-              <TableCell align="left">Id</TableCell>
+              <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>
-              <TableCell align="left">Business Name</TableCell>
-              <TableCell align="left">NIN</TableCell>
-              <TableCell align="left">BVN</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
+              <TableCell align="left">Business Name</TableCell>
               <TableCell align="left">Verfication Status</TableCell>
               <TableCell align="left">Blocked Status</TableCell>
               <TableCell align="left">Actions</TableCell>
@@ -196,12 +193,9 @@ export default function MerchantTable() {
               .map((merchant, index) => (
                 <TableRow key={index}>
                   <TableCell align="left">{index + 1}</TableCell>
-                  <TableCell align="left">{merchant.id}</TableCell>
                   <TableCell align="left">{merchant.fullname}</TableCell>
                   <TableCell align="left">{merchant.email}</TableCell>
                   <TableCell align="left">{merchant.businessname}</TableCell>
-                  <TableCell align="left">{merchant.nin}</TableCell>
-                  <TableCell align="left">{merchant.bvn}</TableCell>
                   <TableCell align="left">{merchant.merchantid}</TableCell>
                   <TableCell align="left">
                     <VerificationStatus value={merchant.status} />{" "}
