@@ -132,66 +132,42 @@ const View = ({ merchantData, getMerchants, onClose }) => {
 
         <div>
           <h4>PHONE NUMBER</h4>
-          <span>{merchantData?.phonenumber}</span>
+          <span>{merchantData?.phonenumber || "N/A"}</span>
         </div>
         <div>
           <h4>DATE OF BIRTH</h4>
-          <span>{seperateDateTime(merchantData?.dob)}</span>
+          <span>{seperateDateTime(merchantData?.dob || "N/A")}</span>
         </div>
 
         <div>
           <h4>ADDRESS</h4>
-          <span>{merchantData?.address}</span>
+          <span>{merchantData?.address || "N/A"}</span>
         </div>
         <div>
           <h4>LGA</h4>
-          <span>{merchantData?.lga}</span>
+          <span>{merchantData?.lga || "N/A"}</span>
         </div>
         <div>
           <h4>STATE</h4>
-          <span>{merchantData?.state}</span>
+          <span>{merchantData?.state || "N/A"}</span>
         </div>
         <div>
           <h4>CITY</h4>
-          <span>{merchantData?.city}</span>
+          <span>{merchantData?.city || "N/A"}</span>
         </div>
         <div>
           <h4>BUSINESS NAME</h4>
-          <span>{merchantData?.businessname}</span>
+          <span>{merchantData?.businessname || "N/A"}</span>
         </div>
 
         <div>
           <h4>BUSINESS ADDRESS</h4>
-          <span>{merchantData?.businessaddress}</span>
-        </div>
-
-        <div>
-          <h4>ACCOUNT NUMBER</h4>
-          <span>{merchantData?.bankaccountnumber}</span>
-        </div>
-
-        <div>
-          <h4>BANK NAME</h4>
-          <span>{merchantData?.bankname}</span>
-        </div>
-
-        <div>
-          <h4>NIN</h4>
-          <span>{merchantData?.nin}</span>
-        </div>
-
-        <div>
-          <h4>BVN</h4>
-          <span>{merchantData?.bvn}</span>
-        </div>
-        <div>
-          <h4>CAC NUMBER</h4>
-          <span>{merchantData?.cac}</span>
+          <span>{merchantData?.businessaddress || "N/A"}</span>
         </div>
 
         <div>
           <h4>MERCHANT ID NUMBER</h4>
-          <span>{merchantData?.merchantid}</span>
+          <span>{merchantData?.merchantid || "N/A"}</span>
         </div>
       </StyledViewBody>
       <StyledFooter>
