@@ -9,6 +9,12 @@ const StyledMenu = styled("menu")(() => ({
   fontSize: "13px",
 }));
 
+const StyledSelect = styled(Select)(({}) => ({
+  "& .Mui-disabled": {
+    cursor: "not-allowed",
+  },
+}));
+
 const InputWrapper = styled("div")(() => ({
   display: "flex",
   flexDirection: "column",
@@ -30,7 +36,7 @@ const InputWrapper = styled("div")(() => ({
 const CustomSelectInput = (props) => {
   const {
     options,
-    select = 'false',
+    select = "false",
     handleChangePassword,
     placeholder,
     label,
@@ -57,7 +63,7 @@ const CustomSelectInput = (props) => {
           label
         )}
 
-        <Select
+        <StyledSelect
           text={text}
           select={select}
           color={labelColor}
@@ -69,7 +75,7 @@ const CustomSelectInput = (props) => {
           {...rest}
         >
           {options}
-        </Select>
+        </StyledSelect>
       </InputWrapper>
 
       {meta.touched && meta.error ? (

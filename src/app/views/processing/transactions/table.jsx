@@ -117,7 +117,6 @@ export default function TransactionTable() {
   const { role } = useAuth();
 
   const Refresh = async () => {
-    setLoading(true);
     const instance = apiCall2({ useFormData: false });
 
     const endpoint =
@@ -152,7 +151,6 @@ export default function TransactionTable() {
         e?.response?.data?.message || "Failed to get transactions";
       showToastError(errorMessage);
     } finally {
-      setLoading(false);
     }
   };
 
