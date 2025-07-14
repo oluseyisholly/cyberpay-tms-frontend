@@ -129,6 +129,18 @@ const View = ({ merchantData, getMerchants, onClose }) => {
           <h4>EMAIL ADDRESS</h4>
           <span>{merchantData?.email}</span>
         </div>
+        <div>
+          <h4>BUSINESS NAME</h4>
+          <span>{merchantData?.businessname || "N/A"}</span>
+        </div>
+        <div>
+          <h4>MERCHANT ID NUMBER</h4>
+          <span>{merchantData?.merchantid || "N/A"}</span>
+        </div>
+        <div>
+          <h4>BUSINESS ADDRESS</h4>
+          <span>{merchantData?.businessaddress || "N/A"}</span>
+        </div>
 
         <div>
           <h4>PHONE NUMBER</h4>
@@ -154,20 +166,6 @@ const View = ({ merchantData, getMerchants, onClose }) => {
         <div>
           <h4>CITY</h4>
           <span>{merchantData?.city || "N/A"}</span>
-        </div>
-        <div>
-          <h4>BUSINESS NAME</h4>
-          <span>{merchantData?.businessname || "N/A"}</span>
-        </div>
-
-        <div>
-          <h4>BUSINESS ADDRESS</h4>
-          <span>{merchantData?.businessaddress || "N/A"}</span>
-        </div>
-
-        <div>
-          <h4>MERCHANT ID NUMBER</h4>
-          <span>{merchantData?.merchantid || "N/A"}</span>
         </div>
       </StyledViewBody>
       <StyledFooter>
