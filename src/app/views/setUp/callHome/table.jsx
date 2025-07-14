@@ -171,6 +171,7 @@ export default function CallHomeTable() {
         <CustomSearchInput
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
+          placeholder={"search by name, IP, port"}
         />
         {/* <CustomButton color={"primary"} text={"download csv"} /> */}
         <StyledButtonWrapper>
@@ -194,7 +195,7 @@ export default function CallHomeTable() {
               <TableCell align="left">Download Time</TableCell>
               <TableCell align="left">Available</TableCell>
               <TableCell align="left">Added By</TableCell>
-              <TableCell align="left">Date Created</TableCell>
+              {/* <TableCell align="left">Date Created</TableCell> */}
               {/* <TableCell align="left">Name Created</TableCell>
               <TableCell align="left">Date Modified</TableCell>
               <TableCell align="left">Name Modified</TableCell> */}
@@ -231,7 +232,7 @@ export default function CallHomeTable() {
                   </TableCell>
                   <TableCell align="left">{callhome.ifavailable}</TableCell>
                   <TableCell align="left">{callhome.addedby}</TableCell>
-                  <TableCell align="left">{callhome.datecreated}</TableCell>
+                  {/* <TableCell align="left">{callhome.datecreated}</TableCell> */}
                   {/* <TableCell align="left">{callhome.namecreated}</TableCell>
                   <TableCell align="left">{callhome.datemodified}</TableCell>
                   <TableCell align="left">{callhome.namemodified}</TableCell> */}

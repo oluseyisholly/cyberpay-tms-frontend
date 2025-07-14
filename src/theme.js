@@ -32,6 +32,20 @@ const theme = createTheme({
         },
       },
     },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "rgb(255, 255, 255)",
+          color: "rgb(52, 49, 76)",
+          boxShadow:
+            "0px 3px 3px -2px rgba(0,0,0,0.06), 0px 3px 4px 0px rgba(0,0,0,0.04), 0px 1px 8px 0px rgba(0,0,0,0.04)",
+          transition: "box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+          overflow: "hidden",
+          borderRadius: "8px",
+          padding: "16px",
+        },
+      },
+    },
   },
 });
 
