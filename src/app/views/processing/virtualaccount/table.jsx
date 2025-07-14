@@ -266,21 +266,13 @@ export default function VirtualAccountTable() {
               <TableCell align="left" className="tablecell">
                 Account Name
               </TableCell>
-              <TableCell align="left" className="tablecell">
-                Bank Transfer Client
-              </TableCell>
+             
               <TableCell align="left" className="tablecell">
                 Bank Name
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Account Type
               </TableCell>
 
               <TableCell align="left" className="tablecell">
                 Collection Account
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Date Created
               </TableCell>
 
               <TableCell align="left" className="tablecell"></TableCell>
@@ -321,17 +313,9 @@ export default function VirtualAccountTable() {
                   <TableCell align="left">
                     {highlightText(VirtualAccount.account_name, searchTerm)}
                   </TableCell>
-                  <TableCell align="left">
-                    {highlightText(
-                      VirtualAccount.bank_transfer_client,
-                      searchTerm
-                    )}
-                  </TableCell>
+              
                   <TableCell align="left">
                     {highlightText(VirtualAccount.bank_name, searchTerm)}
-                  </TableCell>
-                  <TableCell align="left">
-                    {highlightText(VirtualAccount.account_type, searchTerm)}
                   </TableCell>
 
                   <TableCell align="left">
@@ -339,9 +323,6 @@ export default function VirtualAccountTable() {
                       VirtualAccount.collection_account,
                       searchTerm
                     )}
-                  </TableCell>
-                  <TableCell align="left">
-                    {highlightText(VirtualAccount.created_at, searchTerm)}
                   </TableCell>
 
                   <TableCell align="right">

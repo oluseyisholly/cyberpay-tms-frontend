@@ -146,8 +146,6 @@ export default function PendingMerchantsTable() {
               <TableCell align="left">Name</TableCell>
               <TableCell align="left">Email</TableCell>
               <TableCell align="left">Business Name</TableCell>
-              <TableCell align="left">NIN</TableCell>
-              <TableCell align="left">BVN</TableCell>
               <TableCell align="left"></TableCell>
 
               <TableCell width={"20px"}></TableCell>

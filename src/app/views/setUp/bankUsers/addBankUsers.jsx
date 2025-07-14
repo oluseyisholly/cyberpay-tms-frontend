@@ -37,8 +37,8 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 
 const validationSchema = Yup.object().shape({
-  fullname: Yup.string().required(" required"),
-  username: Yup.string().required(" required"),
+  fullname: Yup.string().required("required"),
+  username: Yup.string().required("required"),
   phonenumber: Yup.string().required(" required"),
   email: Yup.string()
     .email("Invalid email address")
