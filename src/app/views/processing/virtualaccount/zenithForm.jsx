@@ -39,8 +39,10 @@ const banks = [
 ];
 const validationSchema = Yup.object().shape({
   tid: Yup.string()
-    .required(" required")
+    .required("required")
     .length(8, "Terminal Id must be exactly 8 characters"),
+  preferredName: Yup.string().required("required"),
+  collectionAccount: Yup.string().required("required"),
 });
 
 const validationSchema2 = Yup.object().shape({
@@ -136,7 +138,6 @@ const ZenithForm = ({
             as={CustomFormInput}
             label="Name"
             disabled={loading}
-            asterisk={false}
           />
           {!editable && (
             <>
@@ -154,7 +155,6 @@ const ZenithForm = ({
             name="collectionAccount"
             type="text"
             as={CustomFormInput}
-            asterisk={false}
             label="Collection Account"
             disabled={editable || loading}
           />
