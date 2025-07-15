@@ -54,6 +54,7 @@ export default function MerchantTable() {
   const [merchantToDelete, setMerchantToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
+
   // Loading state for each merchant
 
   const getMerchants = async (per_page, searchQuery, dateRange, page = 0) => {
@@ -72,9 +73,14 @@ export default function MerchantTable() {
       const sortedMerchants = response.data.data.sort(
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
+
+      console.log(sortedMerchants);
+      console.log(response?.data?.pageInfo?.total);
+
       setMerchants(sortedMerchants);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
+      console.error("API call error:", e); // Log the complete error
       const errorMessage =
         e?.response?.data?.message || "Failed to get all merchants";
       showToastError(errorMessage);
@@ -116,7 +122,6 @@ export default function MerchantTable() {
   const handleCloseModal = () => {
     setOpenAddMerchant(false);
     setOpenEditMerchant(false);
-    getMerchants();
   };
 
   const handleDeleteClick = (logoId) => {

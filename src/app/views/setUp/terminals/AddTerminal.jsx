@@ -28,7 +28,9 @@ const StyledButtonWrapper = styled("div")(() => ({
 }));
 
 const validationSchema = Yup.object().shape({
-  merchantpin: Yup.string().required(" required"),
+  merchantpin: Yup.string()
+    .matches(/^\d{4}$/, "PIN must be exactly 4 digits")
+    .required("required"),
   tid: Yup.string()
     .required(" required")
     .length(8, "Terminal Id must be exactly 8 characters"),
@@ -40,7 +42,9 @@ const validationSchema = Yup.object().shape({
   profilename: Yup.string().required(" required"),
   merchantname: Yup.string().required("required"),
   merchantaddress: Yup.string().required("required"),
-  adminpin: Yup.string().required("required"),
+  adminpin: Yup.string()
+    .matches(/^\d{4}$/, "PIN must be exactly 4 digits")
+    .required("required"),
   ownerusername: Yup.string().required("required"),
   contactname: Yup.string().required("required"),
   contactphone: Yup.string().required("required"),

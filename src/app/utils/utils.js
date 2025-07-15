@@ -153,11 +153,17 @@ export function errorResolver(error) {
 }
 
 export function seperateDateTime(isoString, mode = "date") {
-  if (!isoString) return "";
+  try{
+ if (!isoString) return "";
+  console.log("isoString", isoString);
   const dateObj = new Date(isoString);
   return mode !== "date"
     ? dateObj.toTimeString().split(" ")[0]
     : dateObj.toISOString().split("T")[0];
+  }catch (error) {
+    return "N/A";
+  }
+ 
 }
 
 export function round(number) {

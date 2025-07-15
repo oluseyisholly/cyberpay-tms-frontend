@@ -129,8 +129,6 @@ const AddMerchant = ({
     ? naijaStates.lgas(formik.values.state).lgas
     : [];
 
-  console.log("Selected State:", states);
-  console.log("Selected State:", lgas);
 
   const lgaOptions = lgas.map((item, index) => (
     <MenuItem key={index} value={item}>
