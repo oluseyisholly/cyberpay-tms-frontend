@@ -58,6 +58,7 @@ export const GETMERCHANTTRANSACTION = '/transactions/merchant/all';
 export const GETTRANSACTIONREPORT = 'transactions/report';
 export const GETMERCHANTTRANSACTIONREPORT = '/transactions/merchant/report'; 
 export const GETMERCHANTS = '/merchants/all';
+export const GETINSTANTSETTLEMENTMERCHANT = '/merchants/instantsettlement/';
 export const GETPENDINGMERCHANTS = '/merchants/pending';
 export const GETUSERS = 'users/all'
 export const GETADMIN = 'users/admin'

@@ -54,7 +54,6 @@ export default function MerchantTable() {
   const [merchantToDelete, setMerchantToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-
   // Loading state for each merchant
 
   const getMerchants = async (per_page, searchQuery, dateRange, page = 0) => {
@@ -171,7 +170,7 @@ export default function MerchantTable() {
         <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
-            text={"Add"}
+            text={"Add Merchant"}
             onClick={() => setOpenAddMerchant(true)}
           />
         </StyledButtonWrapper>
@@ -188,6 +187,8 @@ export default function MerchantTable() {
               <TableCell align="left">Business Name</TableCell>
               <TableCell align="left">Verfication Status</TableCell>
               <TableCell align="left">Blocked Status</TableCell>
+              <TableCell align="left">Instant Settlement Status</TableCell>
+
               <TableCell align="left">Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -206,10 +207,18 @@ export default function MerchantTable() {
                     <VerificationStatus value={merchant.status} />{" "}
                   </TableCell>
                   <TableCell
-                    sx={{ color: merchant.active ? "green" : "grey" }}
+                    sx={{ color: merchant.active ? "grey" : "green" }}
                     align="left"
                   >
-                    {merchant.active ? "active" : "Inactive"}
+                    {merchant.active ? "Inactive" : "active"}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      color: merchant.instant_settlement ? "green" : "grey",
+                    }}
+                    align="left"
+                  >
+                    {merchant.instant_settlement ? "active" : "Inactive"}
                   </TableCell>
                   <TableCell align="left">
                     <IconButton onClick={() => openViewModal(merchant)}>
