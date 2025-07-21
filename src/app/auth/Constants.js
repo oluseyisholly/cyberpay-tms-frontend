@@ -21,6 +21,8 @@ export const CREATEBANKUSERS = '/users/bank-users';
 export const BANKUSERSVERIFY = '/users/bank-users/verify';
 export const BANKUSERSACTIVATE = '/users/bank-users/activate';
 export const MERCHANTSACTIVATE = '/merchants/activate';
+export const UPLOADISMERCHANTTERMINAL= '/merchants/upload-is-merchant-terminals'
+
 export const CREATEMERCHANTS = '/merchants'; 
 export const CREATEPROFILE= '/profile'
 export const CREATEUPGRADE= '/Upgrade'
