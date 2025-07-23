@@ -93,9 +93,7 @@ export default function RecieptTable() {
       setLoading(false); // End loading
     }
   };
-  useEffect(() => {
-    getReceipts();
-  }, []);
+
   const handleAllFilter = async (
     per_page,
     searchQuery,

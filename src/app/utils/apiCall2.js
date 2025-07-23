@@ -20,6 +20,7 @@ export const apiCall2 = ({ useFormData }) => {
 
       const token = sessionStorage.getItem("token");
 
+      console.log(role ,authRoles.merchantRole)
 
       config.headers = {
         Authorization: `Bearer ${token}`,
@@ -61,6 +62,7 @@ export const apiCall2 = ({ useFormData }) => {
         };
         return Promise.reject(error);
       }
+
 
       if (error?.response?.status === 401) {
         sessionStorage.removeItem("token");

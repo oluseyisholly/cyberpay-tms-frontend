@@ -200,7 +200,7 @@ export default function CallHomeTable() {
           />
           <CustomButton
             color={"primary"}
-            text={"download csv"}
+            text={"download CSV"}
             onClick={HandleDownloadCSV}
           />
         </StyledButtonWrapper>

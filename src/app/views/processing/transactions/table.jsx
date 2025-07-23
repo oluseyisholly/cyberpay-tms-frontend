@@ -44,6 +44,7 @@ const StyledTable = styled(Table)(() => ({
     "& tr": {
       "& th": {
         paddingLeft: 0,
+        paddingInline: "10px",
         paddingRight: 0,
         fontSize: "14px",
         wordBreak: "normal",
@@ -282,9 +283,6 @@ export default function TransactionTable() {
     }
   };
 
-  const handleManualRefresh = () => {
-    Refresh(); // Fetch data on button click
-  };
   return (
     <>
       <StyledTableSection1>
@@ -300,13 +298,8 @@ export default function TransactionTable() {
           />
           <CustomButton
             color={"primary"}
-            text={"download csv"}
+            text={"download CSV"}
             onClick={HandleDownloadCSV}
-          />
-          <CustomButton
-            color={"primary"}
-            text={"Refresh"}
-            onClick={handleManualRefresh}
           />
         </StyledButtonWrapper>
       </StyledTableSection1>
@@ -325,6 +318,9 @@ export default function TransactionTable() {
               </TableCell>
               <TableCell align="left" className="tablecell">
                 RRN
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Merchant Name
               </TableCell>
               <TableCell align="left" style={{ width: "150px" }}>
                 Amount
@@ -347,9 +343,6 @@ export default function TransactionTable() {
               </TableCell>
               <TableCell align="left" style={{ width: "100px" }}>
                 Host
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Merchant
               </TableCell>
               <TableCell align="left" className="tablecell">
                 Extras
@@ -397,6 +390,9 @@ export default function TransactionTable() {
                     {highlightText(transaction.rrn, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
+                    {highlightText(transaction.merchantname, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
                     ₦{highlightText(transaction.amount, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
@@ -435,9 +431,7 @@ export default function TransactionTable() {
                   <TableCell align="left">
                     {highlightText(transaction.processor || "N/A", searchTerm)}
                   </TableCell>
-                  <TableCell align="left">
-                    {highlightText(transaction.merchantname, searchTerm)}
-                  </TableCell>
+
                   <TableCell align="">
                     {highlightText(transaction.extras || "N/A", searchTerm)}
                   </TableCell>

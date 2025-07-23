@@ -2,7 +2,6 @@ import { authRoles } from "app/auth/authRoles";
 import axios from "axios";
 
 export const apiCall = ({ useFormData }) => {
-
   const role = sessionStorage.getItem("userRole");
 
   const instance = axios.create({
@@ -20,6 +19,7 @@ export const apiCall = ({ useFormData }) => {
 
       const token = sessionStorage.getItem("token");
 
+      console.log(token);
 
       config.headers = {
         Authorization: `Bearer ${token}`,
@@ -53,30 +53,31 @@ export const apiCall = ({ useFormData }) => {
     function (config) {
       return config;
     },
-    function (error) {
-      if (error?.response?.status === 401) {
-        sessionStorage.removeItem("token");
 
-        error = {
-          message: "Unauthorized",
-        };
+    // function (error) {
+    //   if (error?.response?.status === 401) {
+    //     sessionStorage.removeItem("token");
 
-        role === authRoles.merchant
-          ? window.location.replace("/merchant/login")
-          : window.location.replace("/");
-        return Promise.reject(error);
-      }
+    //     error = {
+    //       message: "Unauthorized",
+    //     };
 
-      if (updateOnlineStatus() === "offline") {
-        error = {
-          message:
-            "You are currently offline. Kindly turn on your network or try again",
-        };
-        return Promise.reject(error);
-      }
+    //     role === authRoles.merchantRole
+    //       ? window.location.replace("/merchant/login")
+    //       : window.location.replace("/");
+    //     return Promise.reject(error);
+    //   }
 
-      return Promise.reject(error);
-    }
+    //   if (updateOnlineStatus() === "offline") {
+    //     error = {
+    //       message:
+    //         "You are currently offline. Kindly turn on your network or try again",
+    //     };
+    //     return Promise.reject(error);
+    //   }
+
+    //   return Promise.reject(error);
+    // }
   );
 
   function updateOnlineStatus() {

@@ -179,7 +179,7 @@ export default function RecieptTable() {
           />
           <CustomButton
             color={"primary"}
-            text={"download csv"}
+            text={"download CSV"}
             onClick={HandleDownloadCSV}
           />
         </StyledButtonWrapper>

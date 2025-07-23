@@ -202,7 +202,7 @@ export default function TransactionTable() {
         />
         <CustomButton
           color={"primary"}
-          text={"download csv"}
+          text={"download CSV"}
           onClick={HandleDownloadCSV}
         />
       </Box>
