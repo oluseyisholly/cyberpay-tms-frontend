@@ -59,7 +59,7 @@ export const navigations = [
     name: "Instant Settlement",
     icon: "https",
     children: [
-      { name: "Host Keys", iconText: "SI", path: "/setUp/host-keys" },
+      { name: "Terminals", iconText: "SI", path: "/instant-settlement/terminals" },
       { name: "Hosts", iconText: "SI", path: "/setUp/hosts" },
     ],
   },

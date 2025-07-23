@@ -138,6 +138,11 @@ const AllAdmin = Loadable(
   lazy(() => import("app/views/management/allAdmin"))
 );
 
+const InstantSettlementTerminal = Loadable(
+  lazy(() => import("app/views/instantSettlement/terminal"))
+);
+
+
 const ReportScheduler = Loadable(
   lazy(() => import("app/views/setUp/reportScheduler"))
 );
@@ -203,10 +208,10 @@ const routes = [
       { path: "/management/admin-users/new" , element: <AdminUser /> },
       { path: "/management/change-password" , element: <ChangePassword /> },
       { path: "/merchant/change-password" , element: <ChangemerchantPassword/> },
-      { path: "/management/admin/all" , element: <AllAdmin/> }
+      { path: "/management/admin/all" , element: <AllAdmin/> },
 
-      
 
+      { path: "/instant-settlement/terminals" , element: <InstantSettlementTerminal/> }
     ],
   },
 

@@ -74,6 +74,9 @@ export const GETTERMINALSTATE = 'terminal-state/all'
 export const GETTERMINALSTATEREPORT = '/terminal-state/report'
 export const GETMERCHANTTERMINALSTATE = '/terminal-state/merchant/all'
 export const GETMERCHANTTERMINALSTATEREPORT = '/terminal-state/merchant/report'
+
+export const GETINSTANTSETTLEMENTMERCHANTTERMINALS = '/instant-settlement-terminals/all'
+
 export const GETPROFILE = '/profile/all'  
 export const GETAUDITTRAIL = '/audit-trails/all'
 export const GETBROADCAST = '/broadcasts/all' 

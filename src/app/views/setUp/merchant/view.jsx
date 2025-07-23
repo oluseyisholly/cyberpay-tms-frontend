@@ -13,11 +13,16 @@ import CustomButton from "app/components/Button";
 import { BorderBottom } from "@mui/icons-material";
 import {
   showToastError,
+  showToastInfo,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
 import apiCall2 from "app/utils/apiCall2";
 import { useState, useEffect } from "react";
-import { errorResolver, seperateDateTime } from "app/utils/utils";
+import {
+  errorResolver,
+  resolveListOfRespones,
+  seperateDateTime,
+} from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
 import CustomCircularProgress from "app/components/CircularProgress";
 import { TerminalUploadDialog } from "./uploadTerminals";
@@ -158,10 +163,14 @@ const View = ({ merchantData, getMerchants, onClose }) => {
       formData.append("file", uploadFile);
       formData.append("merchantId", merchantData.merchantid);
       const instance = apiCall({ useFormData: true }); //
-      await instance.post(UPLOADISMERCHANTTERMINAL, formData); //
-      showToastSuccess("File uploaded successfully");
+      const response = await instance.post(UPLOADISMERCHANTTERMINAL, formData); //
+
+      response?.data?.description
+        ? showToastInfo(resolveListOfRespones(response?.data?.description))
+        : showToastSuccess("File uploaded successfully");
       setIsUplodTerminalDialogOpen(false);
     } catch (e) {
+
       showToastError(errorResolver(e));
     } finally {
       setUploadLoading(false);

@@ -126,6 +126,7 @@ export function extractErrorValues(errors) {
 
     return extractedValues;
   } catch (error) {
+    console.error("Error extracting values:", error);
     return "";
   }
 }
@@ -137,7 +138,18 @@ export const mapOptions = (data, labelField, valueField = null) =>
     </MenuItem>
   ));
 
+export function resolveListOfRespones(response) {
+  return (
+    <>
+      {response.split(",").map((line, idx) => (
+        <div key={idx}>{line}</div>
+      ))}
+    </>
+  );
+}
+
 export function errorResolver(error) {
+
   if (
     error?.response?.data?.statusCode == 400 &&
     error?.response?.data?.validationErrors
@@ -153,17 +165,16 @@ export function errorResolver(error) {
 }
 
 export function seperateDateTime(isoString, mode = "date") {
-  try{
- if (!isoString) return "";
-  console.log("isoString", isoString);
-  const dateObj = new Date(isoString);
-  return mode !== "date"
-    ? dateObj.toTimeString().split(" ")[0]
-    : dateObj.toISOString().split("T")[0];
-  }catch (error) {
+  try {
+    if (!isoString) return "";
+    console.log("isoString", isoString);
+    const dateObj = new Date(isoString);
+    return mode !== "date"
+      ? dateObj.toTimeString().split(" ")[0]
+      : dateObj.toISOString().split("T")[0];
+  } catch (error) {
     return "N/A";
   }
- 
 }
 
 export function round(number) {

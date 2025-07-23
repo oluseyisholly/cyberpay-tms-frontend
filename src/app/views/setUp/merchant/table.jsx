@@ -73,13 +73,9 @@ export default function MerchantTable() {
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
 
-      console.log(sortedMerchants);
-      console.log(response?.data?.pageInfo?.total);
-
       setMerchants(sortedMerchants);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-      console.error("API call error:", e); // Log the complete error
       const errorMessage =
         e?.response?.data?.message || "Failed to get all merchants";
       showToastError(errorMessage);
@@ -183,8 +179,8 @@ export default function MerchantTable() {
               <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>
-              <TableCell align="left">Merchant Id</TableCell>
               <TableCell align="left">Business Name</TableCell>
+              <TableCell align="left">Merchant Id</TableCell>
               <TableCell align="left">Verfication Status</TableCell>
               <TableCell align="left">Blocked Status</TableCell>
               <TableCell align="left">Instant Settlement Status</TableCell>

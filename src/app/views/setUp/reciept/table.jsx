@@ -93,9 +93,7 @@ export default function RecieptTable() {
       setLoading(false); // End loading
     }
   };
-  useEffect(() => {
-    getReceipts();
-  }, []);
+
   const handleAllFilter = async (
     per_page,
     searchQuery,
@@ -149,8 +147,6 @@ export default function RecieptTable() {
     setPage(0);
     handleAllFilter(rowsPerPage, term, dateRange);
   };
-
- 
 
   const debouncedSearch = useCallback(
     debounce(handleSearch, debounceTimer),
