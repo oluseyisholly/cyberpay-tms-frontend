@@ -61,7 +61,7 @@ export const apiCall = ({ useFormData }) => {
           message: "Unauthorized",
         };
 
-        role === authRoles.merchant
+        role === authRoles.merchantRole
           ? window.location.replace("/merchant/login")
           : window.location.replace("/");
         return Promise.reject(error);

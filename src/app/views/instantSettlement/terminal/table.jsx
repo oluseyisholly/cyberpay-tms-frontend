@@ -9,28 +9,15 @@ import {
   TablePagination,
   Icon,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Button,
-  Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
-import DateRangeFilter from "app/components/DateRangeFilter";
 import CustomSearchInput from "app/components/SearchInput";
-import CustomButton from "app/components/Button";
-import CustomModal from "app/components/CustomModal";
 import { StyledButtonWrapper, StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
 import {
-  GETTERMINAL,
   DELETETERMINAL,
-  UPLOADTERMINAL,
-  TERMINALBLOCK,
-  TERMINALUNBLOCK,
-  GETPROFILE,
   GETINSTANTSETTLEMENTMERCHANTTERMINALS,
+  GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT,
 } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
@@ -38,14 +25,13 @@ import {
   showToastError,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import { saveAs } from "file-saver";
 // import AddTerminal from "./AddTerminal";
 // import View from "./view";
-import { Visibility } from "@mui/icons-material";
-import { verifyData } from "app/utils/constant";
-import { debounceTimer, downloadFile } from "app/utils/utils";
+import { debounceTimer } from "app/utils/utils";
 import { useCallback } from "react";
 import debounce from "lodash.debounce";
+import { authRoles } from "app/auth/authRoles";
+import useAuth from "app/hooks/useAuth";
 
 export default function StockTable() {
   const [openAddTerminal, setOpenAddTerminal] = useState(false);
@@ -59,14 +45,11 @@ export default function StockTable() {
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
-  const [filteredTerminal, setFilteredTerminal] = useState([]);
-  const [uploadFile, setUploadFile] = useState(null);
-  const [uploadLoading, setUploadLoading] = useState(false);
-  const [openUploadDialog, setOpenUploadDialog] = useState(false);
   const [openViewTerminal, setOpenViewTerminal] = useState(false);
-  const [profile, setProfile] = useState([]);
   const [totalrecords, setTotalRecords] = useState(0);
-  const [isLoadingDownload, setIsLoadingDownload] = useState(false);
+  const { role } = useAuth();
+
+  const isMerchantRole = authRoles.merchantRole === role;
 
   const handleAllFilter = async (
     per_page,
@@ -77,18 +60,20 @@ export default function StockTable() {
     try {
       setLoading(true);
       const instance = apiCall2({ useFormData: false });
-      const response = await instance.get(
-        GETINSTANTSETTLEMENTMERCHANTTERMINALS,
-        {
-          params: {
-            per_page,
-            searchQuery,
-            // startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-            // endDate: dateRange[1]?.format("YYYY-MM-DD"),
-            page: page + 1,
-          },
-        }
-      );
+
+      const endpoint = isMerchantRole
+        ? GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT
+        : GETINSTANTSETTLEMENTMERCHANTTERMINALS;
+
+      const response = await instance.get(endpoint, {
+        params: {
+          per_page,
+          searchQuery,
+          // startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          // endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          page: page + 1,
+        },
+      });
       setTerminal(response?.data?.data?.data || []);
       setTotalRecords(response.data.data?.pageInfo.total);
     } catch (e) {
@@ -184,10 +169,11 @@ export default function StockTable() {
             <TableRow>
               <TableCell align="left">SN</TableCell>
               <TableCell align="left">Terminal ID</TableCell>
+              <TableCell align="left">Instant Settlement Merchant ID</TableCell>
               <TableCell align="left">Merchant ID</TableCell>
               <TableCell align="left">Merchant Name</TableCell>
               <TableCell align="left">Merchant Address</TableCell>
-              <TableCell align="left"></TableCell>
+              {!isMerchantRole && <TableCell align="left"></TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -209,32 +195,41 @@ export default function StockTable() {
                   <TableCell align="left">
                     {index + 1 + page * rowsPerPage}
                   </TableCell>
-                  <TableCell align="left">{Terminal.tid}</TableCell>
-                  <TableCell align="left">{Terminal.mid}</TableCell>
-                  <TableCell align="left">{Terminal.merchantname}</TableCell>
-                  <TableCell align="left">{Terminal.merchantaddress}</TableCell>
-                  <TableCell
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexDirection: "row",
-                    }}
-                    align="right"
-                  >
-                    {/* <IconButton onClick={() => handleEditTerminal(Terminal)}>
+                  <TableCell align="left">{Terminal?.tid}</TableCell>
+                  <TableCell align="left">
+                    {Terminal?.ISMerchantTerminal?.merchantid}
+                  </TableCell>
+                  <TableCell align="left">{Terminal?.mid}</TableCell>
+                  <TableCell align="left">{Terminal?.merchantname}</TableCell>
+                  <TableCell align="left">
+                    {Terminal?.merchantaddress}
+                  </TableCell>
+                  {!isMerchantRole && (
+                    <TableCell
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        flexDirection: "row",
+                      }}
+                      align="right"
+                    >
+                      {/* <IconButton onClick={() => handleEditTerminal(Terminal)}>
                       <Icon color="primary" fontSize="medium">
                         {"edit"}
                       </Icon>
                     </IconButton> */}
-                    <IconButton onClick={() => handleDeleteClick(Terminal.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"delete"}
-                      </Icon>
-                    </IconButton>
-                    {/* <IconButton onClick={() => openViewModal(Terminal)}>
+                      <IconButton
+                        onClick={() => handleDeleteClick(Terminal.id)}
+                      >
+                        <Icon color="error" fontSize="medium">
+                          {"delete"}
+                        </Icon>
+                      </IconButton>
+                      {/* <IconButton onClick={() => openViewModal(Terminal)}>
                       <Visibility />
                     </IconButton> */}
-                  </TableCell>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}

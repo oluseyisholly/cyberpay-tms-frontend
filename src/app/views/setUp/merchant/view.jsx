@@ -2,21 +2,17 @@ import React from "react";
 import { StyledModalHeader } from "app/views/styles";
 import { CircularProgress, IconButton, styled } from "@mui/material";
 import ImageIcon from "@mui/icons-material/Image";
-import Logo from "../../../../assets/zenith-bank.svg";
 import {
   GETINSTANTSETTLEMENTMERCHANT,
-  GETLOGOBYMERCHANTID,
   MERCHANTSACTIVATE,
   UPLOADISMERCHANTTERMINAL,
 } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
-import { BorderBottom } from "@mui/icons-material";
 import {
   showToastError,
   showToastInfo,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
-import apiCall2 from "app/utils/apiCall2";
 import { useState, useEffect } from "react";
 import {
   errorResolver,
@@ -42,11 +38,7 @@ const StyledViewBody = styled("div")(() => ({
     margin: "0px",
   },
 }));
-const StyledPrintArea = styled("div")({
-  "@media print": {
-    visibility: "visible",
-  },
-});
+
 
 const StyledFooter = styled("div")({
   display: "flex",
@@ -54,8 +46,6 @@ const StyledFooter = styled("div")({
 });
 
 const View = ({ merchantData, getMerchants, onClose }) => {
-  const [logo, setLogo] = useState("");
-  const [bankName, setBankName] = useState("");
   const [isUplodTerminalDialogOpen, setIsUplodTerminalDialogOpen] = useState(
     false
   );
@@ -73,26 +63,7 @@ const View = ({ merchantData, getMerchants, onClose }) => {
     setInstantSettlementMerchantDetails,
   ] = useState(false);
 
-  const handlePrint = () => {
-    window.print();
-  };
-  const handleAllFilter = async () => {
-    const instance = apiCall2({ useFormData: false });
 
-    try {
-      const response = await instance.get(
-        `${GETLOGOBYMERCHANTID}${merchantData?.terminal_id}`,
-        {}
-      );
-
-      setLogo(response.data.data.download);
-      setBankName(response.data.data.bankname);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get transactions";
-      showToastError(errorMessage);
-    }
-  };
 
   const handleFileChange = (event) => {
     setUploadFile(event.target.files[0]);
@@ -178,9 +149,9 @@ const View = ({ merchantData, getMerchants, onClose }) => {
   };
 
   useEffect(() => {
-    if (merchantData?.terminal_id) {
-      handleAllFilter();
-    }
+    // if (merchantData?.terminal_id) {
+    //   handleAllFilter();
+    // }
 
     if (merchantData?.instant_settlement) {
       getInstantSettlementDetails(merchantData?.id);

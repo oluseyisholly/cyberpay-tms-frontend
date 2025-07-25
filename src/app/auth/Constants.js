@@ -75,7 +75,14 @@ export const GETTERMINALSTATEREPORT = '/terminal-state/report'
 export const GETMERCHANTTERMINALSTATE = '/terminal-state/merchant/all'
 export const GETMERCHANTTERMINALSTATEREPORT = '/terminal-state/merchant/report'
 
-export const GETINSTANTSETTLEMENTMERCHANTTERMINALS = '/instant-settlement-terminals/all'
+export const GETINSTANTSETTLEMENTMERCHANTTERMINALS = '/instant-settlement-terminals/all';
+export const GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT = '/instant-settlement-terminals/merchants/all';
+
+export const GETINSTANTSETTLEMENTMERCHANTS = '/merchants/instant-settlement';
+export const GETINSTANTSETTLEMENTMERCHANTSWALLETHISTORY = '/merchants/instantsettlement/wallet-history/';
+export const GETINSTANTSETTLEMENTMERCHANTSWALLETHISTORYPERMERCHANT = '/merchants/instantsettlement/merchant/wallet-history/';
+
+
 
 export const GETPROFILE = '/profile/all'  
 export const GETAUDITTRAIL = '/audit-trails/all'

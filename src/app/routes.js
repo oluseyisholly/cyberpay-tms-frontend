@@ -142,6 +142,14 @@ const InstantSettlementTerminal = Loadable(
   lazy(() => import("app/views/instantSettlement/terminal"))
 );
 
+const InstantSettlementMerchant = Loadable(
+  lazy(() => import("app/views/instantSettlement/merchant"))
+);
+
+const InstantSettlementMerchantWalletHistory = Loadable(
+  lazy(() => import("app/views/instantSettlement/walletHistory"))
+);
+
 
 const ReportScheduler = Loadable(
   lazy(() => import("app/views/setUp/reportScheduler"))
@@ -211,7 +219,13 @@ const routes = [
       { path: "/management/admin/all" , element: <AllAdmin/> },
 
 
-      { path: "/instant-settlement/terminals" , element: <InstantSettlementTerminal/> }
+      { path: "/instant-settlement/terminals" , element: <InstantSettlementTerminal/> },
+      { path: "/instant-settlement/merchants" , element: <InstantSettlementMerchant/> },
+      { path: "/instant-settlement/merchants/wallet-history/:id" , element: <InstantSettlementMerchantWalletHistory/> },
+      { path: "/instant-settlement/merchants/wallet-history" , element: <InstantSettlementMerchantWalletHistory/> },
+
+
+
     ],
   },
 

@@ -2,6 +2,7 @@ import { MenuItem } from "@mui/material";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { differenceInSeconds, format } from "date-fns";
 import { useSnackbar } from "notistack";
+import { useNavigate } from "react-router-dom";
 
 export const convertHexToRGB = (hex) => {
   // check if it's a rgba
@@ -223,5 +224,17 @@ export const formatTime = (seconds) => {
   const s = seconds % 60;
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
+
+export const useCustomNavigate = () => {
+  const navigate = useNavigate();
+  return (path, state) => {
+    if (state) {
+      navigate(path, { state });
+    } else {
+      navigate(path);
+    }
+  };
+};
+
 
 export const debounceTimer = 500;
