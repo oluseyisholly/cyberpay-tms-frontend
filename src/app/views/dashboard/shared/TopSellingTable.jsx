@@ -68,7 +68,7 @@ export default function TopSellingTable({ dateRange }) {
   const [chartData, setChartData] = useState([]);
   const bgError = palette.error.main;
   // const bgPrimary = palette.primary.main;
-  const bgSecondary = palette.secondary.main;
+  const bgSecondary = palette.warning.main;
 
   const getCardType = async (dateRange) => {
     const instance = apiCall2({ useFormData: false });
@@ -132,7 +132,7 @@ export default function TopSellingTable({ dateRange }) {
           <TableBody>
             {chartData.map((product, index) => (
               <TableRow key={index} hover>
-                <TableCell sx={{ px: 0 }} align="left" colSpan={2}>
+                <TableCell sx={{ px: 2 }} align="left" colSpan={2}>
                   {["91", "06"].includes(product.response_code) ? (
                     <Small bgcolor={bgError}>{product.response_code}</Small>
                   ) : (

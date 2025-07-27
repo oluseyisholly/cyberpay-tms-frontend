@@ -118,7 +118,7 @@ export default function StatCards({dateRange}) {
 
             <Tooltip title="View Details" placement="top">
               <IconButton>
-                <ArrowRightAlt />
+                {/* <ArrowRightAlt /> */}
               </IconButton>
             </Tooltip>
           </StyledCard>
