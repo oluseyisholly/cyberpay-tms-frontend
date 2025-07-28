@@ -16,7 +16,7 @@ const Terminal = () => {
         <Breadcrumb
           routeSegments={[
             { name: "Instant Settlement" },
-            { name: "Wallet History" },
+            { name: "Wallet" },
           ]}
         />
       </Box>

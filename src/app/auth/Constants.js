@@ -45,6 +45,11 @@ export const CREATEREPORTSCHEDULER= `/reportScheduler/`
 export const RESENDOTP= `/users/resend-otp`
 export const RESENMERCHANTDOTP= `/merchants/resend-otp`
 
+export const PAYOUT= `/merchants/payout`
+
+
+
+
 
 
 

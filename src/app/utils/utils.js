@@ -150,7 +150,6 @@ export function resolveListOfRespones(response) {
 }
 
 export function errorResolver(error) {
-
   if (
     error?.response?.data?.statusCode == 400 &&
     error?.response?.data?.validationErrors
@@ -236,5 +235,26 @@ export const useCustomNavigate = () => {
   };
 };
 
+export const formartToNaira = (amount) => {
+  try {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+    }).format(amount);
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
+};
+
+export const formartfromNaira = (amount) => {
+  try {
+    const result = Number(amount.replace(/₦|,/g, ""));
+    return result;
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
+};
 
 export const debounceTimer = 500;

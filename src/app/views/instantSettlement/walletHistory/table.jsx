@@ -24,18 +24,23 @@ import debounce from "lodash.debounce";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import { authRoles } from "app/auth/authRoles";
 import useAuth from "app/hooks/useAuth";
+import CustomButton from "app/components/Button";
+import ViewWalletDetails from "./viewWalletDetails";
+import CustomModal from "app/components/CustomModal";
+import Payout from "./payout";
 
 export default function WalletHistoryTable({ walletId = "" }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [merchant, setMerchant] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedMerchant, setSelectedMerchant] = useState(null); // State to store selected Merchant data
   const [searchTerm, setSearchTerm] = useState("");
-  const [openViewMerchant, setOpenViewMerchant] = useState(false);
+  const [openViewWalletDetails, setOpenViewWalletDetails] = useState(false);
   const [totalrecords, setTotalRecords] = useState(0);
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
+  const [openPayout, setOpenPayout] = useState(false);
   const { role } = useAuth();
+
   const isMerchantRole = authRoles.merchantRole === role;
 
   const handleAllFilter = async (
@@ -99,8 +104,17 @@ export default function WalletHistoryTable({ walletId = "" }) {
   };
 
   const openViewModal = (data) => {
-    setSelectedMerchant(data);
-    setOpenViewMerchant(true);
+    setOpenViewWalletDetails(true);
+  };
+
+  const handleBackPayout = () => {
+    setOpenPayout(false);
+    setOpenViewWalletDetails(true);
+  };
+
+  const handleOpenPayout = () => {
+    setOpenViewWalletDetails(false);
+    setOpenPayout(true);
   };
 
   const handleDateRangeFilter = (range) => {
@@ -123,11 +137,13 @@ export default function WalletHistoryTable({ walletId = "" }) {
               debouncedSearch(e.target.value);
             }}
           /> */}
-          {/* <CustomButton
-            color={"primary"}
-            text={"Upload Merchant"}
-            onClick={handleOpenUploadDialog}
-          /> */}
+          {isMerchantRole && (
+            <CustomButton
+              color={"primary"}
+              text={"view wallet Details"}
+              onClick={() => setOpenViewWalletDetails(true)}
+            />
+          )}
         </StyledButtonWrapper>
       </StyledTableSection1>
       <Box overflow="auto">
@@ -198,6 +214,18 @@ export default function WalletHistoryTable({ walletId = "" }) {
           backIconButtonProps={{ "aria-label": "Previous Page" }}
         />
       </Box>
+
+      <CustomModal
+        isModalOpen={openViewWalletDetails}
+        onCancel={() => setOpenViewWalletDetails(false)}
+        children={<ViewWalletDetails openPayout={handleOpenPayout} />}
+      />
+
+      <CustomModal
+        isModalOpen={openPayout}
+        onCancel={() => handleBackPayout()}
+        children={<Payout />}
+      />
     </>
   );
 }

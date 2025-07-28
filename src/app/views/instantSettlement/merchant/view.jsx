@@ -1,5 +1,5 @@
 import React from "react";
-import { StyledModalHeader } from "app/views/styles";
+import { StyledModalHeader, StyledViewBody } from "app/views/styles";
 import { CircularProgress, IconButton, styled } from "@mui/material";
 import ImageIcon from "@mui/icons-material/Image";
 import {
@@ -12,25 +12,13 @@ import {
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
 import { useState, useEffect } from "react";
-import { errorResolver, useCustomNavigate } from "app/utils/utils";
+import {
+  errorResolver,
+  formartToNaira,
+  useCustomNavigate,
+} from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
 import CustomCircularProgress from "app/components/CircularProgress";
-const StyledViewBody = styled("div")(() => ({
-  paddingBlock: "20px",
-  width: " 100%",
-
-  "& div": {
-    display: "flex",
-    paddingBlock: "2px",
-    justifyContent: "space-between",
-    alignItem: "center",
-    borderBottom: "solid 1px #d9d9d9",
-  },
-
-  "& h4": {
-    margin: "0px",
-  },
-}));
 
 const StyledFooter = styled("div")({
   display: "flex",
@@ -131,7 +119,8 @@ const View = ({ merchantData, onClose }) => {
               <div>
                 <h4>BALANCE</h4>
                 <span>
-                  {instantSettlementMerchantDetails?.balance ?? "N/A"}
+                  {formartToNaira(instantSettlementMerchantDetails?.balance) ??
+                    "N/A"}
                 </span>
               </div>
             </>

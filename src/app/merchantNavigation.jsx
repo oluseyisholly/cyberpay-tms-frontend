@@ -48,14 +48,9 @@ export const instantSettlementMerchantNavigations = [
         path: "/instant-settlement/terminals",
       },
       {
-        name: "Payout",
+        name: "Wallet",
         iconText: "SI",
-        path: "/instant-settlement/payout",
-      },
-      {
-        name: "Wallet History",
-        iconText: "SI",
-        path: "/instant-settlement/merchants/wallet-history",
+        path: "/instant-settlement/wallet",
       },
     ],
   },

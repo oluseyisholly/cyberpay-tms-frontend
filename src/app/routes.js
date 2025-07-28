@@ -222,7 +222,7 @@ const routes = [
       { path: "/instant-settlement/terminals" , element: <InstantSettlementTerminal/> },
       { path: "/instant-settlement/merchants" , element: <InstantSettlementMerchant/> },
       { path: "/instant-settlement/merchants/wallet-history/:id" , element: <InstantSettlementMerchantWalletHistory/> },
-      { path: "/instant-settlement/merchants/wallet-history" , element: <InstantSettlementMerchantWalletHistory/> },
+      { path: "/instant-settlement/wallet" , element: <InstantSettlementMerchantWalletHistory/> },
 
 
 
