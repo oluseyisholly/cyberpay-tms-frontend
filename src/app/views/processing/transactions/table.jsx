@@ -56,6 +56,7 @@ const StyledTable = styled(Table)(() => ({
       "& td": {
         paddingLeft: 0,
         textTransform: "capitalize",
+        paddingInline: "10px",
         whiteSpace: "nowrap",
         overflow: "hidden",
         textOverflow: "ellipsis",
