@@ -40,8 +40,9 @@ const Form = ({ editable = false }) => {
       const instance = apiCall({ useFormData: false });
 
       const response = await instance.patch(MODIFYUSER, values);
+      sessionStorage.setItem("fullName", values.fullname);
+      sessionStorage.setItem("phonenumber", values.phonenumber);
       showToastSuccess(response.data.message || "User modified successfully");
-      window.location.reload();
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);

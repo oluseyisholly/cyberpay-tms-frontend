@@ -113,9 +113,9 @@ export default function UpgradeTable() {
   };
 
   useEffect(() => {
-    getLogos();
     GetBanks();
   }, []);
+  
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
