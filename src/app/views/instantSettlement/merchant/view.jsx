@@ -45,19 +45,27 @@ const View = ({ merchantData, onClose }) => {
         GETINSTANTSETTLEMENTMERCHANT + merchantId
       );
 
+
       setInstantSettlementMerchantDetails(response?.data?.details);
-    } catch (e) {}
+    } catch (e) {
+      console.log(e);
+    }
 
     setLoadingInstantSettlementMerchantDetails(false);
   };
 
   useEffect(() => {
+    console.log(merchantData);
+
     if (merchantData?.instant_settlement) {
       getInstantSettlementDetails(merchantData?.id);
     }
   }, [merchantData]);
 
   const handleMechantNavigate = () => {
+    if (!instantSettlementMerchantDetails?.walletId) {
+      return showToastError("Error Routing To View Details");
+    }
     navigate(
       "/instant-settlement/merchants/wallet-history/" +
         instantSettlementMerchantDetails?.walletId
