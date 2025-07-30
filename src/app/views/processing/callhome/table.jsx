@@ -27,7 +27,7 @@ import {
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { authRoles } from "app/auth/authRoles";
 import useAuth from "app/hooks/useAuth";
-import { debounceTimer, formatDateTime } from "app/utils/utils";
+import { debounceTimer, formatDateTime, refreshTimer } from "app/utils/utils";
 import { useCallback } from "react";
 import { debounce } from "lodash";
 
@@ -45,9 +45,10 @@ export default function CallHomeTable() {
   const [totalrecords, setTotalRecords] = useState(0);
 
   const getCallHome = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
     try {
+      setLoading(true); // Start loading
+      const instance = apiCall2({ useFormData: false });
+
       const endpoint =
         authRoles.merchantRole === role
           ? GETMERCHANTTERMINALSTATE
@@ -71,9 +72,10 @@ export default function CallHomeTable() {
     per_page,
     searchQuery,
     dateRange,
-    page = 0
+    page = 0,
+    hardRefresh = true
   ) => {
-    setLoading(true);
+    setLoading(true && hardRefresh);
     const instance = apiCall2({ useFormData: false });
 
     try {
@@ -98,10 +100,6 @@ export default function CallHomeTable() {
             },
       });
 
-      const sortedCallhome = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-
       setCallHome(response.data.data);
       setFilteredCallHome(response.data.data);
       setTotalRecords(response.data.pageInfo.total);
@@ -113,9 +111,19 @@ export default function CallHomeTable() {
       setLoading(false);
     }
   };
+
+  const refresh = () =>
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page, false);
+
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-  }, [page, rowsPerPage, searchTerm, dateRange]);
+
+    const interval = setInterval(() => {
+      refresh();
+    }, refreshTimer);
+
+    return () => clearInterval(interval); //
+  }, [searchTerm, dateRange, rowsPerPage, page]);
 
   const handleChangePage = async (_, newPage) => {
     setPage(newPage);
@@ -126,6 +134,7 @@ export default function CallHomeTable() {
     setRowsPerPage(newRowsPerPage);
     setPage(0);
   };
+
   const handleSearch = (term) => {
     setSearchTerm(term);
     setPage(0);
@@ -192,7 +201,6 @@ export default function CallHomeTable() {
           value={dateRange}
           handleChange={handleDateRangeFilter}
         />
-
         <StyledButtonWrapper>
           <CustomSearchInput
             value={searchTerm}
@@ -238,7 +246,7 @@ export default function CallHomeTable() {
               </TableRow>
             ) : (
               filteredCallHome.map((callhome, index) => (
-                <TableRow key={index}>
+                <TableRow key={callhome.id}>
                   <TableCell align="left">
                     {index + 1 + page * rowsPerPage}
                   </TableCell>

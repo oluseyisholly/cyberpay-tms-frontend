@@ -2,15 +2,11 @@ import React from "react";
 import { StyledModalHeader } from "app/views/styles";
 import { CircularProgress, IconButton, styled } from "@mui/material";
 import ImageIcon from "@mui/icons-material/Image";
-import Logo from "../../../../assets/zenith-bank.svg";
 import {
   GETLOGOBYMERCHANTID,
-  MERCHANTSACTIVATE,
   TERMINALBLOCK,
-  TERMINALUNBLOCK,
 } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
-import { BorderBottom } from "@mui/icons-material";
 import {
   showToastError,
   showToastInfo,
@@ -18,9 +14,9 @@ import {
 } from "app/components/Toast/ToastNotification";
 import apiCall2 from "app/utils/apiCall2";
 import { useState, useEffect } from "react";
-import { errorResolver, seperateDateTime } from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
 import { verifyData } from "app/utils/constant";
+
 const StyledViewBody = styled("div")(() => ({
   paddingBlock: "20px",
   width: " 100%",
@@ -92,10 +88,6 @@ const View = ({ terminalData, getTerminals, onClose, profile }) => {
     setLoadingBlockRequest(false);
   };
 
-  // const profileName = profile.find((item) => item.id == terminalData.profileid)
-  //   ?.name;
-
-  // console.log(profileName);
 
   useEffect(() => {
     if (terminalData?.terminal_id) {

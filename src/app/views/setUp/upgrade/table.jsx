@@ -64,13 +64,11 @@ import { GETUPGRADE, DELETEUPGRADE } from "app/auth/Constants";
 
 export default function UpgradeTable() {
   const [openAddUpgrade, setOpenAddUpgrade] = useState(false);
-  const [openEditUpgrade, setOpenEditUpgrade] = useState(false);
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [Upgrade, setUpgrade] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedUpgrade, setSelectedUpgrade] = useState(null); // State to store selected Upgrade data
   const [UpgradeToDelete, setUpgradeToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -93,8 +91,8 @@ export default function UpgradeTable() {
         params: {
           per_page,
           searchQuery,
-          startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
-          endDate: dateRange[1]?.format("YYYY-MM-DD"),
+          // startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
+          // endDate: dateRange[1]?.format("YYYY-MM-DD"),
           page: page + 1, // API might expect a 1-based index for pages
         },
       });
@@ -141,32 +139,9 @@ export default function UpgradeTable() {
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
-  const generateCSV = (Upgrade) => {
-    const headers = ["S/N", "Id", "Name", "Key"];
 
-    const rows = Upgrade.map((upgrade, index) => [
-      index + 1,
-      upgrade.id,
-      upgrade.name,
-      upgrade.component1,
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.join(",")),
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, "Upgrade.csv");
-  };
   const handleCloseModal = () => {
     setOpenAddUpgrade(false);
-    setOpenEditUpgrade(false);
-  };
-
-  const handleEditUpgrade = (key) => {
-    setSelectedUpgrade(key);
-    setOpenEditUpgrade(true);
   };
 
   const handleDeleteClick = (upgradeId) => {

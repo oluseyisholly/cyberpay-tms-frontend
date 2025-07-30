@@ -153,17 +153,16 @@ export function errorResolver(error) {
 }
 
 export function seperateDateTime(isoString, mode = "date") {
-  try{
- if (!isoString) return "";
-  console.log("isoString", isoString);
-  const dateObj = new Date(isoString);
-  return mode !== "date"
-    ? dateObj.toTimeString().split(" ")[0]
-    : dateObj.toISOString().split("T")[0];
-  }catch (error) {
+  try {
+    if (!isoString) return "";
+    console.log("isoString", isoString);
+    const dateObj = new Date(isoString);
+    return mode !== "date"
+      ? dateObj.toTimeString().split(" ")[0]
+      : dateObj.toISOString().split("T")[0];
+  } catch (error) {
     return "N/A";
   }
- 
 }
 
 export function round(number) {
@@ -213,4 +212,21 @@ export const formatTime = (seconds) => {
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
+export const highlightText = (text, searchTerm) => {
+  const safeText = text || "";
+  if (!searchTerm.trim()) return safeText;
+
+  const parts = safeText.split(new RegExp(`(${searchTerm})`, "gi"));
+  return parts.map((part, index) =>
+    part.toLowerCase() === searchTerm.toLowerCase() ? (
+      <span key={index} style={{ backgroundColor: "yellow" }}>
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+};
+
 export const debounceTimer = 500;
+export const refreshTimer = 30000;

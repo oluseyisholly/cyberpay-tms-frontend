@@ -27,7 +27,7 @@ import { saveAs } from "file-saver"; // Import the file-saver package
 import AddVirtualAccount from "./AddVirtualAccount.jsx";
 import { StyledButtonWrapper, StyledTableSection1 } from "app/views/styles";
 import { useCallback } from "react";
-import { debounceTimer } from "app/utils/utils";
+import { debounceTimer, highlightText } from "app/utils/utils";
 import { debounce } from "lodash";
 const StyledTable = styled(Table)(() => ({
   whiteSpace: "pre",
@@ -55,22 +55,7 @@ const StyledTable = styled(Table)(() => ({
   },
 }));
 
-// Helper function to highlight search term
-const highlightText = (text, searchTerm) => {
-  const safeText = text || "";
-  if (!searchTerm.trim()) return safeText;
 
-  const parts = safeText.split(new RegExp(`(${searchTerm})`, "gi"));
-  return parts.map((part, index) =>
-    part.toLowerCase() === searchTerm.toLowerCase() ? (
-      <span key={index} style={{ backgroundColor: "yellow" }}>
-        {part}
-      </span>
-    ) : (
-      part
-    )
-  );
-};
 
 export default function VirtualAccountTable() {
   const [page, setPage] = useState(0);
