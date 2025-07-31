@@ -250,7 +250,7 @@ export default function MerchantLogin() {
                     </LoadingButton>
 
                     <Paragraph>
-                      Don't have an account?
+                      {/* Don't have an account? */}
                       {/* <NavLink
                         to="/session/signup"
                         style={{ color: theme.palette.primary.main, marginLeft: 5 }}

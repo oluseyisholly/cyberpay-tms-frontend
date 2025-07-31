@@ -54,30 +54,30 @@ export const apiCall = ({ useFormData }) => {
       return config;
     },
 
-    // function (error) {
-    //   if (error?.response?.status === 401) {
-    //     sessionStorage.removeItem("token");
+    function (error) {
+      if (error?.response?.status === 401) {
+        sessionStorage.removeItem("token");
 
-    //     error = {
-    //       message: "Unauthorized",
-    //     };
+        error = {
+          message: "Unauthorized",
+        };
 
-    //     role === authRoles.merchantRole
-    //       ? window.location.replace("/merchant/login")
-    //       : window.location.replace("/");
-    //     return Promise.reject(error);
-    //   }
+        role === authRoles.merchantRole
+          ? window.location.replace("/merchant/login")
+          : window.location.replace("/");
+        return Promise.reject(error);
+      }
 
-    //   if (updateOnlineStatus() === "offline") {
-    //     error = {
-    //       message:
-    //         "You are currently offline. Kindly turn on your network or try again",
-    //     };
-    //     return Promise.reject(error);
-    //   }
+      if (updateOnlineStatus() === "offline") {
+        error = {
+          message:
+            "You are currently offline. Kindly turn on your network or try again",
+        };
+        return Promise.reject(error);
+      }
 
-    //   return Promise.reject(error);
-    // }
+      return Promise.reject(error);
+    }
   );
 
   function updateOnlineStatus() {
