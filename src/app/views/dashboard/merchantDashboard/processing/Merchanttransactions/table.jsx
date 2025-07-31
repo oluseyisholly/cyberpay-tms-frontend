@@ -24,6 +24,7 @@ import {
 import apiCallForMerchant2 from "app/utils/merchantapicall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { saveAs } from "file-saver"; // Import the file-saver package
+import { highlightText } from "app/utils/utils";
 
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
@@ -52,22 +53,6 @@ const StyledTable = styled(Table)(() => ({
   },
 }));
 
-// Helper function to highlight search term
-const highlightText = (text, searchTerm) => {
-  const safeText = text || "";
-  if (!searchTerm.trim()) return safeText;
-
-  const parts = safeText.split(new RegExp(`(${searchTerm})`, "gi"));
-  return parts.map((part, index) =>
-    part.toLowerCase() === searchTerm.toLowerCase() ? (
-      <span key={index} style={{ backgroundColor: "yellow" }}>
-        {part}
-      </span>
-    ) : (
-      part
-    )
-  );
-};
 
 export default function TransactionTable() {
   const [page, setPage] = useState(0);

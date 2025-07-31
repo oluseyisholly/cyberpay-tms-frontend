@@ -239,17 +239,7 @@ export default function JwtLogin() {
                     >
                       Login
                     </LoadingButton>
-
-                    <Paragraph>
-                      Don't have an account?
-                      {/* <NavLink
-                        to="/session/signup"
-                        style={{ color: theme.palette.primary.main, marginLeft: 5 }}
-                      >
-                        Register
-                      </NavLink> */}
-                    </Paragraph>
-                  </form>
+                    </form>
                 )}
               </Formik>
             </ContentBox>

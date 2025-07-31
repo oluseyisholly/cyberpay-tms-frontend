@@ -87,9 +87,9 @@ const PendingMerchant = Loadable(
 const PendingBankUsers = Loadable(
   lazy(() => import("app/views/pending/bankusers"))
 );
-const Stock = Loadable(
-  lazy(() => import("app/views/setUp/stock"))
-  );
+// const Stock = Loadable(
+//   lazy(() => import("app/views/setUp/stock"))
+//   );
 
 const Bank = Loadable(
   lazy(() => import("app/views/setUp/banks"))
@@ -178,7 +178,7 @@ const routes = [
       { path: "/pending/terminal" , element: <PendingTerminal /> },
       { path: "/pending/merchants" , element: <PendingMerchant /> },
       { path: "/pending/bankusers" , element: <PendingBankUsers /> },
-      { path: "/setUp/stock" , element: <Stock /> },
+      // { path: "/setUp/stock" , element: <Stock /> },
       { path: "/setUp/bank" , element: <Bank /> },
       { path: "/setUp/logo" , element: <Logo /> },
       { path: "/setUp/broadcast" , element: <Broadcast /> },
