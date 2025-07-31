@@ -17,7 +17,10 @@ import * as Yup from "yup";
 
 import useAuth from "app/hooks/useAuth";
 import { Paragraph } from "app/components/Typography";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import Logo from "app/components/Logo";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { RemoveRedEyeSharp } from "@mui/icons-material";
@@ -111,28 +114,29 @@ export default function MerchantLogin() {
   //   }
   // };
 
-  
-    const handleFormSubmit = async (values) => {
+  const handleFormSubmit = async (values) => {
+    
+    try {
       setLoading(true);
-      try {
-        const response = await merchantLogin(
-          values.username,
-          values.password,
-          loginAttempts
-        ); // Pass loginAttempts to login function
-  
-        if (response.success) {
-          showToastSuccess(response.message);
-          navigate(`/merchant/login-verify?username=${values.username}`);
-        }
-      } catch (e) {
-        const errorMessage =
-          e?.response?.data?.message || "An error occurred during login";
-        showToastError(errorMessage);
-      } finally {
-        setLoading(false);
+
+      const response = await merchantLogin(
+        values.username,
+        values.password,
+        loginAttempts
+      ); // Pass loginAttempts to login function
+
+      if (response.success) {
+        showToastSuccess(response.message);
+        navigate(`/merchant/login-verify?username=${values.username}`);
       }
-    };
+    } catch (e) {
+      const errorMessage =
+        e?.response?.data?.message || "An error occurred during login";
+      showToastError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);

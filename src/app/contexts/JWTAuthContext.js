@@ -113,7 +113,6 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true, message: response?.data?.message };
     } catch (error) {
-      console.log(error?.response?.data);
 
       const errorMessage = error?.response?.data?.message || "Login failed";
       showToastError(errorMessage);

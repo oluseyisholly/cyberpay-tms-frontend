@@ -19,8 +19,6 @@ export const apiCall = ({ useFormData }) => {
 
       const token = sessionStorage.getItem("token");
 
-      console.log(token);
-
       config.headers = {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",

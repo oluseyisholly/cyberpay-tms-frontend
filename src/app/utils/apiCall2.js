@@ -20,7 +20,6 @@ export const apiCall2 = ({ useFormData }) => {
 
       const token = sessionStorage.getItem("token");
 
-      console.log(role ,authRoles.merchantRole)
 
       config.headers = {
         Authorization: `Bearer ${token}`,
