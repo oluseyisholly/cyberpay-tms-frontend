@@ -27,8 +27,6 @@ import {
   GETTERMINAL,
   DELETETERMINAL,
   UPLOADTERMINAL,
-  TERMINALBLOCK,
-  TERMINALUNBLOCK,
   GETPROFILE,
 } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";

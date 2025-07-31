@@ -124,7 +124,7 @@ const View = ({ merchantData, onClose }) => {
                   {instantSettlementMerchantDetails?.businessCode || "N/A"}
                 </span>
               </div>
-              <div>
+              <div className="balance">
                 <h4>BALANCE</h4>
                 <span>
                   {formartToNaira(instantSettlementMerchantDetails?.balance) ??

@@ -6,19 +6,26 @@ import { Container } from "app/views/styles";
 import WalletHistoryTable from "./table";
 import { useParams } from "react-router-dom";
 import useAuth from "app/hooks/useAuth";
+import { authRoles } from "app/auth/authRoles";
 
 const Terminal = () => {
   const { id } = useParams();
+  const { role } = useAuth();
+
+  const isMerchantRole = authRoles.merchantRole === role;
+  const navigationTag = isMerchantRole
+    ? [{ name: "Instant Settlement" }, { name: "Wallet" }]
+    : [
+        { name: "Instant Settlement" },
+        { name: "Merchant" },
+        { name: "Wallet History" },
+      ];
+      
 
   return (
     <Container>
       <Box className="breadcrumb">
-        <Breadcrumb
-          routeSegments={[
-            { name: "Instant Settlement" },
-            { name: "Wallet" },
-          ]}
-        />
+        <Breadcrumb routeSegments={navigationTag} />
       </Box>
 
       <WalletHistoryTable walletId={id || ""} />

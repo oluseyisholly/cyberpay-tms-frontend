@@ -265,27 +265,6 @@ const AddMerchant = ({
           />
 
           {/* <Field
-            name="bankaccountnumber"
-            type="text"
-            as={CustomFormInput}
-            label="Bank Account Number"
-            asterisk={false}
-          /> */}
-          {/* <Field
-            name="bankname"
-            type="text"
-            as={CustomFormInput}
-            label="Bank Name"
-            asterisk={false}
-          />
-          <Field
-            name="bankcode"
-            type="text"
-            as={CustomFormInput}
-            label="Bank Code"
-            asterisk={false}
-          /> */}
-          {/* <Field
             name="nin"
             type="text"
             as={CustomFormInput}
@@ -313,6 +292,32 @@ const AddMerchant = ({
             label="Instant Settlement Merchant?"
           />
           {/* <RadioInput /> */}
+
+          {formik.values.instant_settlement === "true" && (
+            <>
+              <Field
+                name="bankcode"
+                type="text"
+                as={CustomFormInput}
+                label="Bank"
+                asterisk={false}
+              />
+              <Field
+                name="bankaccountnumber"
+                type="text"
+                as={CustomFormInput}
+                label="Account Number"
+                asterisk={false}
+              />
+              <Field
+                name="bankaccountname"
+                type="text"
+                as={CustomFormInput}
+                label="Account Name"
+                asterisk={false}
+              />
+            </>
+          )}
         </StyledFormBody>
 
         <StyledButtonWrapper>
