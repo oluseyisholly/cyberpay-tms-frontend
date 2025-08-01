@@ -54,7 +54,6 @@ export default function MerchantTable() {
   const [merchantToDelete, setMerchantToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-
   // Loading state for each merchant
 
   const getMerchants = async (per_page, searchQuery, dateRange, page = 0) => {
@@ -184,8 +183,8 @@ export default function MerchantTable() {
               <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Full Name</TableCell>
               <TableCell align="left">Email</TableCell>
-              <TableCell align="left">Merchant Id</TableCell>
               <TableCell align="left">Business Name</TableCell>
+              <TableCell align="left">Merchant Id</TableCell>
               <TableCell align="left">Verfication Status</TableCell>
               <TableCell align="left">Blocked Status</TableCell>
               <TableCell align="left">Actions</TableCell>

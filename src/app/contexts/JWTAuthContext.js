@@ -113,7 +113,6 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true, message: response?.data?.message };
     } catch (error) {
-
       const errorMessage = error?.response?.data?.message || "Login failed";
       showToastError(errorMessage);
       return { success: false, message: errorMessage };
@@ -262,22 +261,6 @@ export const AuthProvider = ({ children }) => {
       navigate("/");
     }
   };
-
-  useEffect(() => {
-    const interceptor = axios.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response && error.response.status === 401) {
-          logout();
-        }
-        return Promise.reject(error);
-      }
-    );
-
-    return () => {
-      axios.interceptors.response.eject(interceptor);
-    };
-  }, []);
 
   useEffect(() => {
     const initializeAuth = () => {
