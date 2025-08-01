@@ -65,7 +65,7 @@ export const apiCall2 = ({ useFormData }) => {
 
       if (error?.response?.status === 401) {
         sessionStorage.removeItem("token");
-        role === authRoles.merchant
+        role === authRoles.merchantRole
           ? window.location.replace("/merchant/login")
           : window.location.replace("/");
       }
