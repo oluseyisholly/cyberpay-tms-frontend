@@ -175,7 +175,7 @@ export default function JwtLogin() {
           <Grid item sm={6} xs={12}>
             <ContentBox>
               <Logo />
-              <h2>Enter OTP</h2>
+              <h3>Enter OTP</h3>
               <OtpInput
                 value={otp}
                 numInputs={numInputs}

@@ -36,14 +36,14 @@ const ContentBox = styled("div")(() => ({
   position: "relative",
   background: "rgba(0, 0, 0, 0.01)",
 
-  ".icon-wrapper": {
-    height: "70px",
+  // ".icon-wrapper": {
+  //   height: "70px",
 
-    img: {
-      width: "110px",
-      height: "50px",
-    },
-  },
+    // img: {
+    //   width: "110px",
+    //   height: "50px",
+    // },
+  // },
 }));
 
 const StyledRoot = styled("div")(() => ({
