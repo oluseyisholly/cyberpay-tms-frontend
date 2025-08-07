@@ -39,7 +39,6 @@ import { debounce } from "lodash";
 import { debounceTimer } from "app/utils/utils";
 import { useCallback } from "react";
 
-
 export default function HostKeysTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
@@ -131,6 +130,9 @@ export default function HostKeysTable() {
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
     handleAllFilter(rowsPerPage, searchTerm, range);
+  };
+  const handleGetAllKeys = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange);
   };
 
   const handleChangePage = (_, newPage) => {
@@ -296,7 +298,12 @@ export default function HostKeysTable() {
       <CustomModal
         isModalOpen={openAddHostKeys}
         onCancel={handleCloseModal} // Close modal on cancel
-        children={<AddHostKeys onClose={handleCloseModal} />}
+        children={
+          <AddHostKeys
+            onClose={handleCloseModal}
+            handleGetAllKeys={handleGetAllKeys}
+          />
+        }
       />
 
       <CustomModal
@@ -307,6 +314,7 @@ export default function HostKeysTable() {
             editable={true}
             hostkeyData={selectedHostKeys}
             onClose={handleCloseModal}
+            handleGetAllKeys={handleGetAllKeys}
           />
         }
       />
