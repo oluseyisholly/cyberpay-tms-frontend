@@ -169,7 +169,7 @@ const View = ({ transactionData }) => {
                 height={"22px"}
                 text={
                   transactionData?.transactionstatus === "PENDING"
-                    ? "91"
+                    ? ""
                     : transactionData?.response_code
                 }
                 minWidth="50px"
