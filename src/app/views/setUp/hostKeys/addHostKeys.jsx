@@ -7,11 +7,12 @@ import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
 import apiCall from "app/utils/apiCall";
 import { useState, useEffect } from "react";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { EDITKEY, CREATEKEY } from "app/auth/Constants";
 import { LoadingButton } from "@mui/lab";
-
-
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -29,28 +30,37 @@ const validationSchema = Yup.object().shape({
   name: Yup.string().required(" required"),
   component1: Yup.string().required("required"),
   component2: Yup.string().required("required"),
-
 });
 
-const AddHostKeys = ({ editable = false, hostkeyData, onClose }) => {
-  const [loading, setLoading] = useState(false)
- 
+const AddHostKeys = ({
+  editable = false,
+  hostkeyData,
+  onClose,
+  handleGetAllKeys,
+}) => {
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values, { setSubmitting }) => {
-    setLoading(true); 
+    setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
 
       let response;
       if (editable) {
-        response = await instance.patch(`${EDITKEY}${hostkeyData.id}`, values); 
-        showToastSuccess(response.data.message || "Host key updated successfully");
+        response = await instance.patch(`${EDITKEY}${hostkeyData.id}`, values);
+        showToastSuccess(
+          response.data.message || "Host key updated successfully"
+        );
         onClose();
       } else {
         response = await instance.post(CREATEKEY, values);
-        showToastSuccess(response.data.message || "Host key created successfully");
+        showToastSuccess(
+          response.data.message || "Host key created successfully"
+        );
         onClose();
       }
+
+      handleGetAllKeys();
     } catch (error) {
       const errorMessage = error?.response?.data?.message || "Operation failed";
       showToastError(errorMessage);
@@ -73,7 +83,7 @@ const AddHostKeys = ({ editable = false, hostkeyData, onClose }) => {
       formik.setValues({
         name: hostkeyData.name,
         component1: hostkeyData.component1,
-        component2: hostkeyData.component2
+        component2: hostkeyData.component2,
       });
     }
   }, [editable, hostkeyData]);
@@ -87,19 +97,14 @@ const AddHostKeys = ({ editable = false, hostkeyData, onClose }) => {
 
       <FormikProvider value={formik}>
         <StyledFormBody>
-          <Field
-            name="name"
-            type="text"
-            as={CustomFormInput}
-            label="Name"
-          />
+          <Field name="name" type="text" as={CustomFormInput} label="Name" />
           <Field
             name="component1"
             type="text"
             as={CustomFormInput}
             label="Component 1"
           />
-           <Field
+          <Field
             name="component2"
             type="text"
             as={CustomFormInput}
@@ -107,17 +112,17 @@ const AddHostKeys = ({ editable = false, hostkeyData, onClose }) => {
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-        <LoadingButton
-          type="submit"
-          color="primary"
-          loading={loading}
-          variant="contained"
-          sx={{ my: 2 }}
-          onClick={() => formik.handleSubmit()} // Ensure this calls formik.handleSubmit()
-          disabled={loading}
-        >
-          Submit
-        </LoadingButton>
+          <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={() => formik.handleSubmit()} // Ensure this calls formik.handleSubmit()
+            disabled={loading}
+          >
+            Submit
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>

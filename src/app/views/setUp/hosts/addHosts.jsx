@@ -1,7 +1,7 @@
 import { MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CustomFormInput from "app/components/CustomInput";
 import { LoadingButton } from "@mui/lab";
@@ -9,7 +9,10 @@ import { StyledModalHeader } from "app/views/styles";
 import CustomSelectInput from "app/components/CustomSelectInput";
 import { CREATEHOST, EDITHOST } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
-import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -28,10 +31,7 @@ const validationSchema = Yup.object().shape({
   ssl: Yup.string().required("required"),
   ip: Yup.string().required("required"),
   port: Yup.string().required("required"),
-  friendlyname: Yup.string().required("required"),
   mestype: Yup.string().required("required"),
-  remark: Yup.string().required("required"),
-
 });
 
 const ssl = [
@@ -44,17 +44,22 @@ const sslOptions = ssl.map((option) => (
   </MenuItem>
 ));
 
-const AddHosts = ({ editable = false, hostData, onClose, handleGetAllHosts}) => {
-  const [loading, setLoading] = useState(false)
- 
+const AddHosts = ({
+  editable = false,
+  hostData,
+  onClose,
+  handleGetAllHosts,
+}) => {
+  const [loading, setLoading] = useState(false);
+
   const handleSubmit = async (values, { setSubmitting }) => {
-    setLoading(true); 
+    setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
 
       let response;
       if (editable) {
-        response = await instance.patch(`${EDITHOST}${hostData.id}`, values); 
+        response = await instance.patch(`${EDITHOST}${hostData.id}`, values);
         showToastSuccess(response.data.message || "Host updated successfully");
         onClose();
         handleGetAllHosts();
@@ -78,9 +83,8 @@ const AddHosts = ({ editable = false, hostData, onClose, handleGetAllHosts}) => 
       name: "",
       ip: "",
       port: "",
-      friendlyname: "",
-       mestype: "",
-      remark: ""
+      mestype: "",
+      remarks: "",
     },
     onSubmit: handleSubmit,
     validationSchema,
@@ -91,15 +95,14 @@ const AddHosts = ({ editable = false, hostData, onClose, handleGetAllHosts}) => 
         name: hostData.name,
         ssl: hostData.ssl,
         ip: hostData.ip,
-        port: hostData.port ? String(hostData.port) : "", 
-        friendlyname: hostData.friendlyname,
+        port: hostData.port ? String(hostData.port) : "",
         mestype: hostData.mestype,
-        remark: hostData.remark,
-
+        remarks: hostData.remarks,
       });
     }
-  }, [editable, hostData]);
+  }, [editable, hostData?.id]);
 
+  console.log(hostData);
 
   return (
     <>
@@ -120,32 +123,33 @@ const AddHosts = ({ editable = false, hostData, onClose, handleGetAllHosts}) => 
           />
           <Field name="ip" type="text" as={CustomFormInput} label="IP" />
           <Field name="port" type="text" as={CustomFormInput} label="Port" />
+
           <Field
-            name="friendlyname"
+            name="mestype"
             type="text"
             as={CustomFormInput}
-            label="Friendly Name"
+            label="Mestype"
           />
-          <Field name="mestype" type="text" as={CustomFormInput} label="Mestype" />
           <Field
-            name="remark"
+            name="remarks"
             type="text"
             as={CustomFormInput}
-            label="Remark"
+            label="Remarks"
+            asterisk={false}
           />
         </StyledFormBody>
         <StyledButtonWrapper>
-        <LoadingButton
-  type="submit"
-  color="primary"
-  loading={loading}
-  variant="contained"
-  sx={{ my: 2 }}
-  onClick={() => formik.handleSubmit()} // Ensure this calls formik.handleSubmit()
-  disabled={loading}
->
-  Submit
-</LoadingButton>      
+          <LoadingButton
+            type="submit"
+            color="primary"
+            loading={loading}
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={() => formik.handleSubmit()} // Ensure this calls formik.handleSubmit()
+            disabled={loading}
+          >
+            Submit
+          </LoadingButton>
         </StyledButtonWrapper>
       </FormikProvider>
     </>
