@@ -196,7 +196,7 @@ const routes = [
       { path: "/setUp/hosts" , element: <Host /> },
       { path: "/setUp/bank-users" , element: <BankUsers /> },
       { path: "/setUp/communications" , element: <Communications /> },
-      // { path: "/setUp/report-scheduler" , element: <ReportScheduler /> },
+      { path: "/setUp/report-scheduler" , element: <ReportScheduler /> },
       { path: "/management/modify-details" , element: <ModifyDetails /> },
 
       { path: "/management/users/new" , element: <NewUser /> },
