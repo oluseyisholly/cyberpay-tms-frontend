@@ -1,4 +1,4 @@
-import { Icon, MenuItem, styled } from "@mui/material";
+import { MenuItem, styled } from "@mui/material";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import React from "react";
@@ -18,6 +18,7 @@ import { useEffect } from "react";
 import { verifyData } from "app/utils/constant";
 import naijaStates from "naija-state-local-government";
 import CustomSelectInput from "app/components/CustomSelectInput";
+import RadioInput from "app/components/RadioInput";
 
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
@@ -40,12 +41,16 @@ const validationSchema = Yup.object().shape({
     .email("invalid email address")
     .required("Email is required"),
   businessname: Yup.string().required("Business Name is required"),
+  instant_settlement: Yup.string().required("required"),
+
   merchantid: Yup.string()
     .required("Merchant ID is required")
     .length(15, "Merchant Id must be exactly 15 characters"),
   // nin: Yup.string().length(11, "NIN must be exactly 11 characters"),
   // bvn: Yup.string().length(11, "BVN must be exactly 11 characters"),
-  phonenumber: Yup.string().matches(/^0\d{10}$/, "Invalid phone number"),
+  phonenumber: Yup.string()
+    .required("Phone Number is required")
+    .matches(/^0\d{10}$/, "Invalid phone number"),
   // bankaccountnumber: Yup.string().length(
   //   10,
   //   "Account Number must be exactly 10 characters"
@@ -61,6 +66,12 @@ const AddMerchant = ({
   const [loading, setLoading] = useState(false); // State for loading status
 
   const handleSubmit = async (values, { setSubmitting }) => {
+    console.log("values", values);
+    let _values = {
+      ...values,
+      instant_settlement: values.instant_settlement === "true",
+    };
+
     setLoading(true); // Set loading state to true when API call starts
     try {
       const instance = apiCall({ useFormData: false });
@@ -68,7 +79,7 @@ const AddMerchant = ({
       if (editable) {
         const response = await instance.patch(
           `${EDITMERCHANTS}${merchantData.id}`,
-          values
+          _values
         );
         showToastSuccess(
           response.data.message || "Merchant Edited successfully"
@@ -76,7 +87,7 @@ const AddMerchant = ({
         handleGetAllMerchant();
         onClose();
       } else {
-        const response = await instance.post(CREATEMERCHANTS, values);
+        const response = await instance.post(CREATEMERCHANTS, _values);
         showToastSuccess(
           response.data.message || "Merchant created successfully"
         );
@@ -112,6 +123,7 @@ const AddMerchant = ({
       city: "",
       businessaddress: "",
       businesstype: "",
+      instant_settlement: "",
       businessname: "",
       bankname: "",
       bankaccountnumber: "",
@@ -195,7 +207,6 @@ const AddMerchant = ({
             type="text"
             as={CustomFormInput}
             label="Phone Number"
-            asterisk={false}
           />
           <Field
             name="dob"
@@ -254,27 +265,6 @@ const AddMerchant = ({
           />
 
           {/* <Field
-            name="bankaccountnumber"
-            type="text"
-            as={CustomFormInput}
-            label="Bank Account Number"
-            asterisk={false}
-          /> */}
-          {/* <Field
-            name="bankname"
-            type="text"
-            as={CustomFormInput}
-            label="Bank Name"
-            asterisk={false}
-          />
-          <Field
-            name="bankcode"
-            type="text"
-            as={CustomFormInput}
-            label="Bank Code"
-            asterisk={false}
-          /> */}
-          {/* <Field
             name="nin"
             type="text"
             as={CustomFormInput}
@@ -295,6 +285,39 @@ const AddMerchant = ({
             label="CAC Number"
             asterisk={false}
           /> */}
+          <Field
+            name="instant_settlement"
+            type="text"
+            as={RadioInput}
+            label="Instant Settlement Merchant?"
+          />
+          {/* <RadioInput /> */}
+
+          {formik.values.instant_settlement === "true" && (
+            <>
+              <Field
+                name="bankcode"
+                type="text"
+                as={CustomFormInput}
+                label="Bank"
+                asterisk={false}
+              />
+              <Field
+                name="bankaccountnumber"
+                type="text"
+                as={CustomFormInput}
+                label="Account Number"
+                asterisk={false}
+              />
+              <Field
+                name="bankaccountname"
+                type="text"
+                as={CustomFormInput}
+                label="Account Name"
+                asterisk={false}
+              />
+            </>
+          )}
         </StyledFormBody>
 
         <StyledButtonWrapper>

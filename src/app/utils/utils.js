@@ -2,6 +2,7 @@ import { MenuItem } from "@mui/material";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { differenceInSeconds, format } from "date-fns";
 import { useSnackbar } from "notistack";
+import { useNavigate } from "react-router-dom";
 
 export const convertHexToRGB = (hex) => {
   // check if it's a rgba
@@ -126,6 +127,7 @@ export function extractErrorValues(errors) {
 
     return extractedValues;
   } catch (error) {
+    console.error("Error extracting values:", error);
     return "";
   }
 }
@@ -136,6 +138,16 @@ export const mapOptions = (data, labelField, valueField = null) =>
       {option[labelField]}
     </MenuItem>
   ));
+
+export function resolveListOfRespones(response) {
+  return (
+    <>
+      {response.split(",").map((line, idx) => (
+        <div key={idx}>{line}</div>
+      ))}
+    </>
+  );
+}
 
 export function errorResolver(error) {
   if (
@@ -212,6 +224,40 @@ export const formatTime = (seconds) => {
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
+export const useCustomNavigate = () => {
+  const navigate = useNavigate();
+  return (path, state) => {
+    if (state) {
+      navigate(path, { state });
+    } else {
+      navigate(path);
+    }
+  };
+};
+
+
+export const formartToNaira = (amount) => {
+  try {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+    }).format(amount);
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
+};
+
+export const formartfromNaira = (amount) => {
+  try {
+    const result = Number(amount.replace(/₦|,/g, ""));
+    return result;
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
+  }
+
 export const highlightText = (text, searchTerm) => {
   const safeText = text || "";
   if (!searchTerm.trim()) return safeText;
@@ -227,6 +273,8 @@ export const highlightText = (text, searchTerm) => {
     )
   );
 };
+
+
 
 export const debounceTimer = 500;
 export const refreshTimer = 30000;

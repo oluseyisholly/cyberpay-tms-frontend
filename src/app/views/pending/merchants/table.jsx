@@ -38,8 +38,6 @@ export default function PendingMerchantsTable() {
   const [openViewMerchant, setOpenViewMerchant] = useState(false);
   const [merchantData, setMerchantData] = useState({});
 
-
-
   const [totalrecords, setTotalRecords] = useState(0);
 
   const handleAllFilter = async (
@@ -147,8 +145,6 @@ export default function PendingMerchantsTable() {
               <TableCell align="left">Email</TableCell>
               <TableCell align="left">Business Name</TableCell>
               <TableCell align="left"></TableCell>
-
-              <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -174,8 +170,6 @@ export default function PendingMerchantsTable() {
                   <TableCell align="left">{merchant.fullname}</TableCell>
                   <TableCell align="left">{merchant.email}</TableCell>
                   <TableCell align="left">{merchant.businessname}</TableCell>
-                  <TableCell align="left">{merchant.nin}</TableCell>
-                  <TableCell align="left">{merchant.bvn}</TableCell>
                   <TableCell align="left">
                     <IconButton onClick={() => openViewModal(merchant)}>
                       <Visibility />

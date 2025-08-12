@@ -56,6 +56,15 @@ export const navigations = [
   },
 
   {
+    name: "Instant Settlement",
+    icon: "https",
+    children: [
+      { name: "Terminals", iconText: "SI", path: "/instant-settlement/terminals" },
+      { name: "Merchants", iconText: "SI", path: "/instant-settlement/merchants" },
+    ],
+  },
+
+  {
     name: "Host Management",
     icon: "https",
     children: [

@@ -127,8 +127,16 @@ export const AuthProvider = ({ children }) => {
         otp,
       });
 
-      const { token, role, usertype, message, fullname, email, phonenumber } =
-        response.data;
+      const {
+        token,
+        role,
+        usertype,
+        message,
+        fullname,
+        email,
+        phonenumber,
+        instant_settlement,
+      } = response.data;
 
       // Save token and user info to session storage
       sessionStorage.setItem("token", token);
@@ -161,7 +169,8 @@ export const AuthProvider = ({ children }) => {
         otp,
       });
 
-      const { token, role, usertype, message } = response.data;
+      const { token, role, usertype, message, instant_settlement } =
+        response.data;
 
       // Save token and user info to session storage
       sessionStorage.setItem("token", token);
@@ -169,6 +178,7 @@ export const AuthProvider = ({ children }) => {
       sessionStorage.setItem("userRole", role);
       sessionStorage.setItem("merchantuserType", usertype);
       sessionStorage.setItem("merchantuserName", username);
+      sessionStorage.setItem("isInstantSettlement", instant_settlement);
 
       // Store the username
       dispatch({
@@ -249,6 +259,7 @@ export const AuthProvider = ({ children }) => {
       sessionStorage.removeItem("merchantuserType");
       sessionStorage.removeItem("merchantuserName");
       sessionStorage.removeItem("merchantfullName");
+      sessionStorage.removeItem("isInstantSettlement");
 
       navigate("/merchant/login");
     } else {
