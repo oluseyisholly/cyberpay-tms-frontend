@@ -160,7 +160,7 @@ const HandleDownloadCSV = async () => {
           value={searchTerm}
           handleOnChange={(e) => handleSearch(e.target.value)} // Handle search input change
         />
-          <CustomButton color={"primary"} text={"download csv"} onClick={HandleDownloadCSV}/>
+          <CustomButton color={"primary"} text={"download CSV"} onClick={HandleDownloadCSV}/>
         </div>
 
       </StyledTableSection1>

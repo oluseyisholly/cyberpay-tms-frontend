@@ -6,11 +6,11 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CustomFormInput from "app/components/CustomInput";
 import CustomButton from "app/components/Button";
 import { StyledModalHeader } from "app/views/styles";
-import apiCallForMerchant from "app/utils/merchantapiCall";
 import { CHANGEMERCHANTPASSWORD } from "app/auth/Constants";
 import { showToastError, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { useState } from "react";
 import { LoadingButton } from "@mui/lab";
+import apiCall from "app/utils/apiCall";
 
 
 
@@ -37,7 +37,7 @@ const Form = ({ editable = false }) => {
   const handleSubmit = async (values, { setSubmitting }) => {
     setLoading(true);
     try {
-      const instance = apiCallForMerchant({ useFormData: false });
+      const instance = apiCall({ useFormData: false });
   
     
        const response = await instance.post(CHANGEMERCHANTPASSWORD, values);

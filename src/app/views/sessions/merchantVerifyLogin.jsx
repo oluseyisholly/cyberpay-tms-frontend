@@ -175,7 +175,7 @@ export default function JwtLogin() {
             <ContentBox>
               <Logo />
 
-              <h2>Enter OTP</h2>
+              <h3>Enter OTP</h3>
               <OtpInput
                 value={otp}
                 numInputs={numInputs}

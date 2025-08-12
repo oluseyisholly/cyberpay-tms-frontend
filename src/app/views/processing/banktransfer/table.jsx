@@ -19,9 +19,14 @@ import {
   StyledTableSection1,
 } from "app/views/styles";
 import apiCall2 from "app/utils/apiCall2";
-import { GETBANKTRANSFER, GETBANKTRANSFERREPORT, GETMERCHANTBANKTRANSFER, GETMERCHANTBANKTRANSFERREPORT } from "app/auth/Constants";
+import {
+  GETBANKTRANSFER,
+  GETBANKTRANSFERREPORT,
+  GETMERCHANTBANKTRANSFER,
+  GETMERCHANTBANKTRANSFERREPORT,
+} from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { debounceTimer, seperateDateTime } from "app/utils/utils";
+import { debounceTimer, refreshTimer, seperateDateTime } from "app/utils/utils";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
@@ -41,20 +46,22 @@ export default function RecieptTable() {
   const [totalrecords, setTotalRecords] = useState(0);
   const [transaction, setTransactionData] = useState("");
   const [openViewTransactions, setOpenViewTransactions] = useState(false);
-  const {role} = useAuth();
+  const { role } = useAuth();
 
   const handleAllFilter = async (
     per_page,
     searchQuery,
     dateRange,
-    page = 0
+    page = 0,
+    hardrefresh = true
   ) => {
-    setLoading(true);
+    setLoading(true && hardrefresh);
     const instance = apiCall2({ useFormData: false });
 
-    const endpoint = authRoles.merchantRole === role
-         ? GETMERCHANTBANKTRANSFER
-         : GETBANKTRANSFER
+    const endpoint =
+      authRoles.merchantRole === role
+        ? GETMERCHANTBANKTRANSFER
+        : GETBANKTRANSFER;
 
     try {
       const response = await instance.get(endpoint, {
@@ -88,9 +95,19 @@ export default function RecieptTable() {
       setLoading(false);
     }
   };
+
+  const refresh = () =>
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page, false);
+
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-  }, [page, rowsPerPage, searchTerm, dateRange]);
+
+    const interval = setInterval(() => {
+      refresh();
+    }, refreshTimer);
+
+    return () => clearInterval(interval); //
+  }, [searchTerm, dateRange, rowsPerPage, page]);
 
   const handleChangePage = async (_, newPage) => {
     setPage(newPage);
@@ -107,10 +124,10 @@ export default function RecieptTable() {
     handleAllFilter(rowsPerPage, term, dateRange, page);
   };
 
-   const debouncedSearch = useCallback(
-      debounce(handleSearch, debounceTimer),
-      []
-    );
+  const debouncedSearch = useCallback(
+    debounce(handleSearch, debounceTimer),
+    []
+  );
 
   const handleDateRangeFilter = (range) => {
     setDateRange(range);
@@ -120,10 +137,10 @@ export default function RecieptTable() {
   const HandleDownloadCSV = async () => {
     const instance = apiCall2({ useFormData: false }); // Use the same instance you used to fetch transactions
     try {
-
-      const endpoint = authRoles.merchantRole === role
-         ? GETMERCHANTBANKTRANSFERREPORT
-         : GETBANKTRANSFERREPORT
+      const endpoint =
+        authRoles.merchantRole === role
+          ? GETMERCHANTBANKTRANSFERREPORT
+          : GETBANKTRANSFERREPORT;
 
       const response = await instance.get(endpoint, {
         params: dateRange
@@ -179,7 +196,7 @@ export default function RecieptTable() {
           />
           <CustomButton
             color={"primary"}
-            text={"download csv"}
+            text={"download CSV"}
             onClick={HandleDownloadCSV}
           />
         </StyledButtonWrapper>

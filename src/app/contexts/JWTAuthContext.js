@@ -102,12 +102,6 @@ export const AuthProvider = ({ children }) => {
 
   const merchantLogin = async (username, password, count) => {
     try {
-      // const response = await instance.post(LOGIN, {
-      //   username,
-      //   password,
-      //   count,
-      // });
-
       const response = await axios.post(
         `${process.env.REACT_APP_BASE_URL}${MERCHANTLOGIN}`,
         {
@@ -278,22 +272,6 @@ export const AuthProvider = ({ children }) => {
       navigate("/");
     }
   };
-
-  useEffect(() => {
-    const interceptor = axios.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response && error.response.status === 401) {
-          logout();
-        }
-        return Promise.reject(error);
-      }
-    );
-
-    return () => {
-      axios.interceptors.response.eject(interceptor);
-    };
-  }, []);
 
   useEffect(() => {
     const initializeAuth = () => {

@@ -9,10 +9,9 @@ export default function Logo() {
 }
 
 const StyledLogo = styled("div")(() => ({
-  height: "70px",
-
+  paddingBlock: '10px',
   img: {
-    width: "110px",
+    width: "180px",
     height: "50px",
   },
 }));

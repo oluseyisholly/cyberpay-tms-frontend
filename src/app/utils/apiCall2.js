@@ -62,6 +62,7 @@ export const apiCall2 = ({ useFormData }) => {
         return Promise.reject(error);
       }
 
+
       if (error?.response?.status === 401) {
         sessionStorage.removeItem("token");
         role === authRoles.merchantRole

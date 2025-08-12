@@ -4,21 +4,9 @@ export const merchantNavigations = [
     name: "Processing",
     icon: "receipt_long",
     children: [
-      {
-        name: "All Transactions",
-        path: "processing/merchantTransactions",
-        iconText: "AT",
-      },
-      {
-        name: "Call Home",
-        path: "processing/merchantCallhome",
-        iconText: "PT",
-      },
-      {
-        name: "Bank Transfer",
-        path: "processing/merchantBankTransfer",
-        iconText: "CT",
-      },
+      { name: "Transactions", path: "processing/merchantTransactions", iconText: "AT" },
+      { name: "Call Home", path: "processing/merchantCallhome", iconText: "PT" },
+      { name: "Bank Transfer", path: "processing/merchantBankTransfer", iconText: "CT" },
     ],
   },
 

@@ -2,7 +2,6 @@ import { authRoles } from "app/auth/authRoles";
 import axios from "axios";
 
 export const apiCall = ({ useFormData }) => {
-
   const role = sessionStorage.getItem("userRole");
 
   const instance = axios.create({
@@ -19,7 +18,6 @@ export const apiCall = ({ useFormData }) => {
       config.baseURL = process.env.REACT_APP_BASE_URL;
 
       const token = sessionStorage.getItem("token");
-
 
       config.headers = {
         Authorization: `Bearer ${token}`,
@@ -53,6 +51,7 @@ export const apiCall = ({ useFormData }) => {
     function (config) {
       return config;
     },
+
     function (error) {
       if (error?.response?.status === 401) {
         sessionStorage.removeItem("token");

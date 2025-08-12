@@ -64,7 +64,7 @@ export default function Campaigns({ dateRange }) {
           <Small color="text.secondary">{item.name}</Small>
           <MatxProgressBar
             value={percentage(item.successfultransactioncount, item.value)}
-            color="primary"
+            color="success"
             text={`Sucessful ${percentage(
               item.successfultransactioncount,
               item.value
@@ -72,7 +72,7 @@ export default function Campaigns({ dateRange }) {
           />
           <MatxProgressBar
             value={percentage(item.failedtransactioncount, item.value)}
-            color="secondary"
+            color="error"
             text={`Failed ${percentage(
               item.failedtransactioncount,
               item.value

@@ -28,13 +28,12 @@ import {
 } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { saveAs } from "file-saver"; // Import the file-saver package
 import { useProfile } from "app/contexts/ProfileContext";
 import { StyledButtonWrapper, StyledTableSection1 } from "app/views/styles";
 import useAuth from "app/hooks/useAuth";
 import { authRoles } from "app/auth/authRoles";
 import { useCallback } from "react";
-import { debounceTimer } from "app/utils/utils";
+import { debounceTimer, highlightText, refreshTimer } from "app/utils/utils";
 import { debounce } from "lodash";
 // STYLED COMPONENT
 const StyledTable = styled(Table)(() => ({
@@ -44,6 +43,7 @@ const StyledTable = styled(Table)(() => ({
     "& tr": {
       "& th": {
         paddingLeft: 0,
+        paddingInline: "10px",
         paddingRight: 0,
         fontSize: "14px",
         wordBreak: "normal",
@@ -55,6 +55,7 @@ const StyledTable = styled(Table)(() => ({
       "& td": {
         paddingLeft: 0,
         textTransform: "capitalize",
+        paddingInline: "10px",
         whiteSpace: "nowrap",
         overflow: "hidden",
         textOverflow: "ellipsis",
@@ -63,45 +64,6 @@ const StyledTable = styled(Table)(() => ({
   },
 }));
 
-// Helper function to highlight search term
-const highlightText = (text, searchTerm) => {
-  const safeText = text || "";
-  if (!searchTerm.trim()) return safeText;
-
-  const parts = safeText.split(new RegExp(`(${searchTerm})`, "gi"));
-  return parts.map((part, index) =>
-    part.toLowerCase() === searchTerm.toLowerCase() ? (
-      <span key={index} style={{ backgroundColor: "yellow" }}>
-        {part}
-      </span>
-    ) : (
-      part
-    )
-  );
-};
-export function TIME_From_Storage() {
-  let TimeHour = localStorage.getItem("HOUR");
-  let TimeMin = localStorage.getItem("MIN");
-  let TimeSec = localStorage.getItem("SEC");
-
-  if (TimeHour !== null) {
-    return +TimeHour;
-  } else if (TimeMin !== null) {
-    return +TimeMin;
-  } else if (TimeSec !== null) {
-    return +TimeSec;
-  }
-}
-
-export const getDefaultTimer = () => {
-  const storedTimer = localStorage.getItem("RefreshTimer");
-  return storedTimer ? Number(storedTimer) : 30000; // Default to 60 seconds (60000 ms)
-};
-
-// Function to set the timer to localStorage (e.g., when changed by the user)
-export const setRefreshTimer = (newTimer) => {
-  localStorage.setItem("RefreshTimer", newTimer);
-};
 
 export default function TransactionTable() {
   const [page, setPage] = useState(0);
@@ -116,61 +78,21 @@ export default function TransactionTable() {
   const [totalrecords, setTotalRecords] = useState(0);
   const { role } = useAuth();
 
-  const Refresh = async () => {
-    const instance = apiCall2({ useFormData: false });
-
-    const endpoint =
-      authRoles.merchantRole === role ? GETMERCHANTTRANSACTION : GETTRANSACTION;
-
-    try {
-      const response = await instance.get(endpoint, {
-        params: dateRange
-          ? {
-              per_page: rowsPerPage,
-              searchQuery: searchTerm,
-              startDate: dateRange[0]?.format("YYYY-MM-DD"),
-              endDate: dateRange[1]?.format("YYYY-MM-DD"),
-              page: page + 1, // API might expect a 1-based index for pages
-            }
-          : {
-              per_page: rowsPerPage,
-              searchQuery: searchTerm,
-              page: page + 1, // API might expect a 1-based index for pages
-            },
-      });
-
-      const sortedTransactions = response.data.data.sort(
-        (a, b) => new Date(b.date_trans) - new Date(a.date_trans)
-      );
-
-      setTransactions(response.data.data);
-      setFilteredTransactions(response.data.data);
-      setTotalRecords(response.data.pageInfo.total);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get transactions";
-      showToastError(errorMessage);
-    } finally {
-    }
+  const refresh = () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page, false);
   };
-
-  useEffect(() => {
-    const timerInterval = getDefaultTimer();
-    const interval = setInterval(() => {
-      Refresh();
-    }, timerInterval);
-
-    return () => clearInterval(interval); //
-  }, [searchTerm, dateRange, rowsPerPage, page]);
 
   const handleAllFilter = async (
     per_page,
     searchQuery,
     dateRange,
-    page = 0
+    page = 0,
+    hardrefresh = true
   ) => {
-    setLoading(true);
+    setLoading(true && hardrefresh);
     const instance = apiCall2({ useFormData: false });
+
+    console.log();
 
     const endpoint =
       authRoles.merchantRole === role ? GETMERCHANTTRANSACTION : GETTRANSACTION;
@@ -207,8 +129,15 @@ export default function TransactionTable() {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
+
+    const interval = setInterval(() => {
+      refresh();
+    }, refreshTimer);
+
+    return () => clearInterval(interval); //
   }, [page, rowsPerPage, searchTerm, dateRange]);
 
   const handleChangePage = async (_, newPage) => {
@@ -282,9 +211,6 @@ export default function TransactionTable() {
     }
   };
 
-  const handleManualRefresh = () => {
-    Refresh(); // Fetch data on button click
-  };
   return (
     <>
       <StyledTableSection1>
@@ -300,13 +226,8 @@ export default function TransactionTable() {
           />
           <CustomButton
             color={"primary"}
-            text={"download csv"}
+            text={"download CSV"}
             onClick={HandleDownloadCSV}
-          />
-          <CustomButton
-            color={"primary"}
-            text={"Refresh"}
-            onClick={handleManualRefresh}
           />
         </StyledButtonWrapper>
       </StyledTableSection1>
@@ -325,6 +246,9 @@ export default function TransactionTable() {
               </TableCell>
               <TableCell align="left" className="tablecell">
                 RRN
+              </TableCell>
+              <TableCell align="left" className="tablecell">
+                Merchant Name
               </TableCell>
               <TableCell align="left" style={{ width: "150px" }}>
                 Amount
@@ -347,9 +271,6 @@ export default function TransactionTable() {
               </TableCell>
               <TableCell align="left" style={{ width: "100px" }}>
                 Host
-              </TableCell>
-              <TableCell align="left" className="tablecell">
-                Merchant
               </TableCell>
               <TableCell align="left" className="tablecell">
                 Extras
@@ -397,6 +318,9 @@ export default function TransactionTable() {
                     {highlightText(transaction.rrn, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
+                    {highlightText(transaction.merchantname, searchTerm)}
+                  </TableCell>
+                  <TableCell align="left">
                     ₦{highlightText(transaction.amount, searchTerm)}
                   </TableCell>
                   <TableCell align="left">
@@ -407,7 +331,7 @@ export default function TransactionTable() {
                       height={"22px"}
                       text={
                         transaction?.transactionstatus === "PENDING"
-                          ? "91"
+                          ? ""
                           : transaction?.response_code
                       }
                       color={
@@ -435,9 +359,7 @@ export default function TransactionTable() {
                   <TableCell align="left">
                     {highlightText(transaction.processor || "N/A", searchTerm)}
                   </TableCell>
-                  <TableCell align="left">
-                    {highlightText(transaction.merchantname, searchTerm)}
-                  </TableCell>
+
                   <TableCell align="">
                     {highlightText(transaction.extras || "N/A", searchTerm)}
                   </TableCell>

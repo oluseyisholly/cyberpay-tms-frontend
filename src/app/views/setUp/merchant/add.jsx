@@ -137,8 +137,8 @@ const AddMerchant = ({
   });
 
   const states = naijaStates.states();
-  const lgas = formik.values.state
-    ? naijaStates.lgas(formik.values.state).lgas
+  const lgas = formik.values?.state
+    ? (naijaStates?.lgas(formik?.values?.state) || { lgas: [] })?.lgas
     : [];
 
   const lgaOptions = lgas.map((item, index) => (
@@ -329,7 +329,7 @@ const AddMerchant = ({
             sx={{ my: 2 }}
             onClick={formik.handleSubmit}
             disabled={
-              (loading || merchantData?.status !== verifyData?.rejected) &&
+              (loading || (merchantData?.status !== verifyData?.rejected)) &&
               editable
             }
           >

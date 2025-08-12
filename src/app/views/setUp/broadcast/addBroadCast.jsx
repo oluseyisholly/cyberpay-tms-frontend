@@ -37,7 +37,6 @@ const validationSchema = Yup.object().shape({
   url: Yup.string().required(" required"),
   protocol: Yup.string().required("required"),
   bankcode: Yup.string().required("required"),
-  bankname: Yup.string().required("required"),
   // remarks: Yup.string().required("required"),
 });
 
