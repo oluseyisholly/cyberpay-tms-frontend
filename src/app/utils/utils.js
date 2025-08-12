@@ -224,6 +224,40 @@ export const formatTime = (seconds) => {
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
+export const useCustomNavigate = () => {
+  const navigate = useNavigate();
+  return (path, state) => {
+    if (state) {
+      navigate(path, { state });
+    } else {
+      navigate(path);
+    }
+  };
+};
+
+
+export const formartToNaira = (amount) => {
+  try {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+    }).format(amount);
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
+};
+
+export const formartfromNaira = (amount) => {
+  try {
+    const result = Number(amount.replace(/₦|,/g, ""));
+    return result;
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
+  }
+
 export const highlightText = (text, searchTerm) => {
   const safeText = text || "";
   if (!searchTerm.trim()) return safeText;
@@ -239,6 +273,8 @@ export const highlightText = (text, searchTerm) => {
     )
   );
 };
+
+
 
 export const debounceTimer = 500;
 export const refreshTimer = 30000;
