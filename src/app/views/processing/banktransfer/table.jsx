@@ -26,7 +26,12 @@ import {
   GETMERCHANTBANKTRANSFERREPORT,
 } from "app/auth/Constants";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { debounceTimer, refreshTimer, seperateDateTime } from "app/utils/utils";
+import {
+  debounceTimer,
+  formatDateTime,
+  refreshTimer,
+  seperateDateTime,
+} from "app/utils/utils";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CustomModal from "app/components/CustomModal";
 import View from "./view";
@@ -215,6 +220,7 @@ export default function RecieptTable() {
               <TableCell align="left">Payer Acc.Name</TableCell>
               <TableCell align="left">Reference</TableCell>
               <TableCell align="left">Details</TableCell>
+              <TableCell align="left">Transaction Time</TableCell>
               <TableCell align="left"></TableCell>
 
               {/* <TableCell minWidth={"200px"} align="left">
@@ -261,17 +267,20 @@ export default function RecieptTable() {
                     {transaction?.bank_merchant?.tid}
                   </TableCell>
                   <TableCell align="left">
-                    {Number(transaction.amount).toLocaleString()}
+                    {Number(transaction?.amount).toLocaleString()}
                   </TableCell>
-                  <TableCell align="left">{transaction.account}</TableCell>
+                  <TableCell align="left">{transaction?.account}</TableCell>
                   <TableCell align="left">
-                    {transaction.bank_transfer_client}
+                    {transaction?.bank_merchant?.bank_transfer_client}
                   </TableCell>
                   <TableCell align="left">
-                    {transaction.payer_account_name}
+                    {transaction?.payer_account_name || "N/A"}
                   </TableCell>
-                  <TableCell align="left">{transaction.reference}</TableCell>
-                  <TableCell align="left">{transaction.details}</TableCell>
+                  <TableCell align="left">{transaction?.reference}</TableCell>
+                  <TableCell align="left">{transaction?.details}</TableCell>
+                  <TableCell align="left">
+                    {formatDateTime(transaction?.created_at)}
+                  </TableCell>
                   <TableCell align="">
                     <IconButton onClick={() => openViewModal(transaction)}>
                       <VisibilityIcon />
