@@ -5,7 +5,11 @@ import React from "react";
 import ImageIcon from "@mui/icons-material/Image";
 import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
-import { CREATEMERCHANTS, EDITMERCHANTS } from "app/auth/Constants";
+import {
+  CREATEMERCHANTS,
+  EDITMERCHANTS,
+  NAMEENQUIRY,
+} from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
 import {
   showToastError,
@@ -103,6 +107,27 @@ const AddMerchant = ({
     }
   };
 
+  const handleNameEnquiry = async (accountNumber) => {
+    try {
+      const payload = {
+        accountNumber,
+        bankCode: formik?.values?.bankcode,
+      };
+
+      console.log(payload);
+
+      const instance = apiCall({ useFormData: false });
+
+      const response = await instance.post(NAMEENQUIRY, payload);
+
+      console.log(response);
+      showToastSuccess(response.data.message || "Name Enquired Sucessfully");
+    } catch (error) {
+      showToastError(errorResolver(error));
+    } finally {
+    }
+  };
+
   useEffect(() => {
     if (editable && merchantData) {
       formik.setValues({ ...merchantData });
@@ -147,6 +172,12 @@ const AddMerchant = ({
     </MenuItem>
   ));
 
+  const bankOptions = banks.map((item, index) => (
+    <MenuItem key={item.code} value={item.code}>
+      {item.name}
+    </MenuItem>
+  ));
+
   const stateOptions = states.map((item, index) => (
     <MenuItem key={index} value={item}>
       {item}
@@ -155,6 +186,13 @@ const AddMerchant = ({
 
   const handleLgaChange = (event) => {
     formik.setFieldValue("lga", event.target.value);
+  };
+
+  const handleAccountNumberChange = async (event) => {
+    formik.setFieldValue("bankaccountnumber", event.target.value);
+    if (event.target.value.length === 10) {
+      await handleNameEnquiry(event.target.value);
+    }
   };
 
   const handleStateChange = (event) => {
@@ -293,31 +331,34 @@ const AddMerchant = ({
           />
           {/* <RadioInput /> */}
 
-          {formik.values.instant_settlement === "true" && (
-            <>
-              <Field
-                name="bankcode"
-                type="text"
-                as={CustomFormInput}
-                label="Bank"
-                asterisk={false}
-              />
-              <Field
-                name="bankaccountnumber"
-                type="text"
-                as={CustomFormInput}
-                label="Account Number"
-                asterisk={false}
-              />
-              <Field
-                name="bankaccountname"
-                type="text"
-                as={CustomFormInput}
-                label="Account Name"
-                asterisk={false}
-              />
-            </>
-          )}
+          {formik.values.instant_settlement === verifyData.true &&
+            editable === false && (
+              <>
+                <Field
+                  name="bankcode"
+                  type="text"
+                  as={CustomSelectInput}
+                  options={bankOptions}
+                  label="Bank"
+                  asterisk={false}
+                />
+                <Field
+                  name="bankaccountnumber"
+                  type="text"
+                  as={CustomFormInput}
+                  onChange={handleAccountNumberChange}
+                  label="Account Number"
+                  asterisk={false}
+                />
+                <Field
+                  name="bankaccountname"
+                  type="text"
+                  as={CustomFormInput}
+                  label="Account Name"
+                  asterisk={false}
+                />
+              </>
+            )}
         </StyledFormBody>
 
         <StyledButtonWrapper>
@@ -329,7 +370,7 @@ const AddMerchant = ({
             sx={{ my: 2 }}
             onClick={formik.handleSubmit}
             disabled={
-              (loading || (merchantData?.status !== verifyData?.rejected)) &&
+              (loading || merchantData?.status !== verifyData?.rejected) &&
               editable
             }
           >
@@ -340,5 +381,7 @@ const AddMerchant = ({
     </>
   );
 };
+
+const banks = [{ code: "057", name: "Zenith" }];
 
 export default AddMerchant;

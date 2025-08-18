@@ -46,6 +46,8 @@ export const RESENDOTP= `/users/resend-otp`
 export const RESENMERCHANTDOTP= `/merchants/resend-otp`
 
 export const PAYOUT= `/merchants/payout`
+export const NAMEENQUIRY= `/merchants/name-enquiry`
+
 
 
 
