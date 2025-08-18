@@ -216,8 +216,14 @@ export const downloadFile = async (url, filename) => {
 };
 
 export function formatDateTime(date) {
-  return format(new Date(date), "yyyy-MM-dd hh:mm:ss a");
+  try {
+    return format(new Date(date), "yyyy-MM-dd hh:mm:ss a");
+  } catch (error) {
+    console.log(error);
+    return "N/A";
+  }
 }
+
 export const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
