@@ -328,7 +328,7 @@ export default function TransactionTable() {
                       height={"22px"}
                       text={
                         transaction?.transactionstatus === "PENDING"
-                          ? "  "
+                          ? ""
                           : transaction?.response_code
                       }
                       color={
