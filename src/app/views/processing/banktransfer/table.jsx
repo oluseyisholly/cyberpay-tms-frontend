@@ -100,8 +100,6 @@ export default function RecieptTable() {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page, false);
 
   useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-
     const interval = setInterval(() => {
       refresh();
     }, refreshTimer);

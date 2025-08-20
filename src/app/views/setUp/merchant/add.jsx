@@ -51,14 +51,14 @@ const validationSchema = Yup.object().shape({
     .required("Merchant ID is required")
     .length(15, "Merchant Id must be exactly 15 characters"),
   // nin: Yup.string().length(11, "NIN must be exactly 11 characters"),
-  // bvn: Yup.string().length(11, "BVN must be exactly 11 characters"),
+  bankaccountname: Yup.string().required("Account Name is required"),
   phonenumber: Yup.string()
     .required("Phone Number is required")
     .matches(/^0\d{10}$/, "Invalid phone number"),
-  // bankaccountnumber: Yup.string().length(
-  //   10,
-  //   "Account Number must be exactly 10 characters"
-  // ),
+  bankaccountnumber: Yup.string().length(
+    10,
+    "Account Number must be exactly 10 digits"
+  ),
 });
 
 const AddMerchant = ({
@@ -66,14 +66,15 @@ const AddMerchant = ({
   handleGetAllMerchant,
   editable = false,
   merchantData,
+  banks = [],
 }) => {
   const [loading, setLoading] = useState(false); // State for loading status
+  const [nameEnquiryLoading, setNameEnquiryLoading] = useState(false); // State for loading status
 
   const handleSubmit = async (values, { setSubmitting }) => {
-    console.log("values", values);
     let _values = {
       ...values,
-      instant_settlement: values.instant_settlement === "true",
+      instant_settlement: values.instant_settlement === verifyData.true,
     };
 
     setLoading(true); // Set loading state to true when API call starts
@@ -109,22 +110,20 @@ const AddMerchant = ({
 
   const handleNameEnquiry = async (accountNumber) => {
     try {
+      setNameEnquiryLoading(true);
       const payload = {
         accountNumber,
         bankCode: formik?.values?.bankcode,
       };
 
-      console.log(payload);
-
       const instance = apiCall({ useFormData: false });
 
       const response = await instance.post(NAMEENQUIRY, payload);
-
-      console.log(response);
-      showToastSuccess(response.data.message || "Name Enquired Sucessfully");
     } catch (error) {
-      showToastError(errorResolver(error));
+      formik.setFieldError("bankaccountname", "Error Fetching Account Name");
+      formik.setFieldTouched("bankaccountname", true, false);
     } finally {
+      setNameEnquiryLoading(false);
     }
   };
 
@@ -152,6 +151,7 @@ const AddMerchant = ({
       businessname: "",
       bankname: "",
       bankaccountnumber: "",
+      bankaccountname: "",
       bankcode: "",
       nin: "",
       bvn: "",
@@ -172,7 +172,7 @@ const AddMerchant = ({
     </MenuItem>
   ));
 
-  const bankOptions = banks.map((item, index) => (
+  const bankOptions = banks.map((item) => (
     <MenuItem key={item.code} value={item.code}>
       {item.name}
     </MenuItem>
@@ -189,8 +189,10 @@ const AddMerchant = ({
   };
 
   const handleAccountNumberChange = async (event) => {
-    formik.setFieldValue("bankaccountnumber", event.target.value);
-    if (event.target.value.length === 10) {
+    if (Number(event.target.value.length) <= 10) {
+      formik.setFieldValue("bankaccountnumber", event.target.value);
+    }
+    if (Number(event.target.value.length) === 10) {
       await handleNameEnquiry(event.target.value);
     }
   };
@@ -329,7 +331,6 @@ const AddMerchant = ({
             as={RadioInput}
             label="Instant Settlement Merchant?"
           />
-          {/* <RadioInput /> */}
 
           {formik.values.instant_settlement === verifyData.true &&
             editable === false && (
@@ -349,13 +350,19 @@ const AddMerchant = ({
                   onChange={handleAccountNumberChange}
                   label="Account Number"
                   asterisk={false}
+                  disabled={!!!formik.values.bankcode}
                 />
                 <Field
                   name="bankaccountname"
                   type="text"
                   as={CustomFormInput}
-                  label="Account Name"
+                  label={
+                    nameEnquiryLoading
+                      ? "loading Account Name....."
+                      : "Account Name"
+                  }
                   asterisk={false}
+                  disabled={true}
                 />
               </>
             )}
@@ -381,7 +388,5 @@ const AddMerchant = ({
     </>
   );
 };
-
-const banks = [{ code: "057", name: "Zenith" }];
 
 export default AddMerchant;

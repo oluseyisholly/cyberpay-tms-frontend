@@ -1,6 +1,5 @@
-import { Select, styled, TextField } from "@mui/material";
-import { FieldHookConfig, useField } from "formik";
-import { InputHTMLAttributes, ReactElement } from "react";
+import { Select, styled } from "@mui/material";
+import {  useField } from "formik";
 
 const StyledMenu = styled("menu")(() => ({
   paddingInlineStart: "0px",
@@ -12,6 +11,7 @@ const StyledMenu = styled("menu")(() => ({
 const StyledSelect = styled(Select)(({}) => ({
   "& .Mui-disabled": {
     cursor: "not-allowed",
+    backgroundColor: "#f5f5f5",
   },
 }));
 

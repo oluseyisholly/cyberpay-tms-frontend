@@ -27,6 +27,7 @@ import {
   GETMERCHANTS,
   MERCHANTSACTIVATE,
   DELETEMERCHANTS,
+  GETNIGERIANBANK,
 } from "app/auth/Constants";
 import {
   showToastError,
@@ -53,6 +54,7 @@ export default function MerchantTable() {
   const [totalRecords, setTotalRecords] = useState(0);
   const [merchantToDelete, setMerchantToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [banks, setBanks] = useState([]);
 
   // Loading state for each merchant
 
@@ -84,9 +86,23 @@ export default function MerchantTable() {
     }
   };
 
+  const getBanks = async () => {
+    try {
+      const instance = apiCall2({ useFormData: false });
+      const response = await instance.get(GETNIGERIANBANK);
+      setBanks(response?.data);
+    } catch (e) {
+      console.error("Failed to fetch banks:", e);
+    }
+  };
+
   useEffect(() => {
     getMerchants(rowsPerPage, searchTerm, dateRange);
   }, [rowsPerPage, searchTerm, dateRange]);
+
+  useEffect(() => {
+    getBanks();
+  }, []);
 
   const handleSearch = (term) => {
     setSearchTerm(term);
@@ -268,6 +284,7 @@ export default function MerchantTable() {
           <AddMerchant
             onClose={handleCloseModal}
             handleGetAllMerchant={handleGetAllMerchant}
+            banks={banks}
           />
         }
       />

@@ -80,7 +80,7 @@ export default function WalletHistoryTable({ walletId = "" }) {
 
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-  }, [page, rowsPerPage, dateRange]);
+  }, [page, rowsPerPage]);
 
   const handleSearch = (term) => {
     setSearchTerm(term);

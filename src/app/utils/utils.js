@@ -235,13 +235,17 @@ export const useCustomNavigate = () => {
   };
 };
 
-
 export const formartToNaira = (amount) => {
   try {
-    return new Intl.NumberFormat("en-NG", {
+    let data = new Intl.NumberFormat("en-NG", {
       style: "currency",
       currency: "NGN",
     }).format(amount);
+
+    if (data === "₦NaN") {
+      data = "N/A";
+    }
+    return data;
   } catch (error) {
     console.error("Error formatting amount:", error);
     return "N/A";
@@ -256,7 +260,7 @@ export const formartfromNaira = (amount) => {
     console.error("Error formatting amount:", error);
     return "N/A";
   }
-  }
+};
 
 export const highlightText = (text, searchTerm) => {
   const safeText = text || "";
@@ -273,8 +277,6 @@ export const highlightText = (text, searchTerm) => {
     )
   );
 };
-
-
 
 export const debounceTimer = 500;
 export const refreshTimer = 30000;
