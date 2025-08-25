@@ -16,7 +16,7 @@ import { EDITBROADCAST, CREATEBROADCAST, GETBANK } from "app/auth/Constants";
 import { useState, useEffect } from "react";
 import { LoadingButton } from "@mui/lab";
 import apiCall2 from "app/utils/apiCall2";
-import { mapOptions } from "app/utils/utils";
+import { errorResolver, mapOptions } from "app/utils/utils";
 const StyledFormBody = styled("div")(() => ({
   display: "grid",
   gap: "10px",
@@ -36,7 +36,6 @@ const validationSchema = Yup.object().shape({
   destinationport: Yup.string().required("required"),
   url: Yup.string().required(" required"),
   protocol: Yup.string().required("required"),
-  bankcode: Yup.string().required("required"),
   // remarks: Yup.string().required("required"),
 });
 
@@ -70,11 +69,14 @@ const AddBroadCast = ({
     setLoading(true);
     try {
       const instance = apiCall({ useFormData: false });
+      
+      const { merchantid, ...payload } = values;
+      const _payload = merchantid ? values : payload;
       let response;
       if (editable) {
         response = await instance.patch(
           `${EDITBROADCAST}/${BroadcastData.id}`,
-          values
+          _payload
         );
         showToastSuccess(
           response.data.message ||
@@ -83,7 +85,7 @@ const AddBroadCast = ({
         onClose();
         handleGetAllBroadCast();
       } else {
-        response = await instance.post(CREATEBROADCAST, values);
+        response = await instance.post(CREATEBROADCAST, _payload);
         showToastSuccess(
           response.data.message ||
             "Broadcast created successfully, Kindly reload page"
@@ -92,8 +94,7 @@ const AddBroadCast = ({
         handleGetAllBroadCast();
       }
     } catch (error) {
-      const errorMessage = error?.response?.data?.message || "Operation failed";
-      showToastError(errorMessage);
+      showToastError(errorResolver(error));
     } finally {
       setLoading(false);
       setSubmitting(false);
@@ -126,6 +127,7 @@ const AddBroadCast = ({
       protocol: "",
       bankname: "",
       bankcode: "",
+      merchantid: "",
       remarks: "",
     },
     onSubmit: handleSubmit,
@@ -143,7 +145,7 @@ const AddBroadCast = ({
         destinationport: BroadcastData.destinationport,
         url: BroadcastData.url,
         protocol: BroadcastData.protocol,
-        merchantname: BroadcastData.merchantname,
+        merchantid: BroadcastData.merchantid,
         bankcode: BroadcastData.bankcode,
         remarks: BroadcastData.remarks,
       });
@@ -156,9 +158,7 @@ const AddBroadCast = ({
     formik.setFieldValue("bankname", result?.name);
   }, [formik.values.bankcode]);
 
-
   const BankOptions = mapOptions(banks, "name", "code");
-
 
   return (
     <>
@@ -195,13 +195,14 @@ const AddBroadCast = ({
               type="text"
               as={CustomFormInput}
               label="Merchant Name"
-            />
+            /> */}
             <Field
               name="merchantid"
               type="text"
               as={CustomFormInput}
               label="Merchant Id"
-            /> */}
+              asterisk={false}
+            />
             {/* <Field
               name="bankname"
               type="text"
@@ -214,6 +215,7 @@ const AddBroadCast = ({
               as={CustomSelectInput}
               label="Bank"
               options={BankOptions}
+              asterisk={false}
             />
             <Field
               name="remarks"

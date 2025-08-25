@@ -223,9 +223,8 @@ export default function BroadcastTable() {
               <TableCell align="left">Destination IP</TableCell>
               <TableCell align="left">Destination Port</TableCell>
               <TableCell align="left">Url</TableCell>
-              <TableCell align="left">Protocol</TableCell>
-              <TableCell align="left">BankName</TableCell>
-              <TableCell align="left">Remarks</TableCell>
+              <TableCell align="left">Bank</TableCell>
+              <TableCell align="left">Merchant Id</TableCell>
 
               <TableCell width={"20px"}></TableCell>
             </TableRow>
@@ -253,9 +252,8 @@ export default function BroadcastTable() {
                   <TableCell align="left">{user.destinationip}</TableCell>
                   <TableCell align="left">{user.destinationport}</TableCell>
                   <TableCell align="left">{user.url}</TableCell>
-                  <TableCell align="left">{user.protocol}</TableCell>
                   <TableCell align="left">{user.bankname}</TableCell>
-                  <TableCell align="left">{user.remarks}</TableCell>{" "}
+                  <TableCell align="left">{user.merchantid}</TableCell>{" "}
                   <TableCell
                     sx={{
                       display: "flex",
