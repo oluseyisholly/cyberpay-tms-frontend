@@ -119,6 +119,8 @@ const AddMerchant = ({
       const instance = apiCall({ useFormData: false });
 
       const response = await instance.post(NAMEENQUIRY, payload);
+
+      
     } catch (error) {
       formik.setFieldError("bankaccountname", "Error Fetching Account Name");
       formik.setFieldTouched("bankaccountname", true, false);
@@ -329,6 +331,7 @@ const AddMerchant = ({
             name="instant_settlement"
             type="text"
             as={RadioInput}
+            disabled={editable}
             label="Instant Settlement Merchant?"
           />
 

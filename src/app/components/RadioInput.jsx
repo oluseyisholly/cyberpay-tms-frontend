@@ -32,12 +32,13 @@ const RadioInput = (props) => {
         // value={value}
         // onChange={(e) => setValue(e.target.value === "true")}
         {...field}
-        {...rest}
+        {...rest} 
+        disabled 
       >
         <FormLabel>{label}</FormLabel>
         <LabelWrapper>
-          <FormControlLabel value={true} control={<Radio />} label="Yes" />
-          <FormControlLabel value={false} control={<Radio />} label="No" />
+          <FormControlLabel value={true} control={<Radio />} disabled={props.disabled} label="Yes" />
+          <FormControlLabel value={false} control={<Radio />} disabled={props.disabled} label="No" />
         </LabelWrapper>
       </RadioGroup>
       {meta.touched && meta.error ? (
