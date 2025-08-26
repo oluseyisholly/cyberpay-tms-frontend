@@ -16,7 +16,7 @@ import {
 import { useState, useEffect } from "react";
 import {
   errorResolver,
-  formartToNaira,
+  formartFromkoboToNaira,
   resolveListOfRespones,
   seperateDateTime,
 } from "app/utils/utils";
@@ -195,7 +195,7 @@ const View = ({ merchantData, getMerchants, onClose }) => {
                 <div>
                   <h4>BALANCE</h4>
                   <span>
-                    {formartToNaira(
+                    {formartFromkoboToNaira(
                       instantSettlementMerchantDetails?.balance
                     ) ?? "N/A"}
                   </span>

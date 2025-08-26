@@ -1,29 +1,14 @@
-import { GETINSTANTSETTLEMENTMERCHANT, PAYOUT } from "app/auth/Constants";
+import { PAYOUT } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
 import { useState } from "react";
-import ImageIcon from "@mui/icons-material/Image";
-import {
-  StyledModalHeader,
-  StyledViewBody,
-  StyledFooter,
-} from "app/views/styles";
+import { StyledModalHeader } from "app/views/styles";
 import { styled } from "@mui/system";
-import CustomCircularProgress from "app/components/CircularProgress";
-import { useEffect } from "react";
-import {
-  errorResolver,
-  formartfromNaira,
-  formartToNaira,
-} from "app/utils/utils";
-import { IconButton } from "@mui/material";
-import CustomButton from "app/components/Button";
+import { errorResolver, formartfromNaira } from "app/utils/utils";
 import { Field, FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import { LoadingButton } from "@mui/lab";
-import CustomFormInput from "app/components/CustomInput";
 import NairaInput from "app/components/NairaInput";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
-import CustomTextField from "app/components/CustomTextFeild";
 import CustomTextArea from "app/components/CustomTextFeild";
 import {
   showToastError,
@@ -42,7 +27,7 @@ const StyledButtonWrapper = styled("div")(() => ({
   marginBlock: "30px",
 }));
 
-const Payout = () => {
+const Payout = ({ handleGetWalletTransactionHistory, handleClosePayout }) => {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values, { setSubmitting }) => {
@@ -55,8 +40,10 @@ const Payout = () => {
       const instance = apiCall({ useFormData: false });
       const response = await instance.post(PAYOUT, _values);
 
-      showToastSuccess(response.data.message || "Payout Sucessful");
+      showToastSuccess(response.data.message || "Payout Successful");
       setSubmitting(false); // Reset form submitting state
+      handleClosePayout();
+      handleGetWalletTransactionHistory();
     } catch (e) {
       showToastError(errorResolver(e));
     } finally {
@@ -67,7 +54,18 @@ const Payout = () => {
   };
 
   const validationSchema = Yup.object().shape({
-    amount: Yup.string().required("Amount is required"),
+    amount: Yup.string()
+      .required("Amount is required")
+      .test(
+        "is-valid-number",
+        "Amount must be a valid number not less than 100",
+        (value) => {
+          // Convert string to number
+          const number = formartfromNaira(value);
+          // Check if it's a valid number and <= 100
+          return !isNaN(number) && number >= 100;
+        }
+      ),
     narration: Yup.string().required("Narration is required"),
   });
 

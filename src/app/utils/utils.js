@@ -251,6 +251,14 @@ export const formartToNaira = (amount) => {
   }
 };
 
+export const formartFromkoboToNaira = (amount) => {
+  try {
+    return formartToNaira(amount / 100);
+  } catch (error) {
+    return "N/A";
+  }
+};
+
 export const formartfromNaira = (amount) => {
   try {
     const result = Number(amount.replace(/₦|,/g, ""));

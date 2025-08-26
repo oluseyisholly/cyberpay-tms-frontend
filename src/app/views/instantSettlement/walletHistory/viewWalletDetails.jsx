@@ -9,11 +9,11 @@ import {
 } from "app/views/styles";
 import CustomCircularProgress from "app/components/CircularProgress";
 import { useEffect } from "react";
-import { formartToNaira } from "app/utils/utils";
+import { formartFromkoboToNaira } from "app/utils/utils";
 import { IconButton } from "@mui/material";
 import CustomButton from "app/components/Button";
 
-const ViewWalletDetails = ({openPayout}) => {
+const ViewWalletDetails = ({openPayout, isModalOpen}) => {
   const [
     loadingInstantSettlementMerchantDetails,
     setLoadingInstantSettlementMerchantDetails,
@@ -38,7 +38,7 @@ const ViewWalletDetails = ({openPayout}) => {
 
   useEffect(() => {
     getInstantSettlementDetails();
-  }, []);
+  }, [isModalOpen]);
 
   return (
     <div>
@@ -70,7 +70,7 @@ const ViewWalletDetails = ({openPayout}) => {
             <div className="balance">
               <h4>BALANCE</h4>
               <span>
-                {formartToNaira(instantSettlementMerchantDetails?.balance) ??
+                {formartFromkoboToNaira(instantSettlementMerchantDetails?.balance) ??
                   "N/A"}
               </span>
             </div>

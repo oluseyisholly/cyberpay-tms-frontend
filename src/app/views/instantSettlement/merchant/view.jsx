@@ -1,20 +1,17 @@
 import React from "react";
 import { StyledModalHeader, StyledViewBody } from "app/views/styles";
-import { CircularProgress, IconButton, styled } from "@mui/material";
+import {  IconButton, styled } from "@mui/material";
 import ImageIcon from "@mui/icons-material/Image";
 import {
   GETINSTANTSETTLEMENTMERCHANT,
-  MERCHANTSACTIVATE,
 } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
 import {
   showToastError,
-  showToastSuccess,
 } from "app/components/Toast/ToastNotification";
 import { useState, useEffect } from "react";
 import {
-  errorResolver,
-  formartToNaira,
+  formartFromkoboToNaira,
   useCustomNavigate,
 } from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
@@ -126,7 +123,7 @@ const View = ({ merchantData, onClose }) => {
               <div className="balance">
                 <h4>BALANCE</h4>
                 <span>
-                  {formartToNaira(instantSettlementMerchantDetails?.balance) ??
+                  {formartFromkoboToNaira(instantSettlementMerchantDetails?.balance) ??
                     "N/A"}
                 </span>
               </div>

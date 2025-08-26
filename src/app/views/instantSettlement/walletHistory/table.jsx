@@ -9,7 +9,6 @@ import {
   CircularProgress,
 } from "@mui/material";
 import dayjs from "dayjs";
-import CustomSearchInput from "app/components/SearchInput";
 import { StyledButtonWrapper, StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
 import {
@@ -18,9 +17,7 @@ import {
 } from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
 import { showToastError } from "app/components/Toast/ToastNotification";
-import { debounceTimer } from "app/utils/utils";
-import { useCallback } from "react";
-import debounce from "lodash.debounce";
+import { formartFromkoboToNaira, formatDateTime } from "app/utils/utils";
 import DateRangeFilter from "app/components/DateRangeFilter";
 import { authRoles } from "app/auth/authRoles";
 import useAuth from "app/hooks/useAuth";
@@ -55,7 +52,7 @@ export default function WalletHistoryTable({ walletId = "" }) {
 
       const endpoint = isMerchantRole
         ? GETINSTANTSETTLEMENTMERCHANTSWALLETHISTORYPERMERCHANT
-        : `${GETINSTANTSETTLEMENTMERCHANTSWALLETHISTORY}${walletId}}`;
+        : `${GETINSTANTSETTLEMENTMERCHANTSWALLETHISTORY}${walletId}`;
 
       const response = await instance.get(endpoint, {
         params: {
@@ -82,15 +79,9 @@ export default function WalletHistoryTable({ walletId = "" }) {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage]);
 
-  const handleSearch = (term) => {
-    setSearchTerm(term);
-    handleAllFilter(rowsPerPage, term, dateRange);
+  const handleGetWalletTransactionHistory = async () => {
+    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   };
-
-  const debouncedSearch = useCallback(
-    debounce(handleSearch, debounceTimer),
-    []
-  );
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -110,6 +101,10 @@ export default function WalletHistoryTable({ walletId = "" }) {
   const handleBackPayout = () => {
     setOpenPayout(false);
     setOpenViewWalletDetails(true);
+  };
+
+  const handleClosePayout = () => {
+    setOpenPayout(false);
   };
 
   const handleOpenPayout = () => {
@@ -150,12 +145,14 @@ export default function WalletHistoryTable({ walletId = "" }) {
         <StyledTable>
           <TableHead>
             <TableRow>
-              <TableCell align="left">SN</TableCell>
-              <TableCell align="left">Full Name</TableCell>
-              <TableCell align="left">Email</TableCell>
-              <TableCell align="left">Business Name</TableCell>
-              <TableCell align="left">Merchant Id</TableCell>
-              <TableCell align="left"></TableCell>
+              <TableCell align="left">S/N</TableCell>
+              <TableCell align="left">Wallet Id</TableCell>
+              <TableCell align="left">Amount</TableCell>
+              <TableCell align="left">Reference</TableCell>
+
+              <TableCell align="left">Transaction Type</TableCell>
+              <TableCell align="left">Description</TableCell>
+              <TableCell align="left">Time</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -177,10 +174,19 @@ export default function WalletHistoryTable({ walletId = "" }) {
                   <TableCell align="left">
                     {index + 1 + page * rowsPerPage}
                   </TableCell>
-                  <TableCell align="left">{merchant?.fullname}</TableCell>
-                  <TableCell align="left">{merchant?.email}</TableCell>
-                  <TableCell align="left">{merchant?.businessname}</TableCell>
-                  <TableCell align="left">{merchant?.merchantid}</TableCell>
+                  <TableCell align="left">{merchant?.walletId}</TableCell>
+                  <TableCell align="left">
+                    {formartFromkoboToNaira(merchant?.amount)}
+                  </TableCell>
+                  <TableCell align="left">{merchant?.reference}</TableCell>
+                  <TableCell align="left">
+                    {merchant?.transactionType}
+                  </TableCell>
+                  <TableCell align="left">{merchant?.description}</TableCell>
+                  <TableCell align="left">
+                    {formatDateTime(merchant?.createdOn)}
+                  </TableCell>
+
                   <TableCell
                     sx={{
                       display: "flex",
@@ -218,13 +224,25 @@ export default function WalletHistoryTable({ walletId = "" }) {
       <CustomModal
         isModalOpen={openViewWalletDetails}
         onCancel={() => setOpenViewWalletDetails(false)}
-        children={<ViewWalletDetails openPayout={handleOpenPayout} />}
+        children={
+          <ViewWalletDetails
+            openPayout={handleOpenPayout}
+            isModalOpen={openViewWalletDetails}
+          />
+        }
       />
 
       <CustomModal
         isModalOpen={openPayout}
         onCancel={() => handleBackPayout()}
-        children={<Payout />}
+        children={
+          <Payout
+            handleGetWalletTransactionHistory={
+              handleGetWalletTransactionHistory
+            }
+            handleClosePayout={handleClosePayout}
+          />
+        }
       />
     </>
   );
