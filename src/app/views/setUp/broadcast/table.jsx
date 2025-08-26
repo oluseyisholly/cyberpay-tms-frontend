@@ -225,7 +225,6 @@ export default function BroadcastTable() {
               <TableCell align="left">Url</TableCell>
               <TableCell align="left">Bank</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
-
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
