@@ -167,7 +167,6 @@ export function errorResolver(error) {
 export function seperateDateTime(isoString, mode = "date") {
   try {
     if (!isoString) return "";
-    console.log("isoString", isoString);
     const dateObj = new Date(isoString);
     return mode !== "date"
       ? dateObj.toTimeString().split(" ")[0]

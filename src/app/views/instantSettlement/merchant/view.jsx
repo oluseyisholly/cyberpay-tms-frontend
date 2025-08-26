@@ -55,7 +55,6 @@ const View = ({ merchantData, onClose }) => {
   };
 
   useEffect(() => {
-    console.log(merchantData);
 
     if (merchantData?.instant_settlement) {
       getInstantSettlementDetails(merchantData?.id);

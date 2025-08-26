@@ -146,7 +146,7 @@ const View = ({ merchantData, getMerchants, onClose }) => {
         <h3>View Merchant</h3>
       </StyledModalHeader>
       {loadingInstantSettlementMerchantDetails ? (
-        <CustomCircularProgress size={50} />
+        <CustomCircularProgress size={50} paddingBlock={"20px"} />
       ) : (
         <>
           <StyledViewBody>

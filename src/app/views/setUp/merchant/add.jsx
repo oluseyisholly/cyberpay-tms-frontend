@@ -120,10 +120,11 @@ const AddMerchant = ({
 
       const response = await instance.post(NAMEENQUIRY, payload);
 
-      
+      formik.setFieldValue("bankaccountname", response?.data?.data);
     } catch (error) {
       formik.setFieldError("bankaccountname", "Error Fetching Account Name");
       formik.setFieldTouched("bankaccountname", true, false);
+      formik.setFieldValue("bankaccountname", "");
     } finally {
       setNameEnquiryLoading(false);
     }
@@ -361,7 +362,7 @@ const AddMerchant = ({
                   as={CustomFormInput}
                   label={
                     nameEnquiryLoading
-                      ? "loading Account Name....."
+                      ? "fetching Account Name....."
                       : "Account Name"
                   }
                   asterisk={false}

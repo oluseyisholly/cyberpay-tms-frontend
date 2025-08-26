@@ -91,7 +91,6 @@ export default function TransactionTable() {
     setLoading(true && hardrefresh);
     const instance = apiCall2({ useFormData: false });
 
-    console.log();
 
     const endpoint =
       authRoles.merchantRole === role ? GETMERCHANTTRANSACTION : GETTRANSACTION;

@@ -102,7 +102,6 @@ const AddHosts = ({
     }
   }, [editable, hostData?.id]);
 
-  console.log(hostData);
 
   return (
     <>
