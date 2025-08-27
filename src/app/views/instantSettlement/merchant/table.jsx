@@ -141,6 +141,8 @@ export default function StockTable() {
               <TableCell align="left">Email</TableCell>
               <TableCell align="left">Business Name</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
+              <TableCell align="left">Wallet Id</TableCell>
+
               <TableCell align="left"></TableCell>
             </TableRow>
           </TableHead>
@@ -167,6 +169,8 @@ export default function StockTable() {
                   <TableCell align="left">{merchant?.email}</TableCell>
                   <TableCell align="left">{merchant?.businessname}</TableCell>
                   <TableCell align="left">{merchant?.merchantid}</TableCell>
+                  <TableCell align="left">{merchant?.walletid}</TableCell>
+
                   <TableCell
                     sx={{
                       display: "flex",
@@ -207,11 +211,7 @@ export default function StockTable() {
       <CustomModal
         isModalOpen={openViewMerchant}
         onCancel={() => setOpenViewMerchant(false)}
-        children={
-          <View
-            merchantData={selectedMerchant}
-          />
-        }
+        children={<View merchantData={selectedMerchant} />}
       />
     </>
   );

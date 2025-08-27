@@ -1,6 +1,6 @@
 import { CircularProgress } from "@mui/material";
 
-const CustomCircularProgress = ({ size = 40,  }) => {
+const CustomCircularProgress = ({ size = 40, paddingBlock = '0px'}) => {
   return (
     <div
       style={{
@@ -8,6 +8,7 @@ const CustomCircularProgress = ({ size = 40,  }) => {
         justifyContent: "center",
         alignItems: "center",
         width: "100%",
+        paddingBlock
       }}
     >
       <CircularProgress size={size} />

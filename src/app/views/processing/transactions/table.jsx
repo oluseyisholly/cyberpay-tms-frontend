@@ -64,7 +64,6 @@ const StyledTable = styled(Table)(() => ({
   },
 }));
 
-
 export default function TransactionTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50); // Default to 50 rows per page
@@ -92,7 +91,6 @@ export default function TransactionTable() {
     setLoading(true && hardrefresh);
     const instance = apiCall2({ useFormData: false });
 
-    console.log();
 
     const endpoint =
       authRoles.merchantRole === role ? GETMERCHANTTRANSACTION : GETTRANSACTION;
@@ -131,8 +129,6 @@ export default function TransactionTable() {
   };
 
   useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-
     const interval = setInterval(() => {
       refresh();
     }, refreshTimer);
@@ -337,8 +333,8 @@ export default function TransactionTable() {
                       color={
                         transaction?.response_code === "00"
                           ? "success"
-                          : transaction?.response_code === ""
-                          ? "secondary"
+                          : !transaction?.response_code
+                          ? "warning"
                           : "error"
                       }
                     />

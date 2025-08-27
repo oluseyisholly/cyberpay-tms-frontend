@@ -5,7 +5,11 @@ import React from "react";
 import ImageIcon from "@mui/icons-material/Image";
 import CustomFormInput from "app/components/CustomInput";
 import { StyledModalHeader } from "app/views/styles";
-import { CREATEMERCHANTS, EDITMERCHANTS } from "app/auth/Constants";
+import {
+  CREATEMERCHANTS,
+  EDITMERCHANTS,
+  NAMEENQUIRY,
+} from "app/auth/Constants";
 import apiCall from "app/utils/apiCall";
 import {
   showToastError,
@@ -47,14 +51,14 @@ const validationSchema = Yup.object().shape({
     .required("Merchant ID is required")
     .length(15, "Merchant Id must be exactly 15 characters"),
   // nin: Yup.string().length(11, "NIN must be exactly 11 characters"),
-  // bvn: Yup.string().length(11, "BVN must be exactly 11 characters"),
+  bankaccountname: Yup.string().required("Account Name is required"),
   phonenumber: Yup.string()
     .required("Phone Number is required")
     .matches(/^0\d{10}$/, "Invalid phone number"),
-  // bankaccountnumber: Yup.string().length(
-  //   10,
-  //   "Account Number must be exactly 10 characters"
-  // ),
+  bankaccountnumber: Yup.string().length(
+    10,
+    "Account Number must be exactly 10 digits"
+  ),
 });
 
 const AddMerchant = ({
@@ -62,14 +66,15 @@ const AddMerchant = ({
   handleGetAllMerchant,
   editable = false,
   merchantData,
+  banks = [],
 }) => {
   const [loading, setLoading] = useState(false); // State for loading status
+  const [nameEnquiryLoading, setNameEnquiryLoading] = useState(false); // State for loading status
 
   const handleSubmit = async (values, { setSubmitting }) => {
-    console.log("values", values);
     let _values = {
       ...values,
-      instant_settlement: values.instant_settlement === "true",
+      instant_settlement: values.instant_settlement === verifyData.true,
     };
 
     setLoading(true); // Set loading state to true when API call starts
@@ -103,6 +108,28 @@ const AddMerchant = ({
     }
   };
 
+  const handleNameEnquiry = async (accountNumber) => {
+    try {
+      setNameEnquiryLoading(true);
+      const payload = {
+        accountNumber,
+        bankCode: formik?.values?.bankcode,
+      };
+
+      const instance = apiCall({ useFormData: false });
+
+      const response = await instance.post(NAMEENQUIRY, payload);
+
+      formik.setFieldValue("bankaccountname", response?.data?.data);
+    } catch (error) {
+      formik.setFieldError("bankaccountname", "Error Fetching Account Name");
+      formik.setFieldTouched("bankaccountname", true, false);
+      formik.setFieldValue("bankaccountname", "");
+    } finally {
+      setNameEnquiryLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (editable && merchantData) {
       formik.setValues({ ...merchantData });
@@ -127,6 +154,7 @@ const AddMerchant = ({
       businessname: "",
       bankname: "",
       bankaccountnumber: "",
+      bankaccountname: "",
       bankcode: "",
       nin: "",
       bvn: "",
@@ -147,6 +175,12 @@ const AddMerchant = ({
     </MenuItem>
   ));
 
+  const bankOptions = banks.map((item) => (
+    <MenuItem key={item.code} value={item.code}>
+      {item.name}
+    </MenuItem>
+  ));
+
   const stateOptions = states.map((item, index) => (
     <MenuItem key={index} value={item}>
       {item}
@@ -155,6 +189,15 @@ const AddMerchant = ({
 
   const handleLgaChange = (event) => {
     formik.setFieldValue("lga", event.target.value);
+  };
+
+  const handleAccountNumberChange = async (event) => {
+    if (Number(event.target.value.length) <= 10) {
+      formik.setFieldValue("bankaccountnumber", event.target.value);
+    }
+    if (Number(event.target.value.length) === 10) {
+      await handleNameEnquiry(event.target.value);
+    }
   };
 
   const handleStateChange = (event) => {
@@ -289,35 +332,44 @@ const AddMerchant = ({
             name="instant_settlement"
             type="text"
             as={RadioInput}
+            disabled={editable}
             label="Instant Settlement Merchant?"
           />
-          {/* <RadioInput /> */}
 
-          {formik.values.instant_settlement === "true" && (
-            <>
-              <Field
-                name="bankcode"
-                type="text"
-                as={CustomFormInput}
-                label="Bank"
-                asterisk={false}
-              />
-              <Field
-                name="bankaccountnumber"
-                type="text"
-                as={CustomFormInput}
-                label="Account Number"
-                asterisk={false}
-              />
-              <Field
-                name="bankaccountname"
-                type="text"
-                as={CustomFormInput}
-                label="Account Name"
-                asterisk={false}
-              />
-            </>
-          )}
+          {formik.values.instant_settlement === verifyData.true &&
+            editable === false && (
+              <>
+                <Field
+                  name="bankcode"
+                  type="text"
+                  as={CustomSelectInput}
+                  options={bankOptions}
+                  label="Bank"
+                  asterisk={false}
+                />
+                <Field
+                  name="bankaccountnumber"
+                  type="text"
+                  as={CustomFormInput}
+                  onChange={handleAccountNumberChange}
+                  label="Account Number"
+                  asterisk={false}
+                  disabled={!!!formik.values.bankcode}
+                />
+                <Field
+                  name="bankaccountname"
+                  type="text"
+                  as={CustomFormInput}
+                  label={
+                    nameEnquiryLoading
+                      ? "fetching Account Name....."
+                      : "Account Name"
+                  }
+                  asterisk={false}
+                  disabled={true}
+                />
+              </>
+            )}
         </StyledFormBody>
 
         <StyledButtonWrapper>
@@ -329,7 +381,7 @@ const AddMerchant = ({
             sx={{ my: 2 }}
             onClick={formik.handleSubmit}
             disabled={
-              (loading || (merchantData?.status !== verifyData?.rejected)) &&
+              (loading || merchantData?.status !== verifyData?.rejected) &&
               editable
             }
           >

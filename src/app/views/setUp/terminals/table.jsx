@@ -77,9 +77,7 @@ export default function StockTable() {
 
       setProfile(data);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      console.log(e);
     } finally {
     }
   };

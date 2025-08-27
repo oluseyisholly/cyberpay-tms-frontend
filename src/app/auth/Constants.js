@@ -46,6 +46,8 @@ export const RESENDOTP= `/users/resend-otp`
 export const RESENMERCHANTDOTP= `/merchants/resend-otp`
 
 export const PAYOUT= `/merchants/payout`
+export const NAMEENQUIRY= `/merchants/name-enquiry`
+
 
 
 
@@ -56,6 +58,8 @@ export const PAYOUT= `/merchants/payout`
 
 // GET
 export const GETBANK = '/banks/all';
+export const GETNIGERIANBANK = '/banks/nigeria/all';
+
 export const GETHOST = '/Host/all';
 export const GETKEYS = '/Keys/all';
 export const GETLOGO = '/logos/all';

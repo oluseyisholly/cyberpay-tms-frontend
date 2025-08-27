@@ -120,7 +120,6 @@ export default function Sidenav({ children }) {
     })
     .filter(Boolean); // Remove null values from the array
 
-  console.log(isInstantSettlement);
 
   const resolvedMerchantNavigations = isInstantSettlement
     ? instantSettlementMerchantNavigations
