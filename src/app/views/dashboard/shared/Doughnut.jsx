@@ -14,7 +14,7 @@ export default function DoughnutChart({ height, dateRange }) {
   const theme = useTheme();
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true); // Loading state to handle API call
-  const {role} = useAuth()
+  const { role } = useAuth();
 
   const processData = (data) => {
     if (!data || !data.length) return [];
@@ -30,9 +30,8 @@ export default function DoughnutChart({ height, dateRange }) {
   const getCardType = async (dateRange) => {
     const instance = apiCall2({ useFormData: false });
 
-    const endpoint = authRoles.merchantRole === role
-                      ? GETMERCHANTCARDTYPE
-                      : GETCARDTYPE
+    const endpoint =
+      authRoles.merchantRole === role ? GETMERCHANTCARDTYPE : GETCARDTYPE;
 
     setLoading(true);
     try {
@@ -47,12 +46,13 @@ export default function DoughnutChart({ height, dateRange }) {
       const responseData = response.data.data; // Adjust based on actual response structure
       setLoading(false);
       setChartData(() => processData(responseData));
+      setLoading(false);
+
       // Ensure stats is set correctly
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get card types";
-      showToastError(errorMessage);
-      setLoading(false);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get card types";
+      // showToastError(errorMessage);
     }
   };
 

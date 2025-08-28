@@ -65,9 +65,8 @@ export default function CallHomeTable() {
       setLoading(false); // End loading
     }
   };
-  useEffect(() => {
-    getCallHome();
-  }, []);
+
+
   const handleAllFilter = async (
     per_page,
     searchQuery,
@@ -103,6 +102,7 @@ export default function CallHomeTable() {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
   }, [page, rowsPerPage, searchTerm, dateRange]);

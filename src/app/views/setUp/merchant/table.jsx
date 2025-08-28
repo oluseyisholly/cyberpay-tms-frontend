@@ -27,6 +27,7 @@ import {
   GETMERCHANTS,
   MERCHANTSACTIVATE,
   DELETEMERCHANTS,
+  GETNIGERIANBANK,
 } from "app/auth/Constants";
 import {
   showToastError,
@@ -53,6 +54,7 @@ export default function MerchantTable() {
   const [totalRecords, setTotalRecords] = useState(0);
   const [merchantToDelete, setMerchantToDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [banks, setBanks] = useState([]);
 
   // Loading state for each merchant
 
@@ -73,13 +75,9 @@ export default function MerchantTable() {
         (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
       );
 
-      console.log(sortedMerchants);
-      console.log(response?.data?.pageInfo?.total);
-
       setMerchants(sortedMerchants);
       setTotalRecords(response.data.pageInfo.total);
     } catch (e) {
-      console.error("API call error:", e); // Log the complete error
       const errorMessage =
         e?.response?.data?.message || "Failed to get all merchants";
       showToastError(errorMessage);
@@ -88,9 +86,23 @@ export default function MerchantTable() {
     }
   };
 
+  const getBanks = async () => {
+    try {
+      const instance = apiCall2({ useFormData: false });
+      const response = await instance.get(GETNIGERIANBANK);
+      setBanks(response?.data);
+    } catch (e) {
+      console.error("Failed to fetch banks:", e);
+    }
+  };
+
   useEffect(() => {
     getMerchants(rowsPerPage, searchTerm, dateRange);
   }, [rowsPerPage, searchTerm, dateRange]);
+
+  useEffect(() => {
+    getBanks();
+  }, []);
 
   const handleSearch = (term) => {
     setSearchTerm(term);
@@ -170,7 +182,7 @@ export default function MerchantTable() {
         <StyledButtonWrapper>
           <CustomButton
             color={"primary"}
-            text={"Add"}
+            text={"Add Merchant"}
             onClick={() => setOpenAddMerchant(true)}
           />
         </StyledButtonWrapper>
@@ -187,45 +199,70 @@ export default function MerchantTable() {
               <TableCell align="left">Merchant Id</TableCell>
               <TableCell align="left">Verfication Status</TableCell>
               <TableCell align="left">Blocked Status</TableCell>
+              <TableCell align="left">Instant Settlement Status</TableCell>
+
               <TableCell align="left">Actions</TableCell>
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {merchants
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((merchant, index) => (
-                <TableRow key={index}>
-                  <TableCell align="left">{index + 1}</TableCell>
-                  <TableCell align="left">{merchant.fullname}</TableCell>
-                  <TableCell align="left">{merchant.email}</TableCell>
-                  <TableCell align="left">{merchant.businessname}</TableCell>
-                  <TableCell align="left">{merchant.merchantid}</TableCell>
-                  <TableCell align="left">
-                    <VerificationStatus value={merchant.status} />{" "}
-                  </TableCell>
-                  <TableCell
-                    sx={{ color: merchant.active ? "green" : "grey" }}
-                    align="left"
-                  >
-                    {merchant.active ? "active" : "Inactive"}
-                  </TableCell>
-                  <TableCell align="left">
-                    <IconButton onClick={() => openViewModal(merchant)}>
-                      <Visibility />
-                    </IconButton>
-                    <IconButton onClick={() => handleEditMerchants(merchant)}>
-                      <Icon color="primary" fontSize="medium">
-                        {"edit"}
-                      </Icon>
-                    </IconButton>
-                    <IconButton onClick={() => handleDeleteClick(merchant.id)}>
-                      <Icon color="error" fontSize="medium">
-                        {"delete"}
-                      </Icon>
-                    </IconButton>
-                  </TableCell>
-                  {/* <TableCell
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={40} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : merchants.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center">
+                  No data to show
+                </TableCell>
+              </TableRow>
+            ) : (
+              merchants
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((merchant, index) => (
+                  <TableRow key={index}>
+                    <TableCell align="left">{index + 1}</TableCell>
+                    <TableCell align="left">{merchant.fullname}</TableCell>
+                    <TableCell align="left">{merchant.email}</TableCell>
+                    <TableCell align="left">{merchant.businessname}</TableCell>
+                    <TableCell align="left">{merchant.merchantid}</TableCell>
+                    <TableCell align="left">
+                      <VerificationStatus value={merchant.status} />{" "}
+                    </TableCell>
+                    <TableCell
+                      sx={{ color: merchant.active ? "grey" : "green" }}
+                      align="left"
+                    >
+                      {merchant.active ? "Inactive" : "active"}
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        color: merchant.instant_settlement ? "green" : "grey",
+                      }}
+                      align="left"
+                    >
+                      {merchant.instant_settlement ? "active" : "Inactive"}
+                    </TableCell>
+                    <TableCell align="left">
+                      <IconButton onClick={() => openViewModal(merchant)}>
+                        <Visibility />
+                      </IconButton>
+                      <IconButton onClick={() => handleEditMerchants(merchant)}>
+                        <Icon color="primary" fontSize="medium">
+                          {"edit"}
+                        </Icon>
+                      </IconButton>
+                      <IconButton
+                        onClick={() => handleDeleteClick(merchant.id)}
+                      >
+                        <Icon color="error" fontSize="medium">
+                          {"delete"}
+                        </Icon>
+                      </IconButton>
+                    </TableCell>
+                    {/* <TableCell
                     sx={{
                       display: "flex",
                       alignItems: "center",
@@ -234,9 +271,10 @@ export default function MerchantTable() {
                     align="right"
                   >
                   </TableCell> */}
-                  <TableCell align=""></TableCell>
-                </TableRow>
-              ))}
+                    <TableCell align=""></TableCell>
+                  </TableRow>
+                ))
+            )}
           </TableBody>
         </StyledTable>
 
@@ -262,6 +300,7 @@ export default function MerchantTable() {
           <AddMerchant
             onClose={handleCloseModal}
             handleGetAllMerchant={handleGetAllMerchant}
+            banks={banks}
           />
         }
       />

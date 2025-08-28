@@ -6,7 +6,10 @@ import { MatxVerticalNav } from "app/components";
 import useSettings from "app/hooks/useSettings";
 import { navigations } from "app/navigations";
 import useAuth from "app/hooks/useAuth";
-import { merchantNavigations } from "app/merchantNavigation";
+import {
+  instantSettlementMerchantNavigations,
+  merchantNavigations,
+} from "app/merchantNavigation";
 
 // STYLED COMPONENTS
 const StyledScrollBar = styled(Scrollbar)(() => ({
@@ -58,9 +61,14 @@ export default function Sidenav({ children }) {
     sessionStorage.getItem("merchantuserRole");
   const userType = sessionStorage.getItem("userType");
 
-
   // Check if the current user is a merchant
   const isMerchant = userRole === "merchant";
+  let isInstantSettlement = false;
+  if (isMerchant) {
+    isInstantSettlement = JSON.parse(
+      sessionStorage.getItem("isInstantSettlement")
+    );
+  }
 
   // Filter navigation items based on userRole and userType
   const filteredNavigations = navigations
@@ -79,21 +87,32 @@ export default function Sidenav({ children }) {
         return null; // Hide for other userTypes
       }
 
-      if (navItem.name === "Management" && navItem.children && navItem.role === 'admin') {
+      if (
+        navItem.name === "Management" &&
+        navItem.children &&
+        navItem.role === "admin"
+      ) {
         if (userRole === "admin") {
           return navItem; // Show "Host Management" for "maker"
         }
         return null; // Hide for other userTypes
       }
 
-      if (navItem.name === "Management" && navItem.children && navItem.role !== 'admin') {
+      if (
+        navItem.name === "Management" &&
+        navItem.children &&
+        navItem.role !== "admin"
+      ) {
         if (userRole !== "admin") {
           return navItem; // Show "Host Management" for "maker"
         }
         return null; // Hide for other userTypes
       }
 
-      if (navItem.name === "Pending" && (userType !== "checker" || userRole == "bank")) {
+      if (
+        navItem.name === "Pending" &&
+        (userType !== "checker" || userRole == "bank")
+      ) {
         return null; // Hide "Pending" module for non-checkers
       }
 
@@ -101,8 +120,15 @@ export default function Sidenav({ children }) {
     })
     .filter(Boolean); // Remove null values from the array
 
+
+  const resolvedMerchantNavigations = isInstantSettlement
+    ? instantSettlementMerchantNavigations
+    : merchantNavigations;
+
   // Use merchantNavigations if the user is a merchant, otherwise use filteredNavigations
-  const navData = isMerchant ? merchantNavigations : filteredNavigations;
+  const navData = isMerchant
+    ? resolvedMerchantNavigations
+    : filteredNavigations;
 
   return (
     <Fragment>

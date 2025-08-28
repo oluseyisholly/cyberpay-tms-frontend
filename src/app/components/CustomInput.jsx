@@ -13,7 +13,10 @@ const InputWrapper = styled("div")(() => ({
   "& .MuiFormControl-root": {
     width: "100%",
   },
-  "& .MuiInputLabel-root.Mui-disabled": {},
+  "& .Mui-disabled": {
+    cursor: "not-allowed",
+    backgroundColor: "#f5f5f5",
+  },
 
   "& label": {
     fontSize: "14px",
@@ -22,7 +25,6 @@ const InputWrapper = styled("div")(() => ({
 
   "& .MuiInputBase-input": {
     height: "10px",
-    
   },
 }));
 

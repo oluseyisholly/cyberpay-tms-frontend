@@ -87,9 +87,9 @@ export default function UpgradeTable() {
 
       setBanks(sortedCurrency);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }

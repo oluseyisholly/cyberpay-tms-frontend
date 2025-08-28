@@ -47,9 +47,9 @@ export default function Campaigns({ dateRange }) {
       setChartData(() => processData(responseData));
       // Ensure stats is set correctly
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get card types";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get card types";
+      // showToastError(errorMessage);
     }
   };
 

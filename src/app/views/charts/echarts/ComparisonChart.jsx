@@ -44,8 +44,8 @@ export default function ComparisonChart({
       const responseData = response.data.data;
       setStats(responseData);
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get data";
-      showToastError(errorMessage);
+      // const errorMessage = e?.response?.data?.message || "Failed to get data";
+      // showToastError(errorMessage);
     }
   };
 

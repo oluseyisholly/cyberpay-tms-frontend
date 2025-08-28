@@ -134,6 +134,33 @@ const TimerWrapper = styled("div")((props) => ({
   // maxWidth: "40px!important",
 }));
 
+const StyledViewBody = styled("div")(() => ({
+  paddingBlock: "20px",
+  width: " 100%",
+
+  "& div": {
+    display: "flex",
+    paddingBlock: "2px",
+    justifyContent: "space-between",
+    alignItem: "center",
+    borderBottom: "solid 1px #d9d9d9",
+  },
+
+  "& h4": {
+    margin: "0px",
+  },
+
+  "& .balance > span": {
+    fontSize: "20px",
+    fontWeight: "bold",
+  },
+}));
+
+const StyledFooter = styled("div")({
+  display: "flex",
+  justifyContent: "end",
+});
+
 export {
   StyledTable,
   Container,
@@ -145,4 +172,6 @@ export {
   Anchor,
   AnchorWrapper,
   TimerWrapper,
+  StyledViewBody,
+  StyledFooter
 };

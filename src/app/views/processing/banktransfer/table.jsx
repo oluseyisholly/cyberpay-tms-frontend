@@ -105,14 +105,16 @@ export default function RecieptTable() {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page, false);
 
   useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-
     const interval = setInterval(() => {
       refresh();
     }, refreshTimer);
 
     return () => clearInterval(interval); //
   }, [searchTerm, dateRange, rowsPerPage, page]);
+
+   useEffect(() => {
+      refresh();
+    }, []);
 
   const handleChangePage = async (_, newPage) => {
     setPage(newPage);
@@ -223,19 +225,6 @@ export default function RecieptTable() {
               <TableCell align="left">Transaction Time</TableCell>
               <TableCell align="left"></TableCell>
 
-              {/* <TableCell minWidth={"200px"} align="left">
-                Created Date
-              </TableCell>
-              <TableCell minWidth={"200px"} align="left">
-                Created Time
-              </TableCell>
-              <TableCell minWidth={"200px"} align="left">
-                Paid Date
-              </TableCell>
-              <TableCell minWidth={"200px"} align="left">
-                Paid Time
-              </TableCell> */}
-
               <TableCell width={"20px"}></TableCell>
             </TableRow>
           </TableHead>
@@ -286,18 +275,6 @@ export default function RecieptTable() {
                       <VisibilityIcon />
                     </IconButton>
                   </TableCell>
-                  {/* <TableCell align="left">
-                    {seperateDateTime(receipt.created_at, "date")}
-                  </TableCell>
-                  <TableCell align="left">
-                    {seperateDateTime(receipt.created_at, "time")}
-                  </TableCell>
-                  <TableCell align="left">
-                    {seperateDateTime(receipt.paid_at, "date")}
-                  </TableCell>
-                  <TableCell align="left">
-                    {seperateDateTime(receipt.paid_at, "time")}
-                  </TableCell> */}
                 </TableRow>
               ))
             )}

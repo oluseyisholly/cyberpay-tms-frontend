@@ -148,8 +148,6 @@ export default function RecieptTable() {
     handleAllFilter(rowsPerPage, term, dateRange);
   };
 
- 
-
   const debouncedSearch = useCallback(
     debounce(handleSearch, debounceTimer),
     []

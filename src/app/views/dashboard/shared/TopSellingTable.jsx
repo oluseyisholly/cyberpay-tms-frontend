@@ -48,7 +48,7 @@ const ProductTable = styled(Table)(() => ({
     boxShadow: "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 2px 0 rgba(0, 0, 0, 0.24)",
   },
   "& td": { borderBottom: "none" },
-  "& td:first-of-type": { paddingLeft: "16px !important"},
+  "& td:first-of-type": { paddingLeft: "16px !important" },
 }));
 
 const Small = styled("small")(({ bgcolor }) => ({
@@ -64,7 +64,7 @@ const Small = styled("small")(({ bgcolor }) => ({
 
 export default function TopSellingTable({ dateRange }) {
   const { palette } = useTheme();
-  const {role} = useAuth();
+  const { role } = useAuth();
   const [chartData, setChartData] = useState([]);
   const bgError = palette.error.main;
   // const bgPrimary = palette.primary.main;
@@ -74,8 +74,8 @@ export default function TopSellingTable({ dateRange }) {
     const instance = apiCall2({ useFormData: false });
 
     const endpoint =
-          authRoles.merchantRole === role ? MERCHANTTOPTENERRORS : TOPTENERRORS;
-   
+      authRoles.merchantRole === role ? MERCHANTTOPTENERRORS : TOPTENERRORS;
+
     try {
       const response = await instance.get(endpoint, {
         params: dateRange
@@ -87,13 +87,12 @@ export default function TopSellingTable({ dateRange }) {
       });
       const responseData = response.data.data; // Adjust based on actual response structure
 
-
       setChartData(responseData);
       // Ensure stats is set correctly
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get card types";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get card types";
+      // showToastError(errorMessage);
     }
   };
 
@@ -136,9 +135,7 @@ export default function TopSellingTable({ dateRange }) {
                   {["91", "06"].includes(product.response_code) ? (
                     <Small bgcolor={bgError}>{product.response_code}</Small>
                   ) : (
-                    <Small bgcolor={bgSecondary}>
-                      {product.response_code}
-                    </Small>
+                    <Small bgcolor={bgSecondary}>{product.response_code}</Small>
                   )}
                 </TableCell>
 
@@ -148,7 +145,7 @@ export default function TopSellingTable({ dateRange }) {
                   sx={{ px: 0, textTransform: "capitalize" }}
                 >
                   {/* <Box display="flex" alignItems="center" gap={4}> */}
-                    <Paragraph>{product.responseMessage}</Paragraph>
+                  <Paragraph>{product.responseMessage}</Paragraph>
                   {/* </Box> */}
                 </TableCell>
 

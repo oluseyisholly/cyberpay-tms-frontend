@@ -2,6 +2,7 @@ import { MenuItem } from "@mui/material";
 import { showToastError } from "app/components/Toast/ToastNotification";
 import { differenceInSeconds, format } from "date-fns";
 import { useSnackbar } from "notistack";
+import { useNavigate } from "react-router-dom";
 
 export const convertHexToRGB = (hex) => {
   // check if it's a rgba
@@ -126,6 +127,7 @@ export function extractErrorValues(errors) {
 
     return extractedValues;
   } catch (error) {
+    console.error("Error extracting values:", error);
     return "";
   }
 }
@@ -137,7 +139,17 @@ export const mapOptions = (data, labelField, valueField = null) =>
     </MenuItem>
   ));
 
-export function errorResolver(error) {
+export function resolveListOfRespones(response) {
+  return (
+    <>
+      {response.split(",").map((line, idx) => (
+        <div key={idx}>{line}</div>
+      ))}
+    </>
+  );
+}
+
+export function errorResolver(error, errorMessage = "operation failed") {
   if (
     error?.response?.data?.statusCode == 400 &&
     error?.response?.data?.validationErrors
@@ -149,13 +161,12 @@ export function errorResolver(error) {
 
   if (error?.response?.data?.message) return error?.response?.data?.message;
 
-  return "Operation failed";
+  return errorMessage;
 }
 
 export function seperateDateTime(isoString, mode = "date") {
   try {
     if (!isoString) return "";
-    console.log("isoString", isoString);
     const dateObj = new Date(isoString);
     return mode !== "date"
       ? dateObj.toTimeString().split(" ")[0]
@@ -216,6 +227,52 @@ export const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+};
+
+export const useCustomNavigate = () => {
+  const navigate = useNavigate();
+  return (path, state) => {
+    if (state) {
+      navigate(path, { state });
+    } else {
+      navigate(path);
+    }
+  };
+};
+
+export const formartToNaira = (amount) => {
+  try {
+    let data = new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+    }).format(amount);
+
+    if (data === "₦NaN") {
+      data = "N/A";
+    }
+    return data;
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
+};
+
+export const formartFromkoboToNaira = (amount) => {
+  try {
+    return formartToNaira(amount / 100);
+  } catch (error) {
+    return "N/A";
+  }
+};
+
+export const formartfromNaira = (amount) => {
+  try {
+    const result = Number(amount.replace(/₦|,/g, ""));
+    return result;
+  } catch (error) {
+    console.error("Error formatting amount:", error);
+    return "N/A";
+  }
 };
 
 export const highlightText = (text, searchTerm) => {

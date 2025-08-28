@@ -27,8 +27,6 @@ import {
   GETTERMINAL,
   DELETETERMINAL,
   UPLOADTERMINAL,
-  TERMINALBLOCK,
-  TERMINALUNBLOCK,
   GETPROFILE,
 } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
@@ -79,9 +77,7 @@ export default function StockTable() {
 
       setProfile(data);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      console.log(e);
     } finally {
     }
   };

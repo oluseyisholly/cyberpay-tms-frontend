@@ -21,6 +21,8 @@ export const CREATEBANKUSERS = '/users/bank-users';
 export const BANKUSERSVERIFY = '/users/bank-users/verify';
 export const BANKUSERSACTIVATE = '/users/bank-users/activate';
 export const MERCHANTSACTIVATE = '/merchants/activate';
+export const UPLOADISMERCHANTTERMINAL= '/merchants/upload-is-merchant-terminals'
+
 export const CREATEMERCHANTS = '/merchants'; 
 export const CREATEPROFILE= '/profile'
 export const CREATEUPGRADE= '/Upgrade'
@@ -43,12 +45,21 @@ export const CREATEREPORTSCHEDULER= `/reportScheduler/`
 export const RESENDOTP= `/users/resend-otp`
 export const RESENMERCHANTDOTP= `/merchants/resend-otp`
 
+export const PAYOUT= `/merchants/payout`
+export const NAMEENQUIRY= `/merchants/name-enquiry`
+
+
+
+
+
 
 
 
 
 // GET
 export const GETBANK = '/banks/all';
+export const GETNIGERIANBANK = '/banks/nigeria/all';
+
 export const GETHOST = '/Host/all';
 export const GETKEYS = '/Keys/all';
 export const GETLOGO = '/logos/all';
@@ -58,6 +69,7 @@ export const GETMERCHANTTRANSACTION = '/transactions/merchant/all';
 export const GETTRANSACTIONREPORT = 'transactions/report';
 export const GETMERCHANTTRANSACTIONREPORT = '/transactions/merchant/report'; 
 export const GETMERCHANTS = '/merchants/all';
+export const GETINSTANTSETTLEMENTMERCHANT = '/merchants/instantsettlement/';
 export const GETPENDINGMERCHANTS = '/merchants/pending';
 export const GETUSERS = 'users/all'
 export const GETADMIN = 'users/admin'
@@ -71,6 +83,16 @@ export const GETTERMINALSTATE = 'terminal-state/all'
 export const GETTERMINALSTATEREPORT = '/terminal-state/report'
 export const GETMERCHANTTERMINALSTATE = '/terminal-state/merchant/all'
 export const GETMERCHANTTERMINALSTATEREPORT = '/terminal-state/merchant/report'
+
+export const GETINSTANTSETTLEMENTMERCHANTTERMINALS = '/instant-settlement-terminals/all';
+export const GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT = '/instant-settlement-terminals/merchants/all';
+
+export const GETINSTANTSETTLEMENTMERCHANTS = '/merchants/instant-settlement';
+export const GETINSTANTSETTLEMENTMERCHANTSWALLETHISTORY = '/merchants/instantsettlement/wallet-history/';
+export const GETINSTANTSETTLEMENTMERCHANTSWALLETHISTORYPERMERCHANT = '/merchants/instantsettlement/merchant/wallet-history/';
+
+
+
 export const GETPROFILE = '/profile/all'  
 export const GETAUDITTRAIL = '/audit-trails/all'
 export const GETBROADCAST = '/broadcasts/all' 

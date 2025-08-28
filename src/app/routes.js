@@ -138,6 +138,19 @@ const AllAdmin = Loadable(
   lazy(() => import("app/views/management/allAdmin"))
 );
 
+const InstantSettlementTerminal = Loadable(
+  lazy(() => import("app/views/instantSettlement/terminal"))
+);
+
+const InstantSettlementMerchant = Loadable(
+  lazy(() => import("app/views/instantSettlement/merchant"))
+);
+
+const InstantSettlementMerchantWalletHistory = Loadable(
+  lazy(() => import("app/views/instantSettlement/walletHistory"))
+);
+
+
 const ReportScheduler = Loadable(
   lazy(() => import("app/views/setUp/reportScheduler"))
 );
@@ -196,16 +209,22 @@ const routes = [
       { path: "/setUp/hosts" , element: <Host /> },
       { path: "/setUp/bank-users" , element: <BankUsers /> },
       { path: "/setUp/communications" , element: <Communications /> },
-      // { path: "/setUp/report-scheduler" , element: <ReportScheduler /> },
+      { path: "/setUp/report-scheduler" , element: <ReportScheduler /> },
       { path: "/management/modify-details" , element: <ModifyDetails /> },
 
       { path: "/management/users/new" , element: <NewUser /> },
       { path: "/management/admin-users/new" , element: <AdminUser /> },
       { path: "/management/change-password" , element: <ChangePassword /> },
       { path: "/merchant/change-password" , element: <ChangemerchantPassword/> },
-      { path: "/management/admin/all" , element: <AllAdmin/> }
+      { path: "/management/admin/all" , element: <AllAdmin/> },
 
-      
+
+      { path: "/instant-settlement/terminals" , element: <InstantSettlementTerminal/> },
+      { path: "/instant-settlement/merchants" , element: <InstantSettlementMerchant/> },
+      { path: "/instant-settlement/merchants/wallet-history/:id" , element: <InstantSettlementMerchantWalletHistory/> },
+      { path: "/instant-settlement/wallet" , element: <InstantSettlementMerchantWalletHistory/> },
+
+
 
     ],
   },

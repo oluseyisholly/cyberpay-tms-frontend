@@ -38,7 +38,7 @@ export const navigations = [
       { name: "Call Home", iconText: "SI", path: "/setUp/call-home" },
       { name: "BroadCast", iconText: "SI", path: "/setUp/broadcast" },
       { name: "Upgrade", iconText: "SI", path: "/setUp/upgrade " },
-      // { name: "Report Scheduler", iconText: "SI", path: "/setUp/report-scheduler" },
+      { name: "Report Scheduler", iconText: "SI", path: "/setUp/report-scheduler" },
       // { name: "Stock", iconText: "SI", path: "/setUp/stock" },
       { name: "Bank Users", iconText: "SI", path: "/setUp/bank-users" },
       { name: "Communications", iconText: "SI", path: "/setUp/communications" },
@@ -52,6 +52,15 @@ export const navigations = [
       { name: "Terminal", iconText: "SI", path: "/pending/terminal" },
       { name: "Merchants", iconText: "SI", path: "/pending/merchants" },
       { name: "Bank Users", iconText: "SI", path: "/pending/bankusers" },
+    ],
+  },
+
+  {
+    name: "Instant Settlement",
+    icon: "https",
+    children: [
+      { name: "Terminals", iconText: "SI", path: "/instant-settlement/terminals" },
+      { name: "Merchants", iconText: "SI", path: "/instant-settlement/merchants" },
     ],
   },
 
