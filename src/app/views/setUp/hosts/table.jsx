@@ -81,23 +81,7 @@ export default function HostsTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
 
-  const getHosts = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETHOST);
-      setHosts(response.data.data);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all hosts";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getHosts();
-  }, []);
+
   const handleAllFilter = async (per_page, searchQuery, dateRange) => {
     setLoading(true);
     const instance = apiCall2({ useFormData: false });
@@ -163,26 +147,7 @@ export default function HostsTable() {
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
-  const generateCSV = (hosts) => {
-    const headers = ["S/N", "Id", "Name", "IP", "SSL", "Port"];
-
-    const rows = hosts.map((host, index) => [
-      index + 1,
-      host.id,
-      host.name,
-      host.ip,
-      host.ssl,
-      host.port,
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.join(",")),
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, "Host.csv");
-  };
+ 
   const handleCloseModal = () => {
     setOpenAddHosts(false);
     setOpenEditHosts(false);

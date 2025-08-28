@@ -107,7 +107,7 @@ export default function StatCards2({ dateRange }) {
       });
     } catch (e) {
       const errorMessage =
-        e?.response?.data?.message || "Failed to get all TransactionData";
+        e?.response?.data?.message || "Failed to fetch Dashboard Data";
       showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading

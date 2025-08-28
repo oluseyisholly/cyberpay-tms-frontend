@@ -44,28 +44,10 @@ export default function CallHomeTable() {
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [totalrecords, setTotalRecords] = useState(0);
 
-  const getCallHome = async () => {
-    try {
-      setLoading(true); // Start loading
-      const instance = apiCall2({ useFormData: false });
+ 
 
-      const endpoint =
-        authRoles.merchantRole === role
-          ? GETMERCHANTTERMINALSTATE
-          : GETTERMINALSTATE;
-
-      const response = await instance.get(endpoint);
-      setCallHome(response.data.data);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all CallHome";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
   useEffect(() => {
-    getCallHome();
+    refresh();
   }, []);
 
   const handleAllFilter = async (
@@ -116,8 +98,6 @@ export default function CallHomeTable() {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page, false);
 
   useEffect(() => {
-    handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
-
     const interval = setInterval(() => {
       refresh();
     }, refreshTimer);

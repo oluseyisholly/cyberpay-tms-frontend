@@ -136,6 +136,10 @@ export default function TransactionTable() {
     return () => clearInterval(interval); //
   }, [page, rowsPerPage, searchTerm, dateRange]);
 
+   useEffect(() => {
+        refresh();
+      }, []);
+
   const handleChangePage = async (_, newPage) => {
     setPage(newPage);
   };

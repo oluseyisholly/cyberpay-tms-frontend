@@ -107,6 +107,10 @@ export default function RecieptTable() {
     return () => clearInterval(interval); //
   }, [searchTerm, dateRange, rowsPerPage, page]);
 
+   useEffect(() => {
+      refresh();
+    }, []);
+
   const handleChangePage = async (_, newPage) => {
     setPage(newPage);
   };
