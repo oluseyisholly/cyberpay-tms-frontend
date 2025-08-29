@@ -52,29 +52,6 @@ export default function HostKeysTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [filteredHostKeys, setFilteredHostKeys] = useState([]);
-
-  const getHostKeys = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETKEYS);
-      const sortedhostkeys = response.data.data.sort(
-        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
-      );
-      setHostKeys(sortedhostkeys);
-      setFilteredHostKeys(sortedhostkeys);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all keyss";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getHostKeys();
-  }, []);
-
   const [totalrecords, setTotalRecords] = useState(0);
 
   const handleAllFilter = async (
@@ -143,28 +120,10 @@ export default function HostKeysTable() {
     const newRowsPerPage = +event.target.value;
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-
     // Fetch data with updated rowsPerPage
     handleAllFilter(newRowsPerPage, searchTerm, dateRange);
   };
-  const generateCSV = (hostkeys) => {
-    const headers = ["S/N", "Id", "Name", "Key"];
 
-    const rows = hostkeys.map((transaction, index) => [
-      index + 1,
-      transaction.id,
-      transaction.name,
-      transaction.component1,
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.join(",")),
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, "hostkeys.csv");
-  };
   const handleCloseModal = () => {
     setOpenAddHostKeys(false);
     setOpenEditHostKeys(false);
@@ -184,7 +143,7 @@ export default function HostKeysTable() {
     try {
       await instance.delete(`${DELETEKEY}${hostKeysToDelete}`);
       showToastSuccess("keys deleted successfully");
-      getHostKeys(); // Refresh data after deletion
+      handleGetAllKeys();
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete keys";

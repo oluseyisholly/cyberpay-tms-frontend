@@ -45,28 +45,7 @@ export default function CommunicationsTable() {
   const [openEditComms, setOpenEditComms] = useState(false);
   const [selectedComms, setSelectedComms] = useState(null);
 
-  const getCommunications = async () => {
-    setLoading(true); // Start loading
-    const instance = apiCall2({ useFormData: false });
-    try {
-      const response = await instance.get(GETCOMMS);
-      const sortedCommunications = response.data.data.sort(
-        (a, b) => new Date(b.datecreated) - new Date(a.datecreated)
-      );
-      setCommunications(sortedCommunications);
-      setFilteredCommunications(sortedCommunications);
-    } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Communicationss";
-      showToastError(errorMessage);
-    } finally {
-      setLoading(false); // End loading
-    }
-  };
-  useEffect(() => {
-    getCommunications();
-  }, []);
-
+ 
   const [totalrecords, setTotalRecords] = useState(0);
 
   const handleAllFilter = async (

@@ -149,7 +149,7 @@ export function resolveListOfRespones(response) {
   );
 }
 
-export function errorResolver(error) {
+export function errorResolver(error, errorMessage = "operation failed") {
   if (
     error?.response?.data?.statusCode == 400 &&
     error?.response?.data?.validationErrors
@@ -161,7 +161,7 @@ export function errorResolver(error) {
 
   if (error?.response?.data?.message) return error?.response?.data?.message;
 
-  return "Operation failed";
+  return errorMessage;
 }
 
 export function seperateDateTime(isoString, mode = "date") {

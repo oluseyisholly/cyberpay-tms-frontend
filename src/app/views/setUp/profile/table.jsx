@@ -308,9 +308,9 @@ export default function ProfileTable() {
     }
   };
 
-  useEffect(() => {
-    handleRefresh();
-  }, []);
+  // useEffect(() => {
+  //   handleRefresh();
+  // }, []);
 
   useEffect(() => {
     handleAllFilter(rowsPerPage, searchTerm, dateRange, page);

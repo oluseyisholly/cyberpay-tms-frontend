@@ -60,9 +60,9 @@ export default function ReportSchedulerTable() {
 
       setBank(response?.data?.data);
     } catch (e) {
-      const errorMessage =
-        e?.response?.data?.message || "Failed to get all Profile";
-      showToastError(errorMessage);
+      // const errorMessage =
+      //   e?.response?.data?.message || "Failed to get all Profile";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -85,7 +85,7 @@ export default function ReportSchedulerTable() {
       setReportScheduler(response?.data?.data);
       setFilteredReportSchedulers(response?.data?.data);
     } catch (e) {
-      showToastError(errorResolver(e));
+      showToastError(errorResolver(e, "Failed to get schedulers"));
     } finally {
       setLoading(false);
     }

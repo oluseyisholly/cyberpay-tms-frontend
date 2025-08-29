@@ -67,8 +67,8 @@ export default function BankMetricsBarChart({
       setRich(transformedBankData);
 
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get data";
-      showToastError(errorMessage);
+      // const errorMessage = e?.response?.data?.message || "Failed to get data";
+      // showToastError(errorMessage);
     }
   };
 

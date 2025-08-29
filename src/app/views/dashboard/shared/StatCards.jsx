@@ -78,8 +78,8 @@ export default function StatCards({dateRange}) {
       });
 
     } catch (e) {
-      const errorMessage = e?.response?.data?.message || "Failed to get all Terminal";
-      showToastError(errorMessage);
+      // const errorMessage = e?.response?.data?.message || "Failed to get all Terminal";
+      // showToastError(errorMessage);
     } finally {
       setLoading(false); // End loading
     }
