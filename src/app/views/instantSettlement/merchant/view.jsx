@@ -1,21 +1,15 @@
 import React from "react";
 import { StyledModalHeader, StyledViewBody } from "app/views/styles";
-import {  IconButton, styled } from "@mui/material";
+import { IconButton, styled } from "@mui/material";
 import ImageIcon from "@mui/icons-material/Image";
-import {
-  GETINSTANTSETTLEMENTMERCHANT,
-} from "app/auth/Constants";
+import { GETINSTANTSETTLEMENTMERCHANT, UPLOADISMERCHANTTERMINAL } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
-import {
-  showToastError,
-} from "app/components/Toast/ToastNotification";
+import { showToastError, showToastInfo, showToastSuccess } from "app/components/Toast/ToastNotification";
 import { useState, useEffect } from "react";
-import {
-  formartFromkoboToNaira,
-  useCustomNavigate,
-} from "app/utils/utils";
+import { errorResolver, formartFromkoboToNaira, resolveListOfRespones, useCustomNavigate } from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
 import CustomCircularProgress from "app/components/CircularProgress";
+import { TerminalUploadDialog } from "./uploadTerminals";
 
 const StyledFooter = styled("div")({
   display: "flex",
@@ -23,6 +17,13 @@ const StyledFooter = styled("div")({
 });
 
 const View = ({ merchantData, onClose }) => {
+  const [isUplodTerminalDialogOpen, setIsUplodTerminalDialogOpen] = useState(
+    false
+  );
+    const [uploadLoading, setUploadLoading] = useState(false);
+      const [uploadFile, setUploadFile] = useState(null);
+    
+  
   const navigate = useCustomNavigate();
   const [
     loadingInstantSettlementMerchantDetails,
@@ -42,7 +43,6 @@ const View = ({ merchantData, onClose }) => {
         GETINSTANTSETTLEMENTMERCHANT + merchantId
       );
 
-
       setInstantSettlementMerchantDetails(response?.data?.details);
     } catch (e) {
       console.log(e);
@@ -51,8 +51,37 @@ const View = ({ merchantData, onClose }) => {
     setLoadingInstantSettlementMerchantDetails(false);
   };
 
-  useEffect(() => {
+  const handleUploadTerminal = async () => {
+    setUploadLoading(true);
 
+    try {
+      if (!uploadFile) {
+        showToastError("Please select a file to upload");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", uploadFile);
+      formData.append("merchantId", merchantData.merchantid);
+      const instance = apiCall({ useFormData: true }); //
+      const response = await instance.post(UPLOADISMERCHANTTERMINAL, formData); //
+
+      response?.data?.description
+        ? showToastInfo(resolveListOfRespones(response?.data?.description))
+        : showToastSuccess("File uploaded successfully");
+      setIsUplodTerminalDialogOpen(false);
+    } catch (e) {
+      showToastError(errorResolver(e));
+    } finally {
+      setUploadLoading(false);
+    }
+  };
+
+  const handleOpenUploadTerminalDialog = () => {
+    setIsUplodTerminalDialogOpen(true);
+  };
+
+  useEffect(() => {
     if (merchantData?.instant_settlement) {
       getInstantSettlementDetails(merchantData?.id);
     }
@@ -68,6 +97,10 @@ const View = ({ merchantData, onClose }) => {
     );
   };
 
+  const handleFileChange = (event) => {
+    setUploadFile(event.target.files[0]);
+  };
+
   return (
     <>
       <StyledModalHeader>
@@ -75,7 +108,7 @@ const View = ({ merchantData, onClose }) => {
         <h3>View Merchant</h3>
       </StyledModalHeader>
       {loadingInstantSettlementMerchantDetails ? (
-        <CustomCircularProgress size={50} />
+        <CustomCircularProgress size={50} paddingBlock={"20px"} />
       ) : (
         <>
           <StyledViewBody>
@@ -96,6 +129,14 @@ const View = ({ merchantData, onClose }) => {
             <div>
               <h4>BUSINESS NAME</h4>
               <span>{merchantData?.businessname || "N/A"}</span>
+            </div>
+            <div>
+              <h4>ACCOUNT NAME</h4>
+              <span>{merchantData?.bankaccountname || "N/A"}</span>
+            </div>
+            <div>
+              <h4>ACCOUNT NUMBER</h4>
+              <span>{merchantData?.bankaccountnumber || "N/A"}</span>
             </div>
             <div>
               <h4>MERCHANT ID NUMBER</h4>
@@ -123,19 +164,39 @@ const View = ({ merchantData, onClose }) => {
               <div className="balance">
                 <h4>BALANCE</h4>
                 <span>
-                  {formartFromkoboToNaira(instantSettlementMerchantDetails?.balance) ??
-                    "N/A"}
+                  {formartFromkoboToNaira(
+                    instantSettlementMerchantDetails?.balance
+                  ) ?? "N/A"}
                 </span>
               </div>
             </>
           </StyledViewBody>
           <StyledFooter>
+            <IconButton onClick={() => handleOpenUploadTerminalDialog()}>
+              <CustomButton
+                variant="outlined"
+                color="primary"
+                text="Upload Settlement TIDs"
+              />
+            </IconButton>
             <IconButton onClick={() => handleMechantNavigate()}>
               <CustomButton color="primary" text="view wallet history" />
             </IconButton>
           </StyledFooter>
         </>
       )}
+
+      <TerminalUploadDialog
+        merchantId={merchantData.merchantid}
+        handleCloseUploadDialog={() => {
+          setIsUplodTerminalDialogOpen(false);
+        }}
+        uploadLoading={uploadLoading}
+        handleFileChange={handleFileChange}
+        open={isUplodTerminalDialogOpen}
+        title={"Upload Terminal Ids"}
+        handleUploadTerminal={handleUploadTerminal}
+      />
     </>
   );
 };
