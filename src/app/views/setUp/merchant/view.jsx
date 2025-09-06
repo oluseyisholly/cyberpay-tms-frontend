@@ -5,24 +5,20 @@ import ImageIcon from "@mui/icons-material/Image";
 import {
   GETINSTANTSETTLEMENTMERCHANT,
   MERCHANTSACTIVATE,
-  UPLOADISMERCHANTTERMINAL,
 } from "app/auth/Constants";
 import CustomButton from "app/components/Button";
 import {
   showToastError,
-  showToastInfo,
   showToastSuccess,
 } from "app/components/Toast/ToastNotification";
 import { useState, useEffect } from "react";
 import {
   errorResolver,
   formartFromkoboToNaira,
-  resolveListOfRespones,
   seperateDateTime,
 } from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
 import CustomCircularProgress from "app/components/CircularProgress";
-import { TerminalUploadDialog } from "./uploadTerminals";
 
 const StyledFooter = styled("div")({
   display: "flex",
@@ -30,12 +26,6 @@ const StyledFooter = styled("div")({
 });
 
 const View = ({ merchantData, getMerchants, onClose }) => {
-  const [isUplodTerminalDialogOpen, setIsUplodTerminalDialogOpen] = useState(
-    false
-  );
-  const [uploadFile, setUploadFile] = useState(null);
-  const [uploadLoading, setUploadLoading] = useState(false);
-
   const [loadingMerchantIds, setLoadingMerchantIds] = useState([]);
   const [
     loadingInstantSettlementMerchantDetails,
@@ -46,10 +36,6 @@ const View = ({ merchantData, getMerchants, onClose }) => {
     instantSettlementMerchantDetails,
     setInstantSettlementMerchantDetails,
   ] = useState(false);
-
-  const handleFileChange = (event) => {
-    setUploadFile(event.target.files[0]);
-  };
 
   const ActivateMerchant = async (merchantId, action, email, username) => {
     const instance = apiCall({ useFormData: false });
@@ -97,36 +83,6 @@ const View = ({ merchantData, getMerchants, onClose }) => {
     } catch (e) {}
 
     setLoadingInstantSettlementMerchantDetails(false);
-  };
-
-  const handleOpenUploadTerminalDialog = () => {
-    setIsUplodTerminalDialogOpen(true);
-  };
-
-  const handleUploadTerminal = async () => {
-    setUploadLoading(true);
-
-    try {
-      if (!uploadFile) {
-        showToastError("Please select a file to upload");
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("file", uploadFile);
-      formData.append("merchantId", merchantData.merchantid);
-      const instance = apiCall({ useFormData: true }); //
-      const response = await instance.post(UPLOADISMERCHANTTERMINAL, formData); //
-
-      response?.data?.description
-        ? showToastInfo(resolveListOfRespones(response?.data?.description))
-        : showToastSuccess("File uploaded successfully");
-      setIsUplodTerminalDialogOpen(false);
-    } catch (e) {
-      showToastError(errorResolver(e));
-    } finally {
-      setUploadLoading(false);
-    }
   };
 
   useEffect(() => {
@@ -253,29 +209,7 @@ const View = ({ merchantData, getMerchants, onClose }) => {
                 <CustomButton color="primary" text="UnBlock" />
               )}
             </IconButton>
-
-            {merchantData?.instant_settlement && (
-              <IconButton onClick={() => handleOpenUploadTerminalDialog()}>
-                <CustomButton
-                  variant="outlined"
-                  color="primary"
-                  text="Upload Settlement TIDs"
-                />
-              </IconButton>
-            )}
           </StyledFooter>
-
-          <TerminalUploadDialog
-            merchantId={merchantData.merchantid}
-            handleCloseUploadDialog={() => {
-              setIsUplodTerminalDialogOpen(false);
-            }}
-            uploadLoading={uploadLoading}
-            handleFileChange={handleFileChange}
-            open={isUplodTerminalDialogOpen}
-            title={"Upload Terminal Ids"}
-            handleUploadTerminal={handleUploadTerminal}
-          />
         </>
       )}
     </>

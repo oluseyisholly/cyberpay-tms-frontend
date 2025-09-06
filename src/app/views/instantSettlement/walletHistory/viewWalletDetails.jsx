@@ -12,8 +12,11 @@ import { useEffect } from "react";
 import { formartFromkoboToNaira } from "app/utils/utils";
 import { IconButton } from "@mui/material";
 import CustomButton from "app/components/Button";
+import useAuth from "app/hooks/useAuth";
 
-const ViewWalletDetails = ({openPayout, isModalOpen}) => {
+const ViewWalletDetails = ({ openPayout, isModalOpen }) => {
+  const { user } = useAuth();
+
   const [
     loadingInstantSettlementMerchantDetails,
     setLoadingInstantSettlementMerchantDetails,
@@ -47,7 +50,7 @@ const ViewWalletDetails = ({openPayout, isModalOpen}) => {
         <h3>View Wallet Details</h3>
       </StyledModalHeader>
       {loadingInstantSettlementMerchantDetails ? (
-        <CustomCircularProgress size={50} />
+        <CustomCircularProgress size={50} paddingBlock={"20px"} />
       ) : (
         <>
           <StyledViewBody>
@@ -67,11 +70,24 @@ const ViewWalletDetails = ({openPayout, isModalOpen}) => {
                 {instantSettlementMerchantDetails?.businessCode || "N/A"}
               </span>
             </div>
+            <div>
+              <h4>ACCOUNT NAME</h4>
+              <span>
+                {instantSettlementMerchantDetails?.accountName || "N/A"}
+              </span>
+            </div>
+            <div>
+              <h4>ACCOUNT NUMBER</h4>
+              <span>
+                {instantSettlementMerchantDetails?.accountNumber || "N/A"}
+              </span>
+            </div>
             <div className="balance">
               <h4>BALANCE</h4>
               <span>
-                {formartFromkoboToNaira(instantSettlementMerchantDetails?.balance) ??
-                  "N/A"}
+                {formartFromkoboToNaira(
+                  instantSettlementMerchantDetails?.balance
+                ) ?? "N/A"}
               </span>
             </div>
           </StyledViewBody>
