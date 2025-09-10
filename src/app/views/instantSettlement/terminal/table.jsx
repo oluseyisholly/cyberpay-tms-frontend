@@ -135,7 +135,7 @@ export default function StockTable() {
     const instance = apiCall({ useFormData: false });
     try {
       await instance.delete(`${DELETEISTERMINALS}${TerminalToDelete}`);
-      showToastSuccess("Terminal delete request sent successfully");
+      showToastSuccess("Terminal deleted successfully");
       // Refresh data after deletion
 
       handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
