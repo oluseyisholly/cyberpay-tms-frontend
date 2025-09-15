@@ -169,6 +169,8 @@ export const DELETECOMMS= `/comms`
 export const DELETECURRENCY= `/currency`
 export const DELETECALLHOME= `/CallHome`
 export const DELETEMERCHANTS= `/merchants/`
+export const DELETEISTERMINALS= `/merchants/delete-is-merchant-terminals/`
+
 export const DELETEREPORTSCHEDULER= `/reportScheduler/`
 
 

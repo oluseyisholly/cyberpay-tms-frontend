@@ -9,12 +9,18 @@ import {
   TablePagination,
   Icon,
   CircularProgress,
+  DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogActions,
+  Button,
 } from "@mui/material";
 import dayjs from "dayjs";
 import CustomSearchInput from "app/components/SearchInput";
 import { StyledButtonWrapper, StyledTable } from "app/views/styles";
 import { StyledTableSection1 } from "app/views/styles";
 import {
+  DELETEISTERMINALS,
   DELETETERMINAL,
   GETINSTANTSETTLEMENTMERCHANTTERMINALS,
   GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT,
@@ -128,9 +134,11 @@ export default function StockTable() {
   const handleConfirmDelete = async () => {
     const instance = apiCall({ useFormData: false });
     try {
-      await instance.delete(`${DELETETERMINAL}${TerminalToDelete}`);
-      showToastSuccess("Terminal delete request sent successfully");
+      await instance.delete(`${DELETEISTERMINALS}${TerminalToDelete}`);
+      showToastSuccess("Terminal deleted successfully");
       // Refresh data after deletion
+
+      handleAllFilter(rowsPerPage, searchTerm, dateRange, page);
     } catch (e) {
       const errorMessage =
         e?.response?.data?.message || "Failed to delete Terminal";
@@ -219,7 +227,9 @@ export default function StockTable() {
                       </Icon>
                     </IconButton> */}
                       <IconButton
-                        onClick={() => handleDeleteClick(Terminal.id)}
+                        onClick={() =>
+                          handleDeleteClick(Terminal?.ISMerchantTerminal?.id)
+                        }
                       >
                         <Icon color="error" fontSize="medium">
                           {"delete"}
@@ -274,7 +284,7 @@ export default function StockTable() {
           />
         }
       /> */}
-      {/* <Dialog
+      <Dialog
         open={openConfirmDelete}
         onClose={() => setOpenConfirmDelete(false)}
         aria-labelledby="confirm-delete-dialog"
@@ -291,7 +301,7 @@ export default function StockTable() {
             Delete
           </Button>
         </DialogActions>
-      </Dialog> */}
+      </Dialog>
 
       {/* <CustomModal
         isModalOpen={openViewTerminal}
