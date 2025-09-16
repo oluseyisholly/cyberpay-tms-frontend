@@ -58,7 +58,7 @@ const Payout = ({ handleGetWalletTransactionHistory, handleClosePayout }) => {
       .required("Amount is required")
       .test(
         "is-valid-number",
-        "Amount must be a valid number not less than 100",
+        "Amount must be a valid amount not less than 1 Naira",
         (value) => {
           // Convert string to number
           const number = formartfromNaira(value);
