@@ -63,7 +63,7 @@ const Payout = ({ handleGetWalletTransactionHistory, handleClosePayout }) => {
           // Convert string to number
           const number = formartfromNaira(value);
           // Check if it's a valid number and <= 100
-          return !isNaN(number) && number >= 100;
+          return !isNaN(number) && number >= 1;
         }
       ),
     narration: Yup.string().required("Narration is required"),
