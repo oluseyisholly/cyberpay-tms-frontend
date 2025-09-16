@@ -28,6 +28,7 @@ import {
   DELETETERMINAL,
   UPLOADTERMINAL,
   GETPROFILE,
+  GETTERMINALREPORT,
 } from "app/auth/Constants";
 import apiCall2 from "app/utils/apiCall2";
 import apiCall from "app/utils/apiCall";
@@ -64,6 +65,7 @@ export default function StockTable() {
   const [profile, setProfile] = useState([]);
   const [totalrecords, setTotalRecords] = useState(0);
   const [isLoadingDownload, setIsLoadingDownload] = useState(false);
+  const [isLoadingDownloadCSV, setIsLoadingDownloadCSV] = useState(false);
 
   const GetProfile = async () => {
     const instance = apiCall2({ useFormData: false });
@@ -258,6 +260,40 @@ export default function StockTable() {
     setIsLoadingDownload(false);
   };
 
+  const HandleDownloadCSV = async () => {
+    try {
+      setIsLoadingDownloadCSV(true);
+      const instance = apiCall2({ useFormData: false });
+
+      const response = await instance.get(GETTERMINALREPORT, {
+        params: {
+          searchQuery: searchTerm,
+        },
+        responseType: "blob", // Set responseType to blob to handle binary data (CSV)
+      });
+
+      const blob = new Blob([response.data], {
+        type: response.headers["content-type"],
+      });
+      const url = window.URL.createObjectURL(blob);
+
+      // Download the file with a relevant filename
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `terminals_${new Date().toISOString()}.csv`
+      );
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      showToastError("Failed to download the CSV file");
+    }
+    setIsLoadingDownloadCSV(false);
+  };
+
   return (
     <>
       <StyledTableSection1>
@@ -268,12 +304,7 @@ export default function StockTable() {
           }}
         />
         <StyledButtonWrapper>
-          <CustomButton
-            color={"primary"}
-            text={"Download Template"}
-            isLoading={isLoadingDownload}
-            onClick={() => handleDownload()}
-          />
+         
           <CustomButton
             color={"primary"}
             text={"ADD Terminal"}
@@ -283,6 +314,18 @@ export default function StockTable() {
             color={"primary"}
             text={"Upload Terminal"}
             onClick={handleOpenUploadDialog}
+          />
+           <CustomButton
+            color={"primary"}
+            text={"Download Template"}
+            isLoading={isLoadingDownload}
+            onClick={() => handleDownload()}
+          />
+          <CustomButton
+            color={"primary"}
+            text={"download CSV"}
+            onClick={HandleDownloadCSV}
+            isLoading={isLoadingDownloadCSV}
           />
         </StyledButtonWrapper>
       </StyledTableSection1>
