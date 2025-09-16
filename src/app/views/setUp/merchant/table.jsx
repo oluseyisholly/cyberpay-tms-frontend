@@ -194,6 +194,7 @@ export default function MerchantTable() {
             <TableRow>
               <TableCell align="left">S/N</TableCell>
               <TableCell align="left">Full Name</TableCell>
+              <TableCell align="left">User Name</TableCell>
               <TableCell align="left">Email</TableCell>
               <TableCell align="left">Business Name</TableCell>
               <TableCell align="left">Merchant Id</TableCell>
@@ -225,6 +226,7 @@ export default function MerchantTable() {
                   <TableRow key={index}>
                     <TableCell align="left">{index + 1}</TableCell>
                     <TableCell align="left">{merchant.fullname}</TableCell>
+                    <TableCell align="left">{merchant.username}</TableCell>
                     <TableCell align="left">{merchant.email}</TableCell>
                     <TableCell align="left">{merchant.businessname}</TableCell>
                     <TableCell align="left">{merchant.merchantid}</TableCell>
