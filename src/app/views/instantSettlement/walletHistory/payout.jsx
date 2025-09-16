@@ -58,12 +58,12 @@ const Payout = ({ handleGetWalletTransactionHistory, handleClosePayout }) => {
       .required("Amount is required")
       .test(
         "is-valid-number",
-        "Amount must be a valid amount not less than 1 Naira",
+        "Amount must be a valid amount not less than 10 Naira",
         (value) => {
           // Convert string to number
           const number = formartfromNaira(value);
           // Check if it's a valid number and <= 100
-          return !isNaN(number) && number >= 1;
+          return !isNaN(number) && number >= 10;
         }
       ),
     narration: Yup.string().required("Narration is required"),
