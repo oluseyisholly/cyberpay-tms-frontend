@@ -14,7 +14,12 @@ import { IconButton } from "@mui/material";
 import CustomButton from "app/components/Button";
 import useAuth from "app/hooks/useAuth";
 
-const ViewWalletDetails = ({ openPayout, isModalOpen }) => {
+const ViewWalletDetails = ({
+  openPayout,
+  isModalOpen,
+  setBalance,
+  refreshValue,
+}) => {
   const { user } = useAuth();
 
   const [
@@ -34,6 +39,7 @@ const ViewWalletDetails = ({ openPayout, isModalOpen }) => {
       const response = await instance.get(GETINSTANTSETTLEMENTMERCHANT);
 
       setInstantSettlementMerchantDetails(response?.data?.details);
+      setBalance(response?.data?.details?.balance);
     } catch (e) {}
 
     setLoadingInstantSettlementMerchantDetails(false);
@@ -41,7 +47,7 @@ const ViewWalletDetails = ({ openPayout, isModalOpen }) => {
 
   useEffect(() => {
     getInstantSettlementDetails();
-  }, [isModalOpen]);
+  }, [refreshValue]);
 
   return (
     <div>

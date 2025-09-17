@@ -27,10 +27,14 @@ const StyledButtonWrapper = styled("div")(() => ({
   marginBlock: "30px",
 }));
 
-const Payout = ({ handleGetWalletTransactionHistory, handleClosePayout }) => {
+const Payout = ({
+  handleGetWalletTransactionHistory,
+  handleClosePayout,
+  balance,
+}) => {
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (values, { setSubmitting }) => {
+  const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     try {
       let _values = {
         ...values,
@@ -42,6 +46,7 @@ const Payout = ({ handleGetWalletTransactionHistory, handleClosePayout }) => {
 
       showToastSuccess(response.data.message || "Payout Successful");
       setSubmitting(false); // Reset form submitting state
+      resetForm();
       handleClosePayout();
       handleGetWalletTransactionHistory();
     } catch (e) {
@@ -58,14 +63,20 @@ const Payout = ({ handleGetWalletTransactionHistory, handleClosePayout }) => {
       .required("Amount is required")
       .test(
         "is-valid-number",
-        "Amount must be a valid amount not less than 10 Naira",
+        "Amount must be a valid not less than 100 Naira",
         (value) => {
           // Convert string to number
           const number = formartfromNaira(value);
           // Check if it's a valid number and <= 100
-          return !isNaN(number) && number >= 10;
+          return !isNaN(number) && number >= 100;
         }
-      ),
+      )
+      .test("is-less-than-balance", "Insufficient Balance", (value) => {
+        // Convert string to number
+        const number = formartfromNaira(value);
+        // Check if it's a valid number and <= 100
+        return number < balance / 100;
+      }),
     narration: Yup.string().required("Narration is required"),
   });
 
