@@ -36,6 +36,8 @@ export default function WalletHistoryTable({ walletId = "" }) {
   const [totalrecords, setTotalRecords] = useState(0);
   const [dateRange, setDateRange] = useState([dayjs(), dayjs()]);
   const [openPayout, setOpenPayout] = useState(false);
+  const [balance, setBalance] = useState(false);
+  const [dateRefreshValue, setDateRefreshValue] = useState();
   const { role } = useAuth();
 
   const isMerchantRole = authRoles.merchantRole === role;
@@ -108,6 +110,7 @@ export default function WalletHistoryTable({ walletId = "" }) {
   };
 
   const handleOpenPayout = () => {
+    setDateRefreshValue(new Date());
     setOpenViewWalletDetails(false);
     setOpenPayout(true);
   };
@@ -136,7 +139,10 @@ export default function WalletHistoryTable({ walletId = "" }) {
             <CustomButton
               color={"primary"}
               text={"view wallet Details"}
-              onClick={() => setOpenViewWalletDetails(true)}
+              onClick={() => {
+                setOpenViewWalletDetails(true);
+                setDateRefreshValue(new Date());
+              }}
             />
           )}
         </StyledButtonWrapper>
@@ -228,6 +234,8 @@ export default function WalletHistoryTable({ walletId = "" }) {
           <ViewWalletDetails
             openPayout={handleOpenPayout}
             isModalOpen={openViewWalletDetails}
+            setBalance={setBalance}
+            refreshValue={dateRefreshValue}
           />
         }
       />
@@ -241,6 +249,7 @@ export default function WalletHistoryTable({ walletId = "" }) {
               handleGetWalletTransactionHistory
             }
             handleClosePayout={handleClosePayout}
+            balance={balance}
           />
         }
       />
