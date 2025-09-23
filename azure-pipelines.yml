@@ -59,7 +59,7 @@ stages:
             steps:
               - task: DownloadPipelineArtifact@2
                 inputs:
-                  artifact: "dashboard"
+                  artifact: "drop"
                   path: "$(Pipeline.Workspace)/build"
 
               - script: |
