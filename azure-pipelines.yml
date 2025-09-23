@@ -49,6 +49,7 @@ stages:
   displayName: "Deploy React App"
   dependsOn: Build
   condition: succeeded()
+    
   jobs:
     - deployment: DeployReact
       displayName: "Deploy to TMS Staging"
@@ -57,10 +58,14 @@ stages:
         runOnce:
           deploy:
             steps:
-              - download: current
-                artifact: drop
+              - task: DownloadPipelineArtifact@2
+                inputs:
+                  artifact: "dashboard"
+                  path: "$(Pipeline.Workspace)/build"
 
               - script: |
+                  echo "🚀 Deploying cyberpay-tms-frontend-v2 ..."
+                  DEPLOY_PATH: '/var/www/cyberpay-tms-frontend-v2'
                   rm -rf $(DEPLOY_PATH)/*
                   cp -r $(Pipeline.Workspace)/drop/* $(DEPLOY_PATH)/
                 displayName: "Copy build output to deployment directory"
