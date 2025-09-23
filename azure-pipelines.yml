@@ -6,8 +6,7 @@
 trigger:
   branches:
     include:
-      - staging
-      - master
+      - dev
 
 pool:
   vmImage: 'ubuntu-latest'
