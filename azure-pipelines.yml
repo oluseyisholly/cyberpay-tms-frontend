@@ -53,6 +53,10 @@ stages:
       - deployment: DeployReact
         displayName: "Deploy to TMS Staging"
         environment: TMS_STAGING
+        pool:               
+          name: CyberPay
+          demands:
+            - agent.name -equals TMS 
         strategy:
           runOnce:
             deploy:
