@@ -13,7 +13,7 @@ pool:
 
 variables:
   BUILD_DIR: "$(System.DefaultWorkingDirectory)"
-  DEPLOY_PATH: "/var/www/cyberpay-tms-frontend-v2"
+  DEPLOY_PATH: "/var/www/cyberpay-tms-frontend-v2/build"
   REACT_NODE_VERSION: '18.x'
 
 stages:
