@@ -84,7 +84,7 @@ export const GETINSTANTSETTLEMENTMERCHANTTERMINALS =
   "/instant-settlement-terminals/all";
 
   export const GETINSTANTSETTLEMENTMERCHANTTERMINAL=
-  "/instant-settlement-terminals/:id";
+  "/instant-settlement-terminals/";
 export const GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT =
   "/instant-settlement-terminals/merchants/all";
 

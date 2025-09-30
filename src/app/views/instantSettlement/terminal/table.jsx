@@ -71,6 +71,7 @@ export default function TerminalTable({ merchantId = '' }) {
         ? GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT
         : GETINSTANTSETTLEMENTMERCHANTTERMINALS;
 
+
       const response = await instance.get(endpoint, {
         params: {
           per_page,

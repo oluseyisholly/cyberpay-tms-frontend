@@ -4,6 +4,7 @@ import { Box } from "@mui/material";
 import { Breadcrumb } from "app/components";
 import { Container } from "app/views/styles";
 import TerminalTable from "./table";
+import { useParams } from "react-router-dom";
 
 const MerchantTerminal = () => {
   const { id } = useParams();
@@ -14,8 +15,8 @@ const MerchantTerminal = () => {
         <Breadcrumb
           routeSegments={[
             { name: "Instant Settlement" },
-            { name: "Terminals" },
             { name: "Merchant" },
+            { name: "Terminals" },
           ]}
         />
       </Box>
