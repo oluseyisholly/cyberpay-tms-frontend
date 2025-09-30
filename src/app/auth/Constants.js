@@ -82,6 +82,9 @@ export const GETMERCHANTTERMINALSTATEREPORT = "/terminal-state/merchant/report";
 
 export const GETINSTANTSETTLEMENTMERCHANTTERMINALS =
   "/instant-settlement-terminals/all";
+
+  export const GETINSTANTSETTLEMENTMERCHANTTERMINAL=
+  "/instant-settlement-terminals/:id";
 export const GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT =
   "/instant-settlement-terminals/merchants/all";
 

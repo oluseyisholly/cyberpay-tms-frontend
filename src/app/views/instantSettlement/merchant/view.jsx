@@ -2,28 +2,42 @@ import React from "react";
 import { StyledModalHeader, StyledViewBody } from "app/views/styles";
 import { IconButton, styled } from "@mui/material";
 import ImageIcon from "@mui/icons-material/Image";
-import { GETINSTANTSETTLEMENTMERCHANT, UPLOADISMERCHANTTERMINAL } from "app/auth/Constants";
+import {
+  GETINSTANTSETTLEMENTMERCHANT,
+  UPLOADISMERCHANTTERMINAL,
+} from "app/auth/Constants";
 import CustomButton from "app/components/Button";
-import { showToastError, showToastInfo, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastInfo,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { useState, useEffect } from "react";
-import { errorResolver, formartFromkoboToNaira, resolveListOfRespones, useCustomNavigate } from "app/utils/utils";
+import {
+  errorResolver,
+  formartFromkoboToNaira,
+  resolveListOfRespones,
+  useCustomNavigate,
+} from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
 import CustomCircularProgress from "app/components/CircularProgress";
 import { TerminalUploadDialog } from "./uploadTerminals";
 
 const StyledFooter = styled("div")({
   display: "flex",
-  justifyContent: "end",
+  flexDirection: "column",
+  flexWrap: "wrap",
+
+  "& > div": {},
 });
 
 const View = ({ merchantData, onClose }) => {
   const [isUplodTerminalDialogOpen, setIsUplodTerminalDialogOpen] = useState(
     false
   );
-    const [uploadLoading, setUploadLoading] = useState(false);
-      const [uploadFile, setUploadFile] = useState(null);
-    
-  
+  const [uploadLoading, setUploadLoading] = useState(false);
+  const [uploadFile, setUploadFile] = useState(null);
+
   const navigate = useCustomNavigate();
   const [
     loadingInstantSettlementMerchantDetails,
@@ -172,6 +186,17 @@ const View = ({ merchantData, onClose }) => {
             </>
           </StyledViewBody>
           <StyledFooter>
+            <div>
+              <IconButton onClick={() => handleOpenUploadTerminalDialog()}>
+                <CustomButton
+                  variant="outlined"
+                  color="primary"
+                  text="View TID's"
+                  sx
+                />
+              </IconButton>
+            </div>
+
             <IconButton onClick={() => handleOpenUploadTerminalDialog()}>
               <CustomButton
                 variant="outlined"

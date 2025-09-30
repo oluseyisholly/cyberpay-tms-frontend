@@ -291,5 +291,5 @@ export const highlightText = (text, searchTerm) => {
   );
 };
 
-export const debounceTimer = 500;
-export const refreshTimer = 30000;
+export const debounceTimer = 1000;
+export const refreshTimer = 100000;

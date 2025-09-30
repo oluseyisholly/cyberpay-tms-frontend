@@ -80,6 +80,13 @@ export default function Sidenav({ children }) {
         return null; // Hide for other userTypes
       }
 
+      if (navItem.name === "Instant Settlement" && navItem.children) {
+        if (userType === "maker" && userRole === "user") {
+          return navItem; // Show "SetUp" module for "maker"
+        }
+        return null; // Hide for other userTypes
+      }
+
       if (navItem.name === "Host Management" && navItem.children) {
         if (userType === "maker" && userRole === "user") {
           return navItem; // Show "Host Management" for "maker"
@@ -119,7 +126,6 @@ export default function Sidenav({ children }) {
       return navItem;
     })
     .filter(Boolean); // Remove null values from the array
-
 
   const resolvedMerchantNavigations = isInstantSettlement
     ? instantSettlementMerchantNavigations

@@ -186,7 +186,15 @@ export default function WalletHistoryTable({ walletId = "" }) {
                   </TableCell>
                   <TableCell align="left">{merchant?.reference}</TableCell>
                   <TableCell align="left">
-                    {merchant?.transactionType}
+                    <CustomButton
+                      height={"22px"}
+                      text={merchant?.transactionType}
+                      color={
+                        String(merchant?.response_code).toLowerCase() === "credit"
+                          ? "success"
+                          : "error"
+                      }
+                    />
                   </TableCell>
                   <TableCell align="left">{merchant?.description}</TableCell>
                   <TableCell align="left">

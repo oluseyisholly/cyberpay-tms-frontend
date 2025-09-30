@@ -175,17 +175,22 @@ const AddMerchant = ({
     </MenuItem>
   ));
 
-  const bankOptions = banks.map((item) => (
-    <MenuItem key={item.code} value={item.code}>
-      {item.name}
-    </MenuItem>
-  ));
+  // const bankOptions = banks.map((item) => (
+  //   <MenuItem key={item.code} value={item.code}>
+  //     {item.name}
+  //   </MenuItem>
+  // ));
 
   const stateOptions = states.map((item, index) => (
     <MenuItem key={index} value={item}>
       {item}
     </MenuItem>
   ));
+
+  const bankOptionsArray = banks.map((bank) => ({
+    label: bank.name,
+    value: bank.code,
+  }));
 
   const handleLgaChange = (event) => {
     formik.setFieldValue("lga", event.target.value);
@@ -343,7 +348,8 @@ const AddMerchant = ({
                   name="bankcode"
                   type="text"
                   as={CustomSelectInput}
-                  options={bankOptions}
+                  options={bankOptionsArray}
+                  searchable={true}
                   label="Bank"
                   asterisk={false}
                 />

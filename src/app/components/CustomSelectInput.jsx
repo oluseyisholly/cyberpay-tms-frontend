@@ -1,5 +1,5 @@
-import { Select, styled } from "@mui/material";
-import {  useField } from "formik";
+import { Autocomplete, TextField, Select, styled } from "@mui/material";
+import { useField } from "formik";
 
 const StyledMenu = styled("menu")(() => ({
   paddingInlineStart: "0px",
@@ -8,7 +8,7 @@ const StyledMenu = styled("menu")(() => ({
   fontSize: "13px",
 }));
 
-const StyledSelect = styled(Select)(({}) => ({
+const StyledSelect = styled(Select)(() => ({
   "& .Mui-disabled": {
     cursor: "not-allowed",
     backgroundColor: "#f5f5f5",
@@ -21,61 +21,81 @@ const InputWrapper = styled("div")(() => ({
   "& .MuiFormControl-root": {
     width: "100%",
   },
-  "& .MuiInputLabel-root.Mui-disabled": {},
-
   "& label": {
     marginBlock: "1px",
   },
-
   "& .MuiInputBase-input": {
     height: "5px",
     padding: "10.44px 14px",
+  },
+
+  "& .MuiAutocomplete-inputRoot": {
+    height: "5px",
+    padding: "22px 14px !important",
   },
 }));
 
 const CustomSelectInput = (props) => {
   const {
-    options,
-    select = "false",
-    handleChangePassword,
+    options = [],
     placeholder,
     label,
     asterisk = true,
     labelColor,
     type,
-    className,
     width,
-    text,
+    searchable = false, // ✅ NEW PROP
     ...rest
   } = props;
-  const [field, meta] = useField(props);
+
+  const [field, meta, helpers] = useField(props);
+
   return (
     <section>
       <InputWrapper sx={{ maxWidth: "500px" }}>
         {asterisk ? (
-          <>
-            <label>
-              {label}
-              <sup className="star">*</sup>
-            </label>
-          </>
+          <label>
+            {label}
+            <sup className="star">*</sup>
+          </label>
         ) : (
           label
         )}
 
-        <StyledSelect
-          text={text}
-          select={select}
-          color={labelColor}
-          type={type}
-          width={width}
-          // id="custom-css-outlined-input"
-          variant="outlined"
-          {...field}
-          {...rest}
-        >
-          {options}
-        </StyledSelect>
+        {searchable ? (
+          // ✅ Searchable Mode (Autocomplete)
+          <Autocomplete
+            options={options}
+            getOptionLabel={(option) =>
+              typeof option === "string" ? option : option.label || ""
+            }
+            value={options.find((opt) => opt.value === field.value) || null}
+            onChange={(_, newValue) =>
+              helpers.setValue(newValue ? newValue.value : "")
+            }
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                placeholder={placeholder}
+                variant="outlined"
+                sx={{ width }}
+              />
+            )}
+            {...rest}
+          />
+        ) : (
+          // ✅ Default Mode (Select)
+          <StyledSelect
+            color={labelColor}
+            type={type}
+            width={width}
+            variant="outlined"
+            {...field}
+            {...rest}
+          >
+            {options}
+          </StyledSelect>
+        )}
       </InputWrapper>
 
       {meta.touched && meta.error ? (
