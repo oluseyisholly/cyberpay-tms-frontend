@@ -60,8 +60,12 @@ export default function WalletHistoryTable({ walletId = "" }) {
         params: {
           per_page,
           searchQuery,
-          fromDate: dateRange[0]?.format("DD-MM-YYYY"), // Format dates
-          toDate: dateRange[1]?.format("DD-MM-YYYY"),
+          fromDate: dateRange
+            ? dateRange[0]?.format("DD-MM-YYYY")
+            : dayjs()?.format("DD-MM-YYYY"), // Format dates
+          toDate: dateRange
+            ? dateRange[1]?.format("DD-MM-YYYY")
+            : dayjs()?.format("DD-MM-YYYY"),
           page: page + 1,
         },
       });
@@ -69,6 +73,7 @@ export default function WalletHistoryTable({ walletId = "" }) {
       setMerchant(response?.data?.items || []);
       setTotalRecords(response?.data?.pageSize);
     } catch (e) {
+      console.log(e);
       const errorMessage =
         e?.response?.data?.message || "Failed to get Merchant";
       showToastError(errorMessage);
@@ -186,7 +191,16 @@ export default function WalletHistoryTable({ walletId = "" }) {
                   </TableCell>
                   <TableCell align="left">{merchant?.reference}</TableCell>
                   <TableCell align="left">
-                    {merchant?.transactionType}
+                    <CustomButton
+                      height={"22px"}
+                      text={merchant?.transactionType}
+                      color={
+                        String(merchant?.response_code).toLowerCase() ===
+                        "credit"
+                          ? "success"
+                          : "error"
+                      }
+                    />
                   </TableCell>
                   <TableCell align="left">{merchant?.description}</TableCell>
                   <TableCell align="left">

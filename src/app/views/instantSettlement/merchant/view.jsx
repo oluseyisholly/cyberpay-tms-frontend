@@ -2,28 +2,43 @@ import React from "react";
 import { StyledModalHeader, StyledViewBody } from "app/views/styles";
 import { IconButton, styled } from "@mui/material";
 import ImageIcon from "@mui/icons-material/Image";
-import { GETINSTANTSETTLEMENTMERCHANT, UPLOADISMERCHANTTERMINAL } from "app/auth/Constants";
+import {
+  GETINSTANTSETTLEMENTMERCHANT,
+  UPLOADISMERCHANTTERMINAL,
+} from "app/auth/Constants";
 import CustomButton from "app/components/Button";
-import { showToastError, showToastInfo, showToastSuccess } from "app/components/Toast/ToastNotification";
+import {
+  showToastError,
+  showToastInfo,
+  showToastSuccess,
+} from "app/components/Toast/ToastNotification";
 import { useState, useEffect } from "react";
-import { errorResolver, formartFromkoboToNaira, resolveListOfRespones, useCustomNavigate } from "app/utils/utils";
+import {
+  errorResolver,
+  formartFromkoboToNaira,
+  resolveListOfRespones,
+  useCustomNavigate,
+} from "app/utils/utils";
 import apiCall from "app/utils/apiCall";
 import CustomCircularProgress from "app/components/CircularProgress";
 import { TerminalUploadDialog } from "./uploadTerminals";
 
 const StyledFooter = styled("div")({
   display: "flex",
-  justifyContent: "end",
+  flexDirection: "column",
+  flexWrap: "wrap",
+  gap: "10px",
+
+  // "& > div": {},
 });
 
 const View = ({ merchantData, onClose }) => {
   const [isUplodTerminalDialogOpen, setIsUplodTerminalDialogOpen] = useState(
     false
   );
-    const [uploadLoading, setUploadLoading] = useState(false);
-      const [uploadFile, setUploadFile] = useState(null);
-    
-  
+  const [uploadLoading, setUploadLoading] = useState(false);
+  const [uploadFile, setUploadFile] = useState(null);
+
   const navigate = useCustomNavigate();
   const [
     loadingInstantSettlementMerchantDetails,
@@ -94,6 +109,17 @@ const View = ({ merchantData, onClose }) => {
     navigate(
       "/instant-settlement/merchants/wallet-history/" +
         instantSettlementMerchantDetails?.walletId
+    );
+  };
+
+  const handleMechantTerminalnav = () => {
+    console.log(instantSettlementMerchantDetails);
+    if (!instantSettlementMerchantDetails?.walletId) {
+      return showToastError("Error Routing To View Terminals");
+    }
+    navigate(
+      "/instant-settlement/merchant/terminals/" +
+        merchantData?.merchantid
     );
   };
 
@@ -172,16 +198,30 @@ const View = ({ merchantData, onClose }) => {
             </>
           </StyledViewBody>
           <StyledFooter>
-            <IconButton onClick={() => handleOpenUploadTerminalDialog()}>
+            <div>
               <CustomButton
-                variant="outlined"
+                onClick={() => handleOpenUploadTerminalDialog()}
                 color="primary"
                 text="Upload Settlement TIDs"
+                width={"100%"}
               />
-            </IconButton>
-            <IconButton onClick={() => handleMechantNavigate()}>
-              <CustomButton color="primary" text="view wallet history" />
-            </IconButton>
+            </div>
+            <div style={{display:'flex', gap: '5px'}}>
+              <CustomButton
+                onClick={() => handleMechantTerminalnav()}
+                variant="outlined"
+                color="primary"
+                text="View Terminals"
+                width={"100%"}
+              />
+              <CustomButton
+                variant="outlined"
+                onClick={() => handleMechantNavigate()}
+                color="primary"
+                text="view wallet history"
+                width={"100%"}
+              />
+            </div>
           </StyledFooter>
         </>
       )}

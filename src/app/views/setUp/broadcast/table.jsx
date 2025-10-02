@@ -252,7 +252,7 @@ export default function BroadcastTable() {
                   <TableCell align="left">{user.destinationport}</TableCell>
                   <TableCell align="left">{user.url}</TableCell>
                   <TableCell align="left">{user.bankname}</TableCell>
-                  <TableCell align="left">{user.merchantid}</TableCell>{" "}
+                  <TableCell align="left">{user.merchantid || 'N/A'}</TableCell>{" "}
                   <TableCell
                     sx={{
                       display: "flex",

@@ -39,7 +39,7 @@ import debounce from "lodash.debounce";
 import { authRoles } from "app/auth/authRoles";
 import useAuth from "app/hooks/useAuth";
 
-export default function StockTable() {
+export default function TerminalTable({ merchantId = '' }) {
   const [openAddTerminal, setOpenAddTerminal] = useState(false);
   const [openEditTerminal, setOpenEditTerminal] = useState(false);
   const [page, setPage] = useState(0);
@@ -71,6 +71,7 @@ export default function StockTable() {
         ? GETINSTANTSETTLEMENTMERCHANTTERMINALSPERMERCHANT
         : GETINSTANTSETTLEMENTMERCHANTTERMINALS;
 
+
       const response = await instance.get(endpoint, {
         params: {
           per_page,
@@ -78,6 +79,7 @@ export default function StockTable() {
           // startDate: dateRange[0]?.format("YYYY-MM-DD"), // Format dates
           // endDate: dateRange[1]?.format("YYYY-MM-DD"),
           page: page + 1,
+          merchantId: (!isMerchantRole && merchantId) ? merchantId : "",
         },
       });
       setTerminal(response?.data?.data?.data || []);
