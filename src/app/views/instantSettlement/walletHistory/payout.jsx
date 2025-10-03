@@ -39,7 +39,6 @@ const Payout = ({
       let _values = {
         ...values,
         amount: formartfromNaira(values.amount),
-        balance,
       };
       setLoading(true);
       const instance = apiCall({ useFormData: false });
@@ -75,7 +74,6 @@ const Payout = ({
       .test("is-less-than-balance", "Insufficient Balance", (value) => {
         // Convert string to number
         const number = formartfromNaira(value);
-        // Check if it's a valid number and <= 100
         return number <= balance / 100;
       }),
     narration: Yup.string().required("Narration is required"),
