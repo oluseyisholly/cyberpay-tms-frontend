@@ -169,7 +169,7 @@ export const AuthProvider = ({ children }) => {
         otp,
       });
 
-      const { token, role, usertype, message, instant_settlement } =
+      const { token, role, usertype, message, instant_settlement, fullname } =
         response.data;
 
       // Save token and user info to session storage
@@ -179,6 +179,8 @@ export const AuthProvider = ({ children }) => {
       sessionStorage.setItem("merchantuserType", usertype);
       sessionStorage.setItem("merchantuserName", username);
       sessionStorage.setItem("isInstantSettlement", instant_settlement);
+      sessionStorage.setItem("fullName", fullname);
+
 
       // Store the username
       dispatch({

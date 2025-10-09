@@ -192,6 +192,7 @@ const AddMerchant = ({
     value: bank.code,
   }));
 
+
   const handleLgaChange = (event) => {
     formik.setFieldValue("lga", event.target.value);
   };
@@ -204,6 +205,7 @@ const AddMerchant = ({
       await handleNameEnquiry(event.target.value);
     }
   };
+
 
   const handleStateChange = (event) => {
     formik.setFieldValue("state", event.target.value);
@@ -352,6 +354,7 @@ const AddMerchant = ({
                   searchable={true}
                   label="Bank"
                   asterisk={false}
+                  onChange={(value) => formik.setFieldValue("bankcode", value)} // ✅ add this
                 />
                 <Field
                   name="bankaccountnumber"
