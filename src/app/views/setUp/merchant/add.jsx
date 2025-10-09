@@ -192,7 +192,6 @@ const AddMerchant = ({
     value: bank.code,
   }));
 
-  console.log(bankOptionsArray);
 
   const handleLgaChange = (event) => {
     formik.setFieldValue("lga", event.target.value);
@@ -207,7 +206,6 @@ const AddMerchant = ({
     }
   };
 
-  console.log(formik.values.bankcode);
 
   const handleStateChange = (event) => {
     formik.setFieldValue("state", event.target.value);
