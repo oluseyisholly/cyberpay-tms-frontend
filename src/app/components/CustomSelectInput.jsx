@@ -45,6 +45,7 @@ const CustomSelectInput = (props) => {
     type,
     width,
     searchable = false, // ✅ NEW PROP
+    onChange,
     ...rest
   } = props;
 
@@ -70,9 +71,11 @@ const CustomSelectInput = (props) => {
               typeof option === "string" ? option : option.label || ""
             }
             value={options.find((opt) => opt.value === field.value) || null}
-            onChange={(_, newValue) =>
-              helpers.setValue(newValue ? newValue.value : "")
-            }
+            onChange={(_, newValue) => {
+              const selectedValue = newValue?.value || "";
+              helpers.setValue(selectedValue);
+              if (typeof onChange === "function") onChange(selectedValue);
+            }}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -81,7 +84,6 @@ const CustomSelectInput = (props) => {
                 sx={{ width }}
               />
             )}
-            {...rest}
           />
         ) : (
           // ✅ Default Mode (Select)
