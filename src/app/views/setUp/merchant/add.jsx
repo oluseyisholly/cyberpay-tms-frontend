@@ -38,28 +38,30 @@ const StyledButtonWrapper = styled("div")(() => ({
   marginBlock: "30px",
 }));
 
-const validationSchema = Yup.object().shape({
+const validationSchemaObject = {
   fullname: Yup.string().required("Full Name is required"),
   username: Yup.string().required("User Name is required"),
   email: Yup.string()
     .email("invalid email address")
     .required("Email is required"),
-  businessname: Yup.string().required("Business Name is required"),
   instant_settlement: Yup.string().required("required"),
-
   merchantid: Yup.string()
     .required("Merchant ID is required")
     .length(15, "Merchant Id must be exactly 15 characters"),
   // nin: Yup.string().length(11, "NIN must be exactly 11 characters"),
-  bankaccountname: Yup.string().required("Account Name is required"),
   phonenumber: Yup.string()
     .required("Phone Number is required")
     .matches(/^0\d{10}$/, "Invalid phone number"),
+};
+
+const validationSchemaObject1 = {
+  ...validationSchemaObject,
   bankaccountnumber: Yup.string().length(
     10,
     "Account Number must be exactly 10 digits"
   ),
-});
+  bankaccountname: Yup.string().required("Account Name is required"),
+};
 
 const AddMerchant = ({
   onClose,
@@ -70,6 +72,11 @@ const AddMerchant = ({
 }) => {
   const [loading, setLoading] = useState(false); // State for loading status
   const [nameEnquiryLoading, setNameEnquiryLoading] = useState(false); // State for loading status
+  const [isInstantSettlement, setIsInstantSettlement] = useState(false); // State for loading status
+
+  const validationSchema = Yup.object().shape(
+    isInstantSettlement ? validationSchemaObject1 : validationSchemaObject
+  );
 
   const handleSubmit = async (values, { setSubmitting }) => {
     let _values = {
@@ -148,10 +155,8 @@ const AddMerchant = ({
       state: "",
       lga: "",
       city: "",
-      businessaddress: "",
       businesstype: "",
       instant_settlement: "",
-      businessname: "",
       bankname: "",
       bankaccountnumber: "",
       bankaccountname: "",
@@ -192,9 +197,15 @@ const AddMerchant = ({
     value: bank.code,
   }));
 
-
   const handleLgaChange = (event) => {
     formik.setFieldValue("lga", event.target.value);
+  };
+
+  const handleInstantSettlementChange = (event) => {
+    formik.setFieldValue("instant_settlement", event.target.value);
+    setIsInstantSettlement(
+      event.target.value === verifyData.true ? true : false
+    );
   };
 
   const handleAccountNumberChange = async (event) => {
@@ -205,7 +216,6 @@ const AddMerchant = ({
       await handleNameEnquiry(event.target.value);
     }
   };
-
 
   const handleStateChange = (event) => {
     formik.setFieldValue("state", event.target.value);
@@ -239,12 +249,6 @@ const AddMerchant = ({
             as={CustomFormInput}
             label="Email Address"
             disabled={editable}
-          />
-          <Field
-            name="businessname"
-            type="text"
-            as={CustomFormInput}
-            label="Business Name"
           />
           <Field
             name="merchantid"
@@ -299,13 +303,7 @@ const AddMerchant = ({
             label="City"
             asterisk={false}
           />
-          <Field
-            name="businessaddress"
-            type="text"
-            as={CustomFormInput}
-            label="Business Address"
-            asterisk={false}
-          />
+
           <Field
             name="businesstype"
             type="text"
@@ -339,6 +337,7 @@ const AddMerchant = ({
             name="instant_settlement"
             type="text"
             as={RadioInput}
+            onChange={handleInstantSettlementChange}
             disabled={editable}
             label="Instant Settlement Merchant?"
           />
