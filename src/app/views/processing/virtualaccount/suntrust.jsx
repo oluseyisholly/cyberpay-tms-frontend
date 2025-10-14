@@ -43,6 +43,7 @@ const validationSchema = Yup.object().shape({
     .length(8, "Terminal Id must be exactly 8 characters"),
   firstName: Yup.string().required(" required"),
   lastName: Yup.string().required(" required"),
+  middleName: Yup.string().required(" required"),
   collectionAccount: Yup.string().required(" required"),
 });
 
@@ -107,6 +108,7 @@ const SunTrustForm = ({
       merchantid: "",
       firstName: "",
       lastName: "",
+      middleName: "",
       tid: "",
       collectionAccount: "",
       bank: "SUN_TRUST",
@@ -144,6 +146,13 @@ const SunTrustForm = ({
                 type="text"
                 as={CustomFormInput}
                 label="First Name"
+                disabled={editable || loading}
+              />
+              <Field
+                name="middleName"
+                type="text"
+                as={CustomFormInput}
+                label="Middle Name"
                 disabled={editable || loading}
               />
               <Field
