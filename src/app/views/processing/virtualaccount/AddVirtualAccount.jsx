@@ -8,14 +8,16 @@ import { TabContext, TabList, TabPanel } from "@mui/lab";
 import ZenithForm from "./zenithForm";
 import FcmbForm from "./fcmbForm";
 import ChaseMfbForm from "./chaseMfbForm";
+import SunTrustForm from "./suntrust";
 
 const banks = {
   FCMB: "FCMB",
   ZENITH: "ZENITH",
   CHASE_MFB: "CHASE_MFB",
+  SUN_TRUST: "SUN_TRUST",
 };
 
-const { FCMB, ZENITH, CHASE_MFB } = banks;
+const { FCMB, ZENITH, CHASE_MFB, SUN_TRUST } = banks;
 
 const AddVirtualAccount = ({
   editable = false,
@@ -39,10 +41,11 @@ const AddVirtualAccount = ({
         value={editable ? VirtualData.bank_name.toUpperCase() : value}
       >
         <Box>
-          <TabList onChange={handleChange} aria-label="lab API tabs example">
+          <TabList sx={{overflow: 'auto'}} onChange={handleChange} aria-label="lab API tabs example">
             <Tab label="FCMB" disabled={editable} value={FCMB} />
             <Tab label="Zenith" disabled={editable} value={ZENITH} />
             <Tab label="Chase MFB" disabled={editable} value={CHASE_MFB} />
+            <Tab label="Sun Trust" disabled={editable} value={SUN_TRUST} />
           </TabList>
         </Box>
         <TabPanel value={FCMB}>
@@ -63,6 +66,15 @@ const AddVirtualAccount = ({
         </TabPanel>
         <TabPanel value={CHASE_MFB}>
           <ChaseMfbForm
+            editable={editable}
+            VirtualData={VirtualData}
+            onClose={onClose}
+            handleGetAllVirtualAccount={handleGetAllVirtualAccount}
+          />
+        </TabPanel>
+
+        <TabPanel value={SUN_TRUST}>
+          <SunTrustForm
             editable={editable}
             VirtualData={VirtualData}
             onClose={onClose}
