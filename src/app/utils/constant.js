@@ -13,3 +13,8 @@ export const verifyData = {
   true: "true",
   false: "false",
 };
+
+export const TransactionData = {
+  credit: "Credit",
+  derbit: "Derbit",
+};

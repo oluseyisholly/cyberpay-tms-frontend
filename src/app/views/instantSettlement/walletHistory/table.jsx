@@ -25,6 +25,7 @@ import CustomButton from "app/components/Button";
 import ViewWalletDetails from "./viewWalletDetails";
 import CustomModal from "app/components/CustomModal";
 import Payout from "./payout";
+import { TransactionData } from "app/utils/constant";
 
 export default function WalletHistoryTable({ walletId = "" }) {
   const [page, setPage] = useState(0);
@@ -125,6 +126,8 @@ export default function WalletHistoryTable({ walletId = "" }) {
     handleAllFilter(rowsPerPage, searchTerm, range, page);
   };
 
+  
+
   return (
     <>
       <StyledTableSection1>
@@ -195,8 +198,8 @@ export default function WalletHistoryTable({ walletId = "" }) {
                       height={"22px"}
                       text={merchant?.transactionType}
                       color={
-                        String(merchant?.response_code).toLowerCase() ===
-                        "credit"
+                        String(merchant?.transactionType) ===
+                        TransactionData.credit
                           ? "success"
                           : "error"
                       }
