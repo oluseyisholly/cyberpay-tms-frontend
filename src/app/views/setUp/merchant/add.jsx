@@ -73,6 +73,7 @@ const AddMerchant = ({
   const [loading, setLoading] = useState(false); // State for loading status
   const [nameEnquiryLoading, setNameEnquiryLoading] = useState(false); // State for loading status
   const [isInstantSettlement, setIsInstantSettlement] = useState(false); // State for loading status
+  const [nameEnquiryError, setNameEnquiryError] = useState(null);
 
   const validationSchema = Yup.object().shape(
     isInstantSettlement ? validationSchemaObject1 : validationSchemaObject
@@ -118,17 +119,19 @@ const AddMerchant = ({
   const handleNameEnquiry = async (accountNumber) => {
     try {
       setNameEnquiryLoading(true);
+      setNameEnquiryError(null); // clear previous error
+
       const payload = {
         accountNumber,
         bankCode: formik?.values?.bankcode,
       };
 
       const instance = apiCall({ useFormData: false });
-
       const response = await instance.post(NAMEENQUIRY, payload);
 
       formik.setFieldValue("bankaccountname", response?.data?.data);
     } catch (error) {
+      setNameEnquiryError("Unable to fetch account name. Please try again.");
       formik.setFieldError("bankaccountname", "Error Fetching Account Name");
       formik.setFieldTouched("bankaccountname", true, false);
       formik.setFieldValue("bankaccountname", "");
@@ -261,6 +264,7 @@ const AddMerchant = ({
             type="text"
             as={CustomFormInput}
             label="Phone Number"
+            inputProps={{ maxLength: 11 }}
           />
           <Field
             name="dob"
@@ -363,6 +367,7 @@ const AddMerchant = ({
                   label="Account Number"
                   asterisk={false}
                   disabled={!!!formik.values.bankcode}
+                  inputProps={{ maxLength: 10 }}
                 />
                 <Field
                   name="bankaccountname"
@@ -370,11 +375,15 @@ const AddMerchant = ({
                   as={CustomFormInput}
                   label={
                     nameEnquiryLoading
-                      ? "fetching Account Name....."
+                      ? "Fetching Account Name..."
+                      : nameEnquiryError
+                      ? "Account Name (Error)"
                       : "Account Name"
                   }
                   asterisk={false}
                   disabled={true}
+                  error={!!nameEnquiryError}
+                  helperText={nameEnquiryError}
                 />
               </>
             )}
