@@ -82,6 +82,9 @@ const MerchantBankTransfer = Loadable(
 const VirtualAccount = Loadable(
   lazy(() => import("app/views/processing/virtualaccount"))
 );
+const TransportTransactions = Loadable(
+  lazy(() => import("app/views/processing/transport-transactions"))
+);
 const AllUsers = Loadable(lazy(() => import("app/views/management/allUsers")));
 const Upgrade = Loadable(lazy(() => import("app/views/setUp/upgrade")));
 
@@ -202,6 +205,10 @@ const routes = [
       { path: "processing/merchantCallhome", element: <CallHome /> },
       { path: "/processing/banktransfer", element: <BankTransfer /> },
       { path: "processing/merchantBankTransfer", element: <BankTransfer /> },
+      {
+        path: "/processing/transport-transactions",
+        element: <TransportTransactions />,
+      },
       { path: "/processing/virtualaccount", element: <VirtualAccount /> },
       { path: "/management/users/all", element: <AllUsers /> },
       { path: "/setUp/upgrade", element: <Upgrade /> },
