@@ -9,6 +9,11 @@ export const navigations = [
         iconText: "SI",
         path: "/processing/transactions",
       },
+      {
+        name: "Transport Transactions",
+        iconText: "SI",
+        path: "/processing/transport-transactions",
+      },
       { name: "Call Home", iconText: "SI", path: "/processing/callhome" },
       {
         name: "Bank Transfer",
